@@ -1,6 +1,6 @@
 {
   "turn": 2,
-  "revision": 9,
+  "revision": 10,
   "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -513,6 +513,36 @@
         "y": 528,
         "width": 76,
         "zone": "business"
+      },
+      "F1": {
+        "x": 293,
+        "y": 508,
+        "width": 100,
+        "zone": "public"
+      },
+      "F2": {
+        "x": 466,
+        "y": 471,
+        "width": 102,
+        "zone": "public"
+      },
+      "F3": {
+        "x": 723,
+        "y": 378,
+        "width": 84,
+        "zone": "public"
+      },
+      "F4": {
+        "x": 309,
+        "y": 243,
+        "width": 92,
+        "zone": "public"
+      },
+      "F5": {
+        "x": 615,
+        "y": 542,
+        "width": 86,
+        "zone": "public"
       }
     },
     "buildings": {
@@ -616,5 +646,358 @@
     "metal": "Металл",
     "chips": "Микрочипы",
     "tools": "Инструменты"
+  },
+  "initiatives": {},
+  "construction": {
+    "fee": 6,
+    "idle": 12,
+    "work": 3,
+    "sites": {
+      "F1": "coast",
+      "F2": "inland",
+      "F3": "inland",
+      "F4": "inland",
+      "F5": "coast"
+    },
+    "plans": {
+      "farmer": {
+        "name": "Тепличный комплекс",
+        "template": "garden",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "fisher": {
+        "name": "Рыбный порт",
+        "template": "harbor",
+        "coastal": true,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 4,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "forester": {
+        "name": "Мастерская «Лесник»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "engineer": {
+        "name": "ИТ-парк",
+        "template": "tech",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "metal": 1,
+              "chips": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "builder": {
+        "name": "Мастерская «Строитель»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "teacher": {
+        "name": "Учебный центр",
+        "template": "library",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          }
+        ]
+      },
+      "baker": {
+        "name": "Мастерская «Пекарь»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "chipmaker": {
+        "name": "Завод микрочипов",
+        "template": "fab",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "metal": 3,
+              "tools": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "miner": {
+        "name": "Мастерская «Горняк»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "refiner": {
+        "name": "Мастерская «Технолог»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "smelter": {
+        "name": "Мастерская «Металлург»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "toolsmith": {
+        "name": "Мастерская «Кузнец»",
+        "template": "workshop",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        ]
+      }
+    }
   }
 }
