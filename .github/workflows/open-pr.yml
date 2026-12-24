@@ -1,0 +1,46 @@
+name: Open an AI City pull request
+on:
+  push:
+    branches: [automation/pr-bot]
+    paths: [request.json]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    if: >-
+      github.repository == 'EvgenyZubkovv/ai-city' &&
+      github.actor_id == '116307698' && github.triggering_actor == 'EvgenyZubkovv'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate the request and open a PR for owner review
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/contents/request.json?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw+json' > request.json
+          jq -e '
+            (keys == ["body", "branch", "sha", "title"]) and
+            (.branch | test("^bot/[a-z0-9][a-z0-9_-]{0,80}\\z")) and
+            (.sha | test("^[0-9a-f]{40}\\z")) and
+            (.title | type == "string" and length > 0 and length <= 200) and
+            (.body | type == "string" and length <= 16000)
+          ' request.json > /dev/null
+          branch=$(jq -r .branch request.json)
+          sha=$(jq -r .sha request.json)
+          test "$(gh api "$api/git/ref/heads/$branch" --jq .object.sha)" = "$sha"
+          existing=$(gh api "$api/pulls?state=open&base=master&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq '.[0].html_url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "$existing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq '{title,body,head:.branch,base:"master"}' request.json > pull.json
+          gh api -X POST "$api/pulls" --input pull.json > result.json
+          jq -e --arg sha "$sha" '.head.sha == $sha and .user.login == "github-actions[bot]"' result.json
+          jq -r .html_url result.json >> "$GITHUB_STEP_SUMMARY"
