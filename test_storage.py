@@ -19,9 +19,10 @@ class StorageTest(unittest.TestCase):
             state.write_text(json.dumps(initial), encoding="utf-8")
             board.write_text("Old board", encoding="utf-8")
 
-            def run(mode):
-                subprocess.run([sys.executable, "-I", "-B", city.__file__, mode],
-                               cwd=root, input=b"[]", check=True)
+            def run(mode, now="2026-12-24T09:22:49Z"):
+                result = subprocess.run([sys.executable, "-I", "-B", city.__file__, mode, now],
+                                        cwd=root, input=b"[]", capture_output=True, check=True)
+                self.assertIn(f"utc={now} mode={mode}", result.stdout.decode())
                 current = json.loads(state.read_text(encoding="utf-8"))
                 self.assertEqual(board.read_text(encoding="utf-8"), city.board(current))
                 self.assertEqual(set(root.iterdir()), {world})
@@ -29,6 +30,15 @@ class StorageTest(unittest.TestCase):
                 return current
 
             synced = run("sync")
-            self.assertEqual(synced, dict(initial, revision=initial["revision"] + 1))
+            clock = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary="2026-12-24T12:17:00Z")
+            self.assertEqual(synced, dict(initial, clock=clock, revision=initial["revision"] + 1))
             self.assertEqual(run("sync"), synced)
-            self.assertEqual(run("close")["turn"], initial["turn"] + 1)
+            closed = run("close")
+            self.assertEqual(closed["turn"], initial["turn"] + 1)
+            self.assertEqual(run("sync", "2026-12-24T12:20:00Z"), closed)
+            scheduled = run("tick", "2026-12-24T12:32:00Z")
+            self.assertEqual(scheduled["turn"], initial["turn"] + 2)
+            self.assertEqual(scheduled["revision"], closed["revision"] + 1)
+            files = (state.read_bytes(), board.read_bytes())
+            self.assertEqual(run("tick", "2026-12-24T12:47:00Z"), scheduled)
+            self.assertEqual(files, (state.read_bytes(), board.read_bytes()))
