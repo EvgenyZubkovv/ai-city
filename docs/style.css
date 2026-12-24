@@ -669,3 +669,25 @@ code {
 [hidden] {
   display: none !important;
 }
+
+#modal .optional {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+#modal #player-login {
+  margin-bottom: 6px;
+}
+#modal #player-login[aria-invalid="true"] {
+  border-color: #be522e;
+}
+#modal #player-login[aria-invalid="true"]:focus {
+  outline-color: #be522e;
+}
+#modal #account-note {
+  margin: 0 0 12px;
+}
+#modal #copy:disabled {
+  background: #667c79;
+  cursor: not-allowed;
+}

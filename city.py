@@ -71,7 +71,7 @@ def accept(s, comments):
         u = c.get("user") or {}
         if u.get("type") != "User" or not isinstance(u.get("id"), int):
             continue
-        if not re.fullmatch(r"[a-zA-Z0-9-]{1,39}", u.get("login", "")):
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,38}", u.get("login", "")):
             continue
         if not c.get("created_at") or c.get("updated_at") != c["created_at"] or c["created_at"] < s["opened"]:
             continue
