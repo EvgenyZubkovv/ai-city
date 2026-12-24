@@ -20,8 +20,14 @@
     "E1": {"x": 345, "y": 530, "width": 74, "zone": "business"},
     "E2": {"x": 453, "y": 551, "width": 128, "zone": "public"},
     "E3": {"x": 562, "y": 565, "width": 92, "zone": "public"},
-    "E4": {"x": 676, "y": 528, "width": 76, "zone": "business"}
+    "E4": {"x": 676, "y": 528, "width": 76, "zone": "business"},
+    "F1": {"x": 293, "y": 508, "width": 100, "zone": "public"},
+    "F2": {"x": 466, "y": 471, "width": 102, "zone": "public"},
+    "F3": {"x": 723, "y": 378, "width": 84, "zone": "public"},
+    "F4": {"x": 309, "y": 243, "width": 92, "zone": "public"},
+    "F5": {"x": 615, "y": 542, "width": 86, "zone": "public"}
   },
+  "waterfront": ["F1", "F5"],
   "buildings": {
     "farmer": {"plot": "B1", "name": "Ферма", "template": "farmer"},
     "teacher": {"plot": "A2", "name": "Академия", "template": "teacher"},

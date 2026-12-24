@@ -11,6 +11,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import construction
 from land import PROJECTS, current_project, free_plots, refresh
 from production import describe, flows, make
 from economy import (COMMAND, capacity, hiring, location, migrate,
@@ -20,7 +21,7 @@ from economy import (COMMAND, capacity, hiring, location, migrate,
 def log(s, text, uid="", site="square", plot=None):
     entry = dict(turn=s["turn"], text=text, uid=uid, site=site)
     firm = s["people"].get(uid, {}).get("firm")
-    if firm:
+    if firm and plot is None:
         plot = s["firms"][firm].get("plot")
     if plot:
         entry["plot"] = plot
@@ -66,7 +67,14 @@ def process(s, uid, name, cmd):
     p.update(name=name, action=cmd, last=s["turn"], detail=text)
     s["people"][uid] = p
     site = location(s, p["role"]) if p["level"] == 2 else "teacher"
-    log(s, f'{name} · {text} · {s["jobs"][p["role"]]}', uid, site)
+    if cmd.startswith(("propose ", "build ")):
+        words = cmd.split()
+        code = words[2 if words[0] == "propose" else 1].upper()
+        if words[0] == "propose":
+            s["initiatives"][code]["login"] = name  # The submitter may have changed login.
+        log(s, f"{name} · {text}", uid, "builder", code)
+    else:
+        log(s, f'{name} · {text} · {s["jobs"][p["role"]]}', uid, site)
     return True
 
 
@@ -98,11 +106,15 @@ def resolve(s, now):
     people, r, turn = s["people"], s["stock"], s["turn"]
     start = r.copy()
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
-    mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in active)
-    builders, makers = [], []
+    mentoring = any(p["role"] == "teacher" and p["level"] == 2
+                    and not p["action"].startswith(("propose ", "build ")) for _, p in active)
+    builders, makers, crews = [], [], []
     for uid, p in active:
         role = p["role"]
-        if p["action"] == "close":
+        if p["action"] == "close" or p["action"].startswith("propose "):
+            continue
+        if p["action"].startswith("build "):
+            crews.append((uid, p))
             continue
         if p["level"] < 2:
             p["level"] += 1
@@ -175,6 +187,7 @@ def resolve(s, now):
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
+    works = construction.resolve(s, crews, hungry, production, log)
     while s["progress"] >= 24:
         project = current_project(s)
         event = "Готов новый объект" if s["built"] < len(PROJECTS) else "Объект расширен"
@@ -187,6 +200,8 @@ def resolve(s, now):
     s["history"].append(dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                              production=production, equipment=spent,
                              change={k: r[k] - start[k] for k in r}))
+    if works:
+        s["history"][-1]["construction"] = works
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -222,6 +237,7 @@ def board(s):
     land = s["land"]
     current = land["buildings"][land["current"]]
     available = ", ".join(sorted(free_plots(s))) or "нет"
+    lines += construction.board(s)
     lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
               f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]
     if not s["firms"]:

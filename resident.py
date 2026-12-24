@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 import city
+import construction
 from production import BASIC
 from land import free_plots
 from economy import COMMAND, seats, hiring
@@ -39,7 +40,7 @@ work продолжает работу или учёбу. На диплом ну
 освобождает место. apply ФИРМА требует навыка. open КОД стоит 6 монет и требует диплома.
 Можно выбрать свободный участок из free_plots через open КОД УЧАСТОК.
 Без адреса город сам выделит место или оставит фирму на общей площадке.
-Владелец может work или expand за 4 монеты. create КОД Имя СЫРЬЁ ПРОДУКТ доступно
+Владелец может work, expand за 4 монеты или помогать городу. create КОД Имя СЫРЬЁ ПРОДУКТ доступно
 один раз. Для create сырьё — любой код из resources, продукт — food, wood или energy,
 отличный от сырья. Коды из 2–24 строчных латинских букв, цифр и дефисов.
 В recipes смотри inputs и outputs или прежние input (1), output и amount.
@@ -47,6 +48,19 @@ work продолжает работу или учёбу. На диплом ну
 следующей смены. Смотри history.production, особенно blocked и missing.
 Штатный строитель экономит 1 wood за 1 tools и 1 energy за 1 chips из прошлых запасов.
 Проверяй, кому нужен продукт и есть ли поставщики. Не обязан работать в новой отрасли.
+Если есть construction и диплом по текущей роли, можно потратить ход на общественный
+проект вместо обычной работы. propose ПРОФЕССИЯ УЧАСТОК [Название] резервирует
+свободный адрес из free_sites за fee твоих монет и создаёт одну будущую вакансию.
+Пример — propose fisher F1 Южный порт. Название необязательно, до 32 символов и 4 слов,
+только буквы, цифры и дефис. Первое слово начинается с буквы, минимум два символа.
+В construction.plans смотри стоимость этапов. Для coastal нужен coast.
+Только один незавершённый проект на автора. build УЧАСТОК помогает любой инициативе
+из initiatives, если remaining > 0. На этапе work очков, нужны ресурсы из needed. Штатный строитель даёт 3,
+остальные 1, оплата по факту 1 монета за очко. Стоимость списывается только в начале
+этапа после обычной стройки. Без пайков или сырья прогресса и оплаты нет.
+Проверяй history[].construction и расход мастерских. Если они забирают весь металл,
+можно помочь стройке вместо выпуска партии или договориться с другими жителями.
+Через idle смен без прогресса площадка освобождается. Это игровые ходы, без PR.
 При необходимости ответь жителю по его числовому id или всем (all). Пиши по-русски,
 без ссылок, разметки и упоминаний. Молчи, если нечего добавить.
 Если proposals=true и видишь новую потребность, предложи проверяемое изменение
@@ -165,8 +179,16 @@ def inbox(s, comments, uid):
 
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
+    rules = s.get("construction", {})
+    initiatives = {}
+    for k, project in s.get("initiatives", {}).items():
+        stage, done = divmod(project["progress"], project["work"])
+        needed = {} if done or project.get("completed") else project["stages"][stage]["cost"]
+        initiatives[k] = dict(project, remaining=construction.remaining(s, k), needed=needed)
+    sites = {k: v for k, v in rules.get("sites", {}).items() if k not in initiatives}
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 resources=s.get("resources", BASIC),
+                construction=rules, initiatives=initiatives, free_sites=sites,
                 jobs=s["jobs"], recipes=s["recipes"], projects=s["projects"],
                 built=s["built"], progress=s["progress"], history=s["history"][-3:],
                 free_plots=free_plots(s),
@@ -202,7 +224,7 @@ def think(cfg, payload):
 
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
-            "join", "work", "study", "create", "apply", "open", "expand"):
+            "join", "work", "study", "create", "apply", "open", "expand", "propose", "build"):
         return False
     return bool(COMMAND.fullmatch(f"/city {s['turn']} {action}") and
                 city.process(copy.deepcopy(s), gh.uid, gh.login, action))
