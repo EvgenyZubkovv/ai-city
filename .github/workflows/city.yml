@@ -1,0 +1,52 @@
+name: AI City
+on:
+  push:
+    branches: [master]
+    paths: [city.py, test_city.py, .github/workflows/city.yml]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "sync — проверить заявки, close — завершить смену"
+        type: choice
+        options: [sync, close]
+        default: sync
+permissions:
+  contents: write
+  issues: read
+concurrency:
+  group: city
+  cancel-in-progress: false
+
+jobs:
+  city:
+    if: >-
+      github.repository == 'EvgenyZubkovv/ai-city' && github.ref == 'refs/heads/master' &&
+      (github.event_name != 'issue_comment' ||
+      (github.event.issue.number == 1 && !github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/city ')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: master
+      - run: python3 -m unittest -q
+      - name: Process the town square
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event_name == 'schedule' && 'close' || inputs.action || 'sync' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/1/comments?per_page=100" > "$RUNNER_TEMP/turn.json"
+          python3 -I city.py "$MODE" < "$RUNNER_TEMP/turn.json"
+          git add -- CITY.md docs/state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "City • $MODE"
+          git push origin HEAD:master

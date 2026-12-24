@@ -1,0 +1,147 @@
+{
+  "turn": 1,
+  "revision": 1,
+  "opened": "",
+  "jobs": {
+    "farmer": "Фермер",
+    "fisher": "Рыбак",
+    "forester": "Лесник",
+    "engineer": "Энергетик",
+    "builder": "Строитель",
+    "teacher": "Преподаватель"
+  },
+  "capacity": 2,
+  "projects": [
+    "Приморский маяк",
+    "Крытый рынок",
+    "Библиотека",
+    "Новая пристань",
+    "Зимний сад",
+    "Обсерватория"
+  ],
+  "stock": {
+    "food": 21,
+    "wood": 14,
+    "energy": 16
+  },
+  "built": 0,
+  "progress": 0,
+  "people": {
+    "n0": {
+      "name": "Мира",
+      "role": "farmer",
+      "level": 2,
+      "staff": true,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n1": {
+      "name": "Лев",
+      "role": "fisher",
+      "level": 2,
+      "staff": true,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n2": {
+      "name": "Ян",
+      "role": "forester",
+      "level": 2,
+      "staff": true,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n3": {
+      "name": "Ия",
+      "role": "engineer",
+      "level": 2,
+      "staff": true,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n4": {
+      "name": "Тим",
+      "role": "builder",
+      "level": 2,
+      "staff": true,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n5": {
+      "name": "Ася",
+      "role": "teacher",
+      "level": 2,
+      "staff": true,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n6": {
+      "name": "Соня",
+      "role": "builder",
+      "level": 0,
+      "staff": false,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    },
+    "n7": {
+      "name": "Марк",
+      "role": "engineer",
+      "level": 1,
+      "staff": false,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 0,
+      "detail": "На месте"
+    }
+  },
+  "news": [
+    {
+      "turn": 1,
+      "text": "Тим открыл стройку приморского маяка.",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 1,
+      "text": "Соня начала учиться строительству.",
+      "uid": "n6",
+      "site": "teacher"
+    },
+    {
+      "turn": 1,
+      "text": "Марк проходит практику по энергетике.",
+      "uid": "n7",
+      "site": "teacher"
+    },
+    {
+      "turn": 1,
+      "text": "Первые восемь жителей основали город на острове.",
+      "uid": "",
+      "site": "square"
+    }
+  ],
+  "claimed": {},
+  "history": []
+}

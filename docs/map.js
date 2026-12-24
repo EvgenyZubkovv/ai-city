@@ -1,0 +1,84 @@
+// SVG sprites, paths and terrain are drawn here. Positions are illustrative.
+const sites={farmer:[266,286,"Ферма"],teacher:[504,214,"Академия"],engineer:[742,293,"Энергостанция"],forester:[242,463,"Лесопилка"],square:[486,382,"Ратуша"],builder:[678,473,"Мастерская"],fisher:[453,568,"Порт"]};
+const colors={farmer:"#e9ac32",teacher:"#9769c3",engineer:"#417dab",forester:"#3c945c",square:"#4eb29c",builder:"#de6a40",fisher:"#2a9fa9"};
+const T=(x,y,s,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${s}</g>`;
+const P=(d,c,more="")=>`<path d="${d}" fill="${c}" ${more}/>`;
+const E=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`;
+const L=(d,c,w=2)=>P(d,"none",`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
+const R=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
+let seed=23;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function pine(x,y,k=1){
+ const g=rand()>.5?["#1f8264","#3ca769","#7dc960"]:["#22796b","#389563","#5eb55e"];
+ return T(x,y,E(4,0,20,7,"#40864866")+R(-3,-21,6,22,"#895834")+many(3,i=>T(0,-i*14,P("M-20 0L0 -36 20 0Q0 15-20 0",g[i])+P("M0 -36L20 0Q10 7 0 7","#005c543d"),1-i*.11)),k)
+}
+function bush(x,y,k=1){return T(x,y,E(2,0,18,6,"#47793855")+R(-2,-21,5,23,"#945b3a")+E(0,-23,18,18,"#3d9858")+E(-4,-31,15,14,"#7abf4a")+E(-9,-32,7,8,"#9ed556")+E(12,-24,8,11,"#55ae54"),k)}
+const wood="#965938",cream="#fff0bd",ink="#284751";
+function windowBox(x,y){
+ return T(x,y,R(-2,-2,16,19,cream)+R(0,0,12,15,"#386680")+P("M0 0H12L0 14","#76baca")+L("M6 0V15M0 7H12","#f9f0c3",1.5)+R(-3,15,18,3,wood))
+}
+const roof={red:["#f57549","#ba4534","#ffb65c"],blue:["#42849a","#305c71","#69b9c3"],green:["#45a589","#247867","#82ce97"]};
+function house(x,y,k=1,t="red",wall="#ffe8b1",floors=1){
+ const [a,b,c]=roof[t], h=floors*27+13;
+ return T(x,y,P("M-72-1L-10-29 89 0 11 37Z","#30634742")+
+ P(`M-62 -${h}v${h}l68 28v-${h}l-34 -43Z`,wall)+P(`M6 28L65 3v-${h}L6 ${28-h}Z`,"#d1a26d")+
+ L("M-62 -4L6 24 65 -1","#9e744f",7)+
+ `<g transform="translate(-60 0) skewY(22)">`+R(24,-28,17,28,wood)+R(27,-25,11,24,"#754a36")+E(35,-12,1.4,1.4,"#ffe096")+windowBox(5,-24)+windowBox(47,-24)+
+ (floors===2?windowBox(6,-52)+windowBox(26,-52)+windowBox(47,-52)+R(0,-33,65,4,wood):"")+`</g><g transform="translate(6 28) skewY(-23)">`+many(floors,i=>windowBox(10,-25-i*27)+windowBox(35,-25-i*27))+R(53,-h,5,h,wood)+"</g>"+
+ T(0,-h,P("M-68 5L-30-31 31-57 71 1 4 31-30-21Z",b)+P("M-30-31L32-58 72-1 6 26Z",a)+L("M-30-31L32-58","#ffe1a0",5)+many(4,i=>L(`M${-21+i*7} ${-20+i*11}l62-26`,b+"66",2.5))+
+ L("M-67 4L-30-31 6 26",c,6)+L("M6 26L71 -1",b,5)+E(-29,0,7,7,wood)+E(-29,0,4,4,"#8ac3cb")),k)
+}
+function wind(x,y,k){
+ return T(x,y,E(2,2,28,8,"#326c5355")+P("M-15 0L-8-72H8L15 0Q0 8-15 0",cream)+P("M3 -72H8L15 0Q9 5 1 4","#cc9c6d")+P("M-14 -64L0-85 14 -64Z","#cd5242")+R(-9,-14,8,16,wood)+
+ T(0,-65,'<g class="rotor">'+many(4,i=>`<g transform="rotate(${i*90})">`+P("M4 -2L45 -8 48 3 6 2Z","#fff8e4")+L("M1 0L49 3",wood,2)+"</g>")+E(0,0,6,6,wood)+"</g>"),k)
+}
+function wheat(x,y){
+ return T(x,y,`<g transform="matrix(1 .4 -1 .4 0 0)">`+R(0,0,95,58,"#bb793b",4)+many(6,i=>R(1,2+9*i,92,6,"#ffca4c",3)+R(1,1+9*i,92,3,"#ffe97c",2))+"</g>"+many(6,i=>R(-59+i*18,10+i*7,4,18,wood))+L("M-57 15l90 36","#fff3ce",4))
+}
+function boat(x,y,k){
+ return T(x,y,E(0,5,44,10,"#278ea133")+P("M-38 -6L37 -9 24 7-21 7Z","#985342")+L("M-38 -6L37 -9","#fff0bf",5)+L("M0 -6V-65",wood,3)+P("M-4-62L-34-13H-4Z","#fff8df")+P("M4-57L29-17H4Z","#f2784f")+P("M1-65L18-60 1-56Z","#d54e33")+L("M-28 11h34m9 -1h14","#daffff",2),k)
+}
+function flag(x,y){return T(x,y,L("M0 0V-30",wood,3)+P("M0-30L23-27 16-21 24-16 0-19Z","#f06144"))}
+function tower(x,y){return T(x,y,P("M-19 0V-43L0-36V8Z",cream)+P("M0 8V-36L18-43V0Z","#e8bb82")+P("M-24-40L-2-75 24-40 0-30Z","#387791")+P("M-2-75L24-40 0-30Z","#284d63")+E(-8,-22,8,9,"#a45a36")+E(-8,-22,6,7,"#fff9da")+L("M-8-26v4l3 2",ink,1.6)+flag(-2,-74))}
+function siteArt(id){
+ switch(id){
+ case "teacher":return house(-57,0,.68,"red")+house(52,0,.72,"red")+house(0,26,.95,"red","#fff4cd",2)+tower(-12,-54);
+ case "engineer":return wind(35,-8,1.22)+wind(-54,8,.95)+house(6,33,.6,"blue");
+ case "farmer":return wheat(-49,-14)+house(8,0,.81,"red","#efb96d")+wheat(25,1)+T(64,20, R(-12,-45,24,44,"#e8c89c")+E(0,-44,12,6,"#af553a")+P("M-12 -44L0-56 12 -44","#ee7d46")+E(0,0,12,4,"#d3a379"));
+ case "forester":return house(0,4,.9,"green","#efbe7c")+many(5,i=>T(5+i%3*13,22+i%3*5-Math.floor(i/3)*15,L("M0 0l38-16",wood,13)+E(0,0,6,7,"#ffcb7a")+E(0,0,3,4,"#c27745")));
+ case "builder":return T(58,8,L("M0 0V-112M-44-105H29","#b1672e",9)+L("M-44 -105L0-120 27-105M-44-102v25",ink,2)+L("M-3 -5V-114M-44-108H27","#ffbf40",6)+R(-54,-78,18,15,"#b67332"))+house(-16,18,.8,"red")+R(34,16,24,17,"#cb8541")+L("M36 17l18 13M54 17L36 30","#f9c270",3);
+ case "square":return E(0,12,92,38,"#e7cb8d")+E(0,10,87,35,"#ffe4b2")+house(0,-1,.91,"blue","#fff6d8",2)+flag(0,-104)+T(-20,46,E(0,1,29,12,"#c28764")+E(0,-3,30,12,"#fff7dd")+E(0,-3,25,9,"#45bada")+R(-3,-25,6,23,cream)+E(0,-22,12,5,"#fef4d4")+E(0,-23,10,4,"#46c9df")+L("M0-24Q-2-41-8-33M0-24Q2-41 8-33","#e2ffff"));
+ case "fisher":return T(-20,25,many(14,i=>P(`M${-i*5} ${i*3}l41 16 -4 3 -41 -16Z`,"#ad6a3e")+L(`M${-i*5} ${i*3}l41 16`,"#edb665",2)))+house(0,9,.8,"blue")+boat(41,58,.65);
+ }}
+function island(){
+ seed=88;
+ const land="M130 326Q109 285 165 258L331 177Q395 146 463 149L539 145Q597 137 632 165L715 211Q769 205 797 242L881 302Q918 320 887 370L866 412Q909 451 862 478L767 535Q758 566 679 562L571 607Q540 646 482 602L402 595Q337 610 322 559L215 521Q113 497 152 431Q83 419 127 371Z";
+ let out=many(1150,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25));
+ out+=T(-25,22,P(land,"#37b6c23b",'stroke="#d8fffb33" stroke-width="85"'))+T(0,25,P(land,"#63cdd0",'stroke="#b4f7ed" stroke-width="33"'))+T(0,21,P(land,"#e8b56d",'stroke="#f8dfa0" stroke-width="19"'))+T(0,10,P(land,"#93a950",'stroke="#ffdf92" stroke-width="14"'))+P(land,"#aed96c");
+ out+=`<defs><clipPath id="inland">${P(land,"#fff")}</clipPath></defs><g clip-path="url(#inland)">`+
+ many(470,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c2e87a":"#84be59"))+
+ many(160,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#75ad4f",1.5)));
+ const path="M160 384L264 324 504 229 742 323 839 403 683 502 449 582 233 483 160 384M264 324L486 407 742 323M233 483L486 407 683 502M504 229L486 407 449 582M146 329L264 324M683 502L778 527";
+ out+=L(path,"#9fba58",28)+L(path,"#edc184",23)+L(path,"#ffe2a5",18)+P(path,"none",'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"')+"</g>";
+ out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
+ for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
+  out+=many(n,i=>(rand()>.3?pine:bush)(x+rand()*65-32,y+i*7-20,.45+rand()*.45))
+ }
+ out+=house(372,312,.54,"blue")+house(618,291,.56)+house(805,388,.5,"red")+house(187,373,.5)+house(377,540,.54,"red")+house(561,495,.52,"green");
+ for(const [id,[x,y,name]] of Object.entries(sites)){
+   out+=T(x,y,`<g class="poi" data-site="${id}" tabindex="0" role="button" aria-label="${name}">${siteArt(id)}</g>`)
+ }
+ out+=T(820,495,E(1,2,29,10,"#c7af77")+P("M-17 0L-9-53H9L17 0Q0 8-17 0","#fbf1d2")+P("M-13-34H13L15-20H-15Z","#e9513c")+R(-13,-66,26,17,ink)+R(-9,-63,18,10,"#ffe794")+P("M-17-66L0-80 17-66Z","#e55d43")+'<circle id="beacon" cy="-58" r="20" fill="#ffffa6" opacity="0"/>');
+ return out;
+}
+const anchors={teacher:[524,93],farmer:[253,186],engineer:[750,150],forester:[223,368],square:[488,271],builder:[674,381],fisher:[432,486]};
+function labels(){return Object.entries(anchors).map(([id,[x,y]])=>{
+ const title=sites[id][2],w=title.length*8.6+36;
+ return T(x,y,`<g class="poi" data-site="${id}"><g class="label"><g class="badge">`+R(-w/2,-15,w,30,"#fffff8",12)+P("M-6 13L0 20 6 13Z","#fffff8")+"</g>"+E(-w/2+14,0,4.7,4.7,colors[id])+`<text x="7" y="5" font-size="15" font-weight="680" text-anchor="middle" fill="#203e40">${title}</text></g></g>`)
+}).join("")}
+function sprite(role,idx,student){
+ const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=colors[role];
+ return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))
+}
+function avatar(role,idx,student){return `<span class="ava" style="background:${colors[role]}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}
