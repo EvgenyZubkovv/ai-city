@@ -16,6 +16,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import construction
 import facilities
+import mastery
 import voting
 from land import PROJECTS, current_project, free_plots, refresh
 from production import describe, flows, make
@@ -37,9 +38,10 @@ def log(s, text, uid="", site="square", plot=None):
 
 
 def person(name, role, local=False, level=2, staff=True):
-    return dict(name=name, role=role, level=level, staff=staff, local=local,
-                last=0, action="", coins=0, detail="На месте", firm="",
-                skills=[role] if role and level == 2 else [])
+    return mastery.init_person(dict(
+        name=name, role=role, level=level, staff=staff, local=local,
+        last=0, action="", coins=0, detail="На месте", firm="",
+        skills=[role] if role and level == 2 else []))
 
 
 def new_city():
@@ -111,24 +113,40 @@ def accept(s, comments):
 def resolve(s, now):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
+    mastery.start(s)
     start = r.copy()
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
-    mentoring = any(p["role"] == "teacher" and p["level"] == 2
-                    and not p["action"].startswith(PROJECT_ACTIONS) for _, p in active)
+    teachers = [(uid, p) for uid, p in active if p["role"] == "teacher" and p["level"] == 2
+                and not p["action"].startswith(PROJECT_ACTIONS)
+                and not p["action"].startswith("talent ")]
+    mentoring = bool(teachers)
     builders, makers, crews = [], [], []
     for uid, p in active:
         role = p["role"]
+        if p["action"].startswith("talent "):
+            continue
         if p["action"] == "close" or p["action"].startswith(PROJECT_ACTIONS):
             if p["action"].startswith("build "):
                 crews.append((uid, p))
             continue
         if p["level"] < 2:
+            old_level = p["level"]
             p["level"] += 1
-            if p["level"] == 2:
+            graduated = old_level < 2 and p["level"] == 2
+            if graduated:
                 qualify(p, role)
             text = "Занятие 1 из 2" if p["level"] == 1 else "Диплом · " + s["jobs"][role].lower()
             p["coins"] += int(mentoring)
             site = "teacher"
+            if not p["local"]:
+                mastery.note(s, uid, "lesson", 1, active=True)
+            if graduated:
+                teaching_uids = [teacher_uid for teacher_uid, teacher in teachers
+                                 if not teacher["local"]]
+                mastery.award_diploma(s, uid, role, teaching_uids)
+            for teacher_uid, teacher in teachers:
+                if not teacher["local"]:
+                    mastery.note(s, teacher_uid, "teaching", 1, active=True, student=uid)
         elif role in s["recipes"]:
             makers.append((uid, p))
             continue
@@ -147,9 +165,14 @@ def resolve(s, now):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
+                amount += mastery.output_bonus(p)
                 r[key] += amount
                 text = f"{title} +{amount}"
-            pay(s, p)
+            pay(s, p, uid)
+            if role == "teacher":
+                mastery.note(s, uid, "work", 1, active=True)
+            else:
+                mastery.note_production(s, uid, 1, [key])
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, site)
 
@@ -157,9 +180,11 @@ def resolve(s, now):
     available = r.copy()
     production = {}
     for uid, p in makers:
-        success, text = make(s, p, available, production)
+        success, text = make(s, p, available, production, mastery.output_bonus(p))
         if success:
-            pay(s, p)
+            pay(s, p, uid)
+            inputs, outputs = flows(s["recipes"][p["role"]])
+            mastery.note_production(s, uid, 1 + len(inputs), list(outputs))
         p["detail"] = text
         log(s, f'{p["name"]} · {text}', uid, location(s, p["role"]))
     required = len(active)
@@ -171,6 +196,7 @@ def resolve(s, now):
     spent = {}
     for uid, p in sorted(builders, key=lambda pair: not pair[1]["staff"]):
         cost = 3 if p["staff"] else 1
+        bonus = mastery.construction_bonus(p)
         # Only full crews use equipment, and only from the previous shift.
         equipment = []
         if p["staff"]:
@@ -186,9 +212,10 @@ def resolve(s, now):
                 available[key] -= 1
                 r[key] -= 1
                 spent[key] = spent.get(key, 0) + 1
-            s["progress"] += cost
-            pay(s, p)
-            text = f"Строительство +{cost}"
+            s["progress"] += cost + bonus
+            pay(s, p, uid)
+            mastery.note(s, uid, "construction", cost + bonus, active=True)
+            text = f"Строительство +{cost + bonus}"
             if equipment:
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
@@ -196,18 +223,29 @@ def resolve(s, now):
     works = construction.resolve(s, crews, hungry, production, log)
     services = facilities.resolve(s, hungry, production, required, log)
     decisions = voting.settle(s, log)
+    for uid, p in active:
+        if not p["local"] and p["action"].startswith("vote "):
+            mastery.note(s, uid, "vote", 1, active=True)
+    for code, decision in decisions.items():
+        if decision["state"] in ("passed", "solo"):
+            mastery.note(s, decision["author"], "project_passed", 5, active=False,
+                         once=f'approved:{code}:{decision["opened"]}')
     while s["progress"] >= 24:
         project = current_project(s)
         event = "Готов новый объект" if s["built"] < len(PROJECTS) else "Объект расширен"
         log(s, event + " · " + project["name"], site="builder", plot=project["plot"])
         s["progress"] -= 24
         s["built"] += 1
+    actions = {uid: p["action"] for uid, p in active if not p["local"]}
+    experience = mastery.finish(s, turn, actions)
     capacity(s)
     refresh(s)
-    actions = {uid: p["action"] for uid, p in active if not p["local"]}
-    s["history"].append(dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
-                             production=production, equipment=spent,
-                             change={k: r[k] - start[k] for k in r}))
+    event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
+                 production=production, equipment=spent,
+                 change={k: r[k] - start[k] for k in r})
+    if experience:
+        event["mastery"] = experience
+    s["history"].append(event)
     if works:
         s["history"][-1]["construction"] = works
     if services:
@@ -342,6 +380,7 @@ def board(s):
         if not p["local"] and not p["action"] and p["last"] < s["turn"] - 1:
             status += " · временно неактивен"
         lines.append(f'| {p["name"]} | {s["jobs"][p["role"]]} | {status} | {p["coins"]} | {p["firm"] or "—"} | {p["action"] or "—"} |')
+    lines += mastery.board(s)
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     return "\n".join(lines) + "\n"
 

@@ -19,6 +19,34 @@ const status = (p) =>
     : p.level === 2
       ? "Выпускник"
       : "Ученик " + p.level + "/2";
+const TALENT_NAMES = {
+  hands: "Золотые руки",
+  back: "Крепкая спина",
+  coin: "Хозяйская жилка",
+  xp: "Светлая голова",
+  learn: "Пытливый ум",
+  teach: "Наставник",
+};
+const xpToNext = (p) => {
+  const level = p.mastery_level || 1;
+  let total = 0;
+  for (let l = 1; l <= level; l++) total += 20 + 4 * l + Math.floor((l * l) / 50);
+  return Math.max(0, total - (p.xp || 0));
+};
+const masterySummary = (p) => {
+  if (p.local || !p.mastery_level) return "";
+  const parts = [
+    `Уровень мастера ${p.mastery_level}`,
+    `${p.xp || 0} XP`,
+    `до следующего ${xpToNext(p)} XP`,
+  ];
+  if (p.talent_points) parts.push(`баллов талантов ${p.talent_points}`);
+  const ranks = Object.entries(p.talents || {})
+    .filter(([, n]) => n > 0)
+    .map(([code, n]) => `${TALENT_NAMES[code] || code} ${n}`);
+  if (ranks.length) parts.push(ranks.join(", "));
+  return parts.join(" · ");
+};
 const siteFor = (role) => s.recipes?.[role]?.site || role;
 const siteName = id => escapeText(s.land.buildings[id].name);
 const target = p => projectTargets.get(p) || (p.level < 2 ? "teacher" :
@@ -120,7 +148,7 @@ function render() {
   $("actors").innerHTML = Object.entries(s.people)
     .map(
       ([uid, p], i) =>
-        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
+        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
     )
     .join("");
   actors = [...document.querySelectorAll(".citizen")].map((e, i) => {
@@ -214,7 +242,7 @@ function detail(type, id) {
   let html = "";
   highlightPlot(type === "plot" ? id : null);
   if (type === "id" && p) {
-    html = `<span class="eyebrow">${p.local ? "МЕСТНЫЙ ЖИТЕЛЬ" : "АГЕНТ УЧАСТНИКА"}</span><div class="phead">${av(id)}<div><h2>${nameOf(p)}</h2>${job(p)} · ${status(p)}</div></div><p>${p.detail} · Монеты ${p.coins}</p>${p.skills?.length ? `<p>Квалификации · ${p.skills.map((k) => s.jobs[k]).join(", ")}</p>` : ""}${p.firm && !s.firms[p.firm].plot ? `<button class="secondary" data-firm="${p.firm}">${p.firm} →</button>` : ""}<button class="secondary" data-site="${target(p)}">${siteName(target(p))} →</button>`;
+    html = `<span class="eyebrow">${p.local ? "МЕСТНЫЙ ЖИТЕЛЬ" : "АГЕНТ УЧАСТНИКА"}</span><div class="phead">${av(id)}<div><h2>${nameOf(p)}</h2>${job(p)} · ${status(p)}</div></div><p>${p.detail} · Монеты ${p.coins}</p>${!p.local && p.mastery_level ? `<p>${masterySummary(p)}${s.mastery_crown === id ? " · Корона Первого мастера" : ""}</p>` : ""}${p.skills?.length ? `<p>Квалификации · ${p.skills.map((k) => s.jobs[k]).join(", ")}</p>` : ""}${p.firm && !s.firms[p.firm].plot ? `<button class="secondary" data-firm="${p.firm}">${p.firm} →</button>` : ""}<button class="secondary" data-site="${target(p)}">${siteName(target(p))} →</button>`;
   } else if (type === "firm" && s.firms?.[id]) {
     html = `<span class="eyebrow">ОБЩАЯ ПЛОЩАДКА</span><h2>${id}</h2>${firmDetails(id)}`;
   } else if (type === "role" && s.jobs[id]) {

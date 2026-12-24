@@ -2,6 +2,7 @@
 import re
 
 from land import PLOT_CODE
+import mastery
 from production import CODE, describe, unallocated
 
 UNIT = rf"{CODE}:[1-8]"
@@ -120,6 +121,10 @@ def resolve(s, hungry, production, active, log):
                 stock[k] += n
             worker["coins"] += service["pay"]
             result.update(used=inputs, made=outputs, pay=service["pay"])
+            if service["kind"] == "make":
+                mastery.note_production(s, uid, 1 + len(inputs), list(outputs))
+            else:
+                mastery.note(s, uid, "trade", 1, active=True)
             action = "Рейс" if service["kind"] == "trade" else "Выпуск"
             text = f'{action} · {describe(s, inputs, "−")} → {describe(s, outputs, "+")} · +{service["pay"]} мон.'
         report[code] = result

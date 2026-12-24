@@ -5,6 +5,7 @@ import re
 import construction
 import facilities
 import land
+import mastery
 import voting
 from land import EXPANSION
 from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
@@ -13,6 +14,7 @@ CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
+    rf"|talent (?:{mastery.TALENT_PATTERN})"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
@@ -30,6 +32,7 @@ def migrate(s, catalog=CATALOG):
         p.setdefault("firm", "")
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
+    mastery.migrate(s)
     capacity(s)
     land.refresh(s)
 
@@ -90,6 +93,8 @@ def order(s, uid, p, cmd):
     owner = owned(s, uid)
     if verb == "work":
         return "Работа" if role else None
+    if verb == "talent":
+        return mastery.choose(s, p, params[0]) if len(params) == 1 else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
     if verb in ("propose", "design", "build"):
@@ -159,7 +164,7 @@ def order(s, uid, p, cmd):
     return "Специалист" if staff else "Свободная практика" if level == 2 else "Учёба"
 
 
-def pay(s, p):
+def pay(s, p, uid=None):
     """Public contracts pay for successful production only."""
     if not p["firm"]:
         p["coins"] += 3 if p["staff"] else 1
@@ -169,3 +174,5 @@ def pay(s, p):
     b["dividends"] += 1
     p["coins"] += 4
     s["people"][b["owner"]]["coins"] += 1
+    if uid is not None:
+        mastery.note_order(s, uid, p)

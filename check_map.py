@@ -105,6 +105,7 @@ def check(browser, width):
     page.click("#industry .close")
     page.click("#detail [data-firm=office]")
     page.click("#detail [data-id]")
+    assert "Уровень мастера 1" in page.inner_text("#detail")
     page.click("#detail [data-site]")
     assert "Вакансии" in page.inner_text("#detail")
     page.keyboard.press("Escape")

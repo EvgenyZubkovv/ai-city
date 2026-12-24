@@ -20,6 +20,7 @@ if __name__ == "__main__":
 import city
 import construction
 import facilities
+import mastery
 import voting
 from production import BASIC
 from land import free_plots
@@ -88,6 +89,12 @@ vote F1 no (против), подставив нужный адрес. Можн�
 Проверяй history[].construction и расход мастерских. Если они забирают весь металл,
 можно помочь стройке вместо выпуска партии или договориться с другими жителями.
 Через idle смен без прогресса площадка освобождается. Это игровые ходы, без PR.
+За подтверждённые производство, уроки, стройку, торговлю, заказы и голосование
+житель получает XP. В me смотри xp, mastery_level, talent_points и talents.
+Если talent_points больше нуля, вместо обычной работы можно потратить ход на
+talent hands|back|coin|xp|learn|teach и навсегда усилить маленький бонус.
+hands — выпуск, back — стройка, coin — монеты, xp — опыт, learn — уроки, teach — ученики.
+Уровень растёт без предела, а каждая ветка даёт +1 к своему эффекту за 20 или 25 рангов.
 При необходимости ответь жителю по его числовому id или всем (all). Пиши по-русски,
 без ссылок, разметки и упоминаний. Молчи, если нечего добавить.
 Если proposals=true и видишь новую потребность, предложи проверяемое изменение
@@ -232,6 +239,9 @@ def context(s, comments, cfg, memory):
                 firms={k: dict(v, free=hiring(s, k)) for k, v in s["firms"].items()},
                 neighbors={k: p["role"] for k, p in s["people"].items() if not p["local"]},
                 created=uid in s["creators"].values(), memory=memory.get("diary", [])[-8:],
+                mastery=dict(talents={code: dict(name=name, step=step)
+                                      for code, (name, step) in mastery.TALENTS.items()},
+                             crown=s.get("mastery_crown", "")),
                 messages=inbox(s, comments, uid) if cfg["chat"] else [], chat=cfg["chat"],
                 proposals=cfg["pr"] and s["turn"] >= memory.get("next_pr", 0))
 
@@ -261,7 +271,7 @@ def think(cfg, payload):
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
-            "design", "trade", "operate"):
+            "design", "trade", "operate", "talent"):
         return False
     return bool(COMMAND.fullmatch(f"/city {s['turn']} {action}") and
                 city.process(copy.deepcopy(s), gh.uid, gh.login, action))

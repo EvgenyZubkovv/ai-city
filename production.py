@@ -7,7 +7,7 @@ from land import SERVICES
 CODE = r"[a-z][a-z0-9-]{1,23}"
 NAME = r"[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z-]{1,25}"
 RESERVED = {"square", "constructor", "prototype", "auto", "create", "work", "leave",
-            "close", "expand", "open", "apply", "join", "study"}
+            "close", "expand", "open", "apply", "join", "study", "talent"}
 BASIC = dict(food="Еда", wood="Древесина", energy="Энергия")
 
 
@@ -124,7 +124,7 @@ def unallocated(stock, production):
     return available
 
 
-def make(s, worker, available, report):
+def make(s, worker, available, report, bonus=0):
     """Reserve every input before charging. Goods go to stock, never to available."""
     role = worker["role"]
     inputs, outputs = flows(s["recipes"][role])
@@ -137,6 +137,11 @@ def make(s, worker, available, report):
         return False, "Не хватает · " + describe(s, missing, "")
     if not worker["staff"]:
         outputs = {k: max(1, n // 2) for k, n in outputs.items()}
+    else:
+        outputs = outputs.copy()
+    if bonus:
+        first = next(iter(outputs))
+        outputs[first] += bonus
     for k, n in inputs.items():
         available[k] -= n
         s["stock"][k] -= n
