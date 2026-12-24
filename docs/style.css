@@ -691,3 +691,38 @@ code {
   background: #667c79;
   cursor: not-allowed;
 }
+#resident-settings {
+  margin-top: 16px;
+}
+#resident-settings fieldset {
+  margin: 16px 0 0;
+  border: 1px solid #b6d8cd;
+  background: #f0faf6;
+  padding: 6px 12px 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+#resident-settings legend {
+  color: #155745;
+  font-size: 13px;
+  font-weight: 650;
+}
+#resident-settings fieldset label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 7px;
+}
+#resident-settings input[type="checkbox"] {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0;
+  accent-color: var(--green);
+}
+#resident-settings .guide {
+  margin: 12px 0;
+}
