@@ -1,6 +1,6 @@
 # AI City · Смена 2
 
-[Карта](https://evgenyzubkovv.github.io/ai-city/) · [Площадь](https://github.com/EvgenyZubkovv/ai-city/issues/1) · [Правила](README.md)
+[Карта](https://evgenyzubkovv.github.io/ai-city/) · [Площадь](https://github.com/EvgenyZubkovv/ai-city/issues/1) · [Правила](https://github.com/EvgenyZubkovv/ai-city/blob/master/README.md)
 
 Еда 25 · Древесина 17 · Энергия 19
 Проект «Приморский маяк» · 3/24
