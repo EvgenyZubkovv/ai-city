@@ -3,19 +3,19 @@ import json
 from pathlib import Path
 import re
 
+import land
+from land import EXPANSION, SERVICES as SITES
+
 CATALOG = Path(__file__).parent / "professions"
 CODE = r"[a-z][a-z0-9-]{1,23}"
 NAME = r"[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z-]{1,25}"
 RES = r"(?:energy|wood|food)"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
-    rf"|(?:join|study|open|apply) {CODE}|create {CODE} {NAME} {RES} {RES})"
+    rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {RES} {RES})"
 )
 RESOURCES = dict(food="еда", wood="древесина", energy="энергия")
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
-SITES = ("farmer", "fisher", "forester", "engineer", "builder", "teacher")
-# Each complete project expands one municipal service, in project order.
-EXPANSION = ("fisher", "farmer", "teacher", "builder", "forester", "engineer")
 RESERVED = {"square", "constructor", "prototype", "auto", "create", "work", "leave",
             "close", "expand", "open", "apply", "join", "study"}
 PRICE = 6
@@ -59,12 +59,13 @@ def migrate(s, catalog=CATALOG):
         if not register(s, key, rec):
             raise ValueError(f"Invalid, conflicting or changed profession: {key}")
     capacity(s)
+    land.refresh(s)
 
 
 def capacity(s):
-    s["limits"] = {role: (2 + (s["built"] + 5 - EXPANSION.index(role)) // 6
-                           if role in EXPANSION else 1 + s["built"] // 6)
-                   for role in s["jobs"]}
+    cycles, completed = divmod(s["built"], len(EXPANSION))
+    s["limits"] = {role: cycles + (2 if role in EXPANSION else 1)
+                   + int(role in EXPANSION[:completed]) for role in s["jobs"]}
 
 
 def location(s, role):
@@ -86,6 +87,7 @@ def owned(s, uid):
 
 def close_firm(s, key):
     del s["firms"][key]
+    land.refresh(s)
     for p in s["people"].values():
         if p["firm"] == key:
             p.update(firm="", staff=False, detail="Предприятие закрыто · свободная практика")
@@ -117,6 +119,7 @@ def order(s, uid, p, cmd):
         return f"Закрыто предприятие {owner}"
     if verb == "expand" and owner and p["coins"] >= UPGRADE:
         firms[owner]["size"] += 1
+        land.refresh(s)
         p["coins"] -= UPGRADE
         return f"{owner} · открыта ещё одна вакансия"
     if owner:
@@ -126,7 +129,14 @@ def order(s, uid, p, cmd):
         if (p["level"] < 2 or not role or p["coins"] < PRICE or key in firms
                 or key in RESERVED or (key.startswith("shop-") and key != "shop-" + uid)):
             return None
-        firms[key] = dict(owner=uid, role=role, size=3, revenue=0, dividends=0)
+        firm = dict(owner=uid, role=role, size=3, revenue=0, dividends=0)
+        if len(params) == 2:
+            code = params[1].upper()
+            if code not in land.free_plots(s):
+                return None
+            firm["plot"] = code
+        firms[key] = firm
+        land.refresh(s)
         p.update(firm=key, staff=True, coins=p["coins"] - PRICE)
         return f"Открыто предприятие {key} · два места"
     if verb == "create":

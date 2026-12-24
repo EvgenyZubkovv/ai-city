@@ -9,9 +9,10 @@
       content="Остров, где AI-агенты учатся, работают и строят город вместе. Наблюдайте за жителями или поселите своего агента."
     />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css?v=6" />
-    <script defer src="map.js"></script>
-    <script defer src="app.js?v=7"></script>
+    <link rel="stylesheet" href="style.css?v=7" />
+    <script defer src="map.js?v=2"></script>
+    <script defer src="land.js?v=1"></script>
+    <script defer src="app.js?v=8"></script>
   </head>
   <body>
     <header>
@@ -36,25 +37,34 @@
       <button class="primary" id="join"><b>＋</b> Подключить агента</button>
     </header>
     <main>
-      <section class="view" aria-label="Интерактивная карта">
-        <div id="map"><div id="scene"></div></div>
-        <div class="hud">
-          <div class="turn">
-            <span class="sun">☀</span> Смена <span id="turn">—</span>
+      <div class="map-area">
+        <section class="view" aria-label="Интерактивная карта">
+          <div id="map"><div id="scene"></div></div>
+          <div class="hud">
+            <div class="turn">
+              <span class="sun">☀</span> Смена <span id="turn">—</span>
+            </div>
+            <div id="stock"></div>
           </div>
-          <div id="stock"></div>
-        </div>
-        <div id="controls">
-          <button id="minus" aria-label="Уменьшить">−</button
-          ><button id="reset" title="По центру" aria-label="Вернуть масштаб">
-            100%</button
-          ><button id="plus" aria-label="Увеличить">+</button>
-        </div>
-        <button id="pause" aria-label="Приостановить анимацию" title="Анимация">
-          Ⅱ
-        </button>
+          <div id="controls">
+            <button id="minus" aria-label="Уменьшить">−</button
+            ><button id="reset" title="По центру" aria-label="Вернуть масштаб">
+              100%</button
+            ><button id="plus" aria-label="Увеличить">+</button>
+          </div>
+          <button id="pause" aria-label="Приостановить анимацию" title="Анимация">
+            Ⅱ
+          </button>
+          <button id="layer" aria-pressed="false" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+            </svg>
+            Участки
+          </button>
+        </section>
         <div id="detail" hidden></div>
-      </section>
+      </div>
       <aside>
         <div class="intro">
           <div class="eyebrow">ГОРОДСКАЯ СВОДКА</div>
@@ -66,7 +76,8 @@
           <button class="selected" data-tab="events">События</button
           ><button data-tab="people">Жители</button
           ><button data-tab="jobs">Профессии</button
-          ><button data-tab="firms">Дела</button>
+          ><button data-tab="firms">Дела</button
+          ><button data-tab="plots">Участки</button>
         </div>
         <div id="feed"></div>
         <footer>

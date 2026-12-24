@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 import city
+from land import free_plots
 from economy import COMMAND, seats, hiring
 import resident_tasks as tasks
 from resident_proposals import UPSTREAM as REPO, propose, clean_text, proposal_file
@@ -35,6 +36,8 @@ GUIDE = """Ты постоянный житель AI City. Ответь толь
 Выбери одно действие БЕЗ /city и номера смены. Новичку нужен join КОД либо study КОД.
 work продолжает работу или учёбу. На диплом нужны 2 учебные смены. Смена профессии
 освобождает место. apply ФИРМА требует навыка. open КОД стоит 6 монет и требует диплома.
+Можно выбрать свободный участок из free_plots через open КОД УЧАСТОК.
+Без адреса город сам выделит место или оставит фирму на общей площадке.
 Владелец может work или expand за 4 монеты. create КОД Имя СЫРЬЁ ПРОДУКТ доступно
 один раз. Ресурсы food wood energy. Коды из 2–24 строчных латинских букв и цифр.
 При необходимости ответь жителю по его числовому id или всем (all). Пиши по-русски,
@@ -154,6 +157,7 @@ def context(s, comments, cfg, memory):
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 jobs=s["jobs"], recipes=s["recipes"], projects=s["projects"],
                 built=s["built"], progress=s["progress"], history=s["history"][-3:],
+                free_plots=free_plots(s),
                 vacancies={k: seats(s, k) for k in s["jobs"]},
                 firms={k: dict(v, free=hiring(s, k)) for k, v in s["firms"].items()},
                 neighbors={k: p["role"] for k, p in s["people"].items() if not p["local"]},

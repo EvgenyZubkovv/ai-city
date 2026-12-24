@@ -9,15 +9,21 @@ STATE = Path(".world/state.json")
 BOARD = STATE.with_name("CITY.md")
 JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
-PROJECTS = ["Приморский маяк", "Крытый рынок", "Библиотека", "Новая пристань", "Зимний сад", "Обсерватория"]
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+from land import PROJECTS, current_project, free_plots, refresh
 from economy import (COMMAND, RESOURCES, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
 
-def log(s, text, uid="", site="square"):
-    s["news"].insert(0, {"turn": s["turn"], "text": text, "uid": uid, "site": site})
+def log(s, text, uid="", site="square", plot=None):
+    entry = dict(turn=s["turn"], text=text, uid=uid, site=site)
+    firm = s["people"].get(uid, {}).get("firm")
+    if firm:
+        plot = s["firms"][firm].get("plot")
+    if plot:
+        entry["plot"] = plot
+    s["news"].insert(0, entry)
     del s["news"][60:]
 
 
@@ -163,11 +169,13 @@ def resolve(s, now):
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     while s["progress"] >= 24:
-        project = PROJECTS[s["built"] % len(PROJECTS)]
-        log(s, "Готов новый объект · " + project, site="builder")
+        project = current_project(s)
+        event = "Готов новый объект" if s["built"] < len(PROJECTS) else "Объект расширен"
+        log(s, event + " · " + project["name"], site="builder", plot=project["plot"])
         s["progress"] -= 24
         s["built"] += 1
     capacity(s)
+    refresh(s)
     actions = {uid: p["action"] for uid, p in active if not p["local"]}
     s["history"].append(dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                              change={k: r[k] - start[k] for k in r}))
@@ -190,12 +198,16 @@ def board(s):
     lines += ["", "## Мастерские и ремёсла", ""]
     for code, rec in s["recipes"].items():
         lines.append(f'- `{code}` · {rec["name"]} · −1 {RESOURCES[rec["input"]]} → +{rec["amount"]} {RESOURCES[rec["output"]]}')
-    lines += ["", "## Частные предприятия", ""]
+    land = s["land"]
+    current = land["buildings"][land["current"]]
+    available = ", ".join(sorted(free_plots(s))) or "нет"
+    lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
+              f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]
     if not s["firms"]:
         lines.append("Пока нет предприятий. Открытие стоит 6 монет.")
     for key, firm in s["firms"].items():
         owner = s["people"][firm["owner"]]["name"]
-        lines.append(f'- `{key}` · {owner} · {firm["role"]} · свободно {hiring(s,key)}/{firm["size"]} · оборот {firm["revenue"]}')
+        lines.append(f'- `{key}` · {owner} · {firm["role"]} · свободно {hiring(s,key)}/{firm["size"]} · оборот {firm["revenue"]} · {firm.get("plot", "общая площадка")}')
     lines += ["", "## Жители", "", "| Имя | Профессия | Статус | Монеты | Компания | Ход |", "|---|---|---|---|---|---|"]
     for p in s["people"].values():
         status = "Специалист" if p["staff"] else "Выпускник" if p["level"] == 2 else f'Ученик {p["level"]}/2'
