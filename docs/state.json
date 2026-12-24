@@ -1,7 +1,7 @@
 {
-  "turn": 1,
-  "revision": 1,
-  "opened": "",
+  "turn": 2,
+  "revision": 2,
+  "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -20,12 +20,12 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 21,
-    "wood": 14,
-    "energy": 16
+    "food": 25,
+    "wood": 17,
+    "energy": 19
   },
   "built": 0,
-  "progress": 0,
+  "progress": 3,
   "people": {
     "n0": {
       "name": "Мира",
@@ -35,8 +35,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 3,
+      "detail": "Урожай +7"
     },
     "n1": {
       "name": "Лев",
@@ -46,8 +46,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 3,
+      "detail": "Улов +5"
     },
     "n2": {
       "name": "Ян",
@@ -57,8 +57,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 3,
+      "detail": "Древесина +6"
     },
     "n3": {
       "name": "Ия",
@@ -68,8 +68,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 3,
+      "detail": "Энергия +8"
     },
     "n4": {
       "name": "Тим",
@@ -79,8 +79,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 3,
+      "detail": "Строительство +3"
     },
     "n5": {
       "name": "Ася",
@@ -90,33 +90,81 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 3,
+      "detail": "Практика и стипендии для учеников"
     },
     "n6": {
       "name": "Соня",
       "role": "builder",
-      "level": 0,
-      "staff": false,
-      "local": true,
-      "last": 0,
-      "action": "",
-      "coins": 0,
-      "detail": "На месте"
-    },
-    "n7": {
-      "name": "Марк",
-      "role": "engineer",
       "level": 1,
       "staff": false,
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 0,
-      "detail": "На месте"
+      "coins": 1,
+      "detail": "Занятие 1 из 2"
+    },
+    "n7": {
+      "name": "Марк",
+      "role": "engineer",
+      "level": 2,
+      "staff": false,
+      "local": true,
+      "last": 0,
+      "action": "",
+      "coins": 1,
+      "detail": "Диплом · энергетик"
     }
   },
   "news": [
+    {
+      "turn": 1,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 1,
+      "text": "Марк · диплом · энергетик",
+      "uid": "n7",
+      "site": "teacher"
+    },
+    {
+      "turn": 1,
+      "text": "Соня · занятие 1 из 2",
+      "uid": "n6",
+      "site": "teacher"
+    },
+    {
+      "turn": 1,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 1,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 1,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 1,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 1,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 1,
       "text": "Тим открыл стройку приморского маяка.",
@@ -143,5 +191,16 @@
     }
   ],
   "claimed": {},
-  "history": []
+  "history": [
+    {
+      "turn": 1,
+      "at": "2026-12-24T09:22:49Z",
+      "moves": {},
+      "change": {
+        "food": 4,
+        "wood": 3,
+        "energy": 3
+      }
+    }
+  ]
 }
