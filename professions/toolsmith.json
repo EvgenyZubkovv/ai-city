@@ -1,0 +1,7 @@
+{
+  "name": "Кузнец",
+  "site": "builder",
+  "inputs": {"metal": 2},
+  "outputs": {"tools": 2},
+  "resources": {"tools": "Инструменты"}
+}

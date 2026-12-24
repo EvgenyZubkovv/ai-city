@@ -1,0 +1,7 @@
+{
+  "name": "Горняк",
+  "site": "forester",
+  "inputs": {"energy": 2},
+  "outputs": {"ore": 3, "quartz": 2},
+  "resources": {"ore": "Руда", "quartz": "Кварц"}
+}

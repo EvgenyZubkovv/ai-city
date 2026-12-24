@@ -6,7 +6,8 @@ import re
 import time
 
 import city
-from economy import CODE, NAME, RESERVED, capacity, register
+from economy import capacity
+from production import BASIC, CODE, NAME, RESERVED, describe, flows, register
 
 UPSTREAM = "EvgenyZubkovv/ai-city"
 API = "repos/" + UPSTREAM
@@ -33,34 +34,44 @@ def proposal_file(s, spec):
         return f"proposals/{code}.md", text, "Предложение для обсуждения. Движок не меняется."
     if spec.get("kind") != "profession":
         return
-    rec = {k: spec.get(k) for k in ("name", "input", "output", "amount", "site")}
-    if not all(isinstance(rec[k], str) for k in ("input", "output", "site")) or rec["amount"] == 3:
-        return
+    rec = {k: v for k, v in spec.items() if k not in ("kind", "code", "why")}
     trial = copy.deepcopy(s)
     if not register(trial, code, rec):
         return
+    inputs, outputs = flows(rec)
+    if (sum(inputs.values()) == 1 and len(outputs) == 1
+            and sum(outputs.values()) == 3 and outputs.keys() <= BASIC.keys()):
+        return  # Already possible with create.
     capacity(trial)
-    # Compare identical turns with and without raw material, including salary.
-    for available in (0, 1):
+    # Isolate one worker, then remove one unit of each ingredient in turn.
+    for missing in [None, *inputs]:
         variant = copy.deepcopy(trial)
+        for p in variant["people"].values():
+            p.update(local=False, action="")
         uid = "candidate"
-        variant["people"][uid] = city.person("Проба", code)
-        variant["stock"][rec["output"]] += len(variant["people"])
-        variant["stock"][rec["input"]] = available
-        for key, p in variant["people"].items():
-            if key != uid:
-                p.update(local=False, action="")
-        variant["people"][uid]["action"] = "work"
+        variant["people"][uid] = dict(city.person("Проба", code), action="work")
+        for key in outputs:
+            variant["stock"][key] = 1  # Cover city consumption even for the baseline.
+        variant["stock"].update(inputs)
+        if missing:
+            variant["stock"][missing] -= 1
         baseline = copy.deepcopy(variant)
-        # Keep the same food and energy demand without producing goods.
         baseline["people"][uid]["role"] = "teacher"
+        if not missing:
+            for key, n in inputs.items():
+                baseline["stock"][key] -= n
         for snapshot in (variant, baseline):
             city.resolve(snapshot, "2099-01-01T00:00:00Z")
-        if (variant["people"][uid]["coins"] != 3 * available or
-                variant["stock"][rec["output"]] - baseline["stock"][rec["output"]] != rec["amount"] * available):
+        if variant["people"][uid]["coins"] != (0 if missing else 3):
             return
-    summary = (f"Проверка на копии смены {s['turn']}. При одной единице {rec['input']} "
-               f"выпуск составил {rec['amount']} {rec['output']}, зарплата 3. Без сырья оба равны нулю.")
+        if not missing:
+            for key, n in outputs.items():
+                baseline["stock"][key] += n
+        if variant["stock"] != baseline["stock"]:
+            return
+    summary = (f"Проверка на копии смены {s['turn']}. {describe(trial, inputs, '−')} → "
+               f"{describe(trial, outputs, '+')}. Зарплата 3. При нехватке любого компонента "
+               "нет списания, выпуска и зарплаты.")
     return f"professions/{code}.json", json.dumps(rec, ensure_ascii=False, indent=2) + "\n", summary
 
 

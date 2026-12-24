@@ -1,0 +1,210 @@
+/* A compact shortcut on the map, the full catalog in the warehouse. */
+#stock, #warehouse { pointer-events: auto; }
+#warehouse {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  height: 44px;
+  background: var(--paper);
+  box-shadow: var(--shade);
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 680;
+}
+#warehouse svg { color: var(--green); }
+#stock button:hover, #warehouse:hover { color: var(--green); }
+#industry {
+  padding: 0;
+  width: min(94vw, 940px);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+}
+.industry-head, .selected-good, .recipe-top, .formula, .good, .uses {
+  display: flex;
+  align-items: center;
+}
+.industry-head {
+  padding: 19px 56px 19px 24px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.industry-head h2, #industry h3 { margin: 0; font-size: 21px; }
+#stock-turn, .selected-good span, .stock-head {
+  color: var(--muted);
+  font-size: 13px;
+}
+#industry .close { top: 16px; }
+.industry-grid {
+  display: grid;
+  grid-template-columns: minmax(255px, 30%) 1fr;
+  max-height: calc(92dvh - 65px);
+}
+#inventory, #chain {
+  overflow-y: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+#inventory {
+  background: #f5f9f6;
+  padding: 18px 12px;
+  border-right: 1px solid var(--border);
+}
+.stock-head, #inventory button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px 1fr 44px 36px;
+  gap: 6px;
+  padding: 10px 9px;
+  text-align: right;
+}
+.stock-head {
+  padding-top: 2px;
+  font-size: 12px;
+}
+.stock-head span:first-child { grid-column: span 2; text-align: left; }
+#inventory button {
+  width: 100%;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 3px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+#inventory button span { text-align: left; }
+#inventory svg { width: 24px; height: 24px; }
+#inventory small { font-size: 12px; color: var(--muted); }
+#inventory button:hover { background: #e6f3eb; }
+#inventory button[aria-pressed=true] {
+  background: #d7eee3;
+  color: #0c5846;
+  box-shadow: inset 0 0 0 1px #acd5c3;
+}
+#inventory p, .supply-note, .run-stats {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
+#inventory p { padding: 0 10px; }
+#chain { padding: 20px 24px; overflow-wrap: anywhere; }
+.selected-good { gap: 12px; overflow-wrap: anywhere; }
+.selected-good svg {
+  background: #edf6ef;
+  padding: 9px;
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border-radius: 14px;
+}
+.selected-good span { display: block; margin-top: 3px; }
+#chain h4 {
+  font-size: 11px;
+  margin: 17px 0 8px;
+  letter-spacing: 1.1px;
+  color: #4e746b;
+  text-transform: uppercase;
+}
+.stage {
+  padding-left: 17px;
+  border-left: 2px solid #d5e7db;
+}
+.stage h4::before {
+  content: "";
+  display: inline-block;
+  vertical-align: 1px;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin: 0 14px 0 -22px;
+  background: #2b9977;
+}
+.recipe {
+  border-radius: 13px;
+  border: 1px solid #dce8e1;
+  padding: 11px 14px;
+  margin-bottom: 7px;
+  background: white;
+}
+.recipe-top {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 650;
+  gap: 5px;
+}
+.recipe-top button, .uses button { text-align: left; overflow-wrap: anywhere; }
+.recipe-top button:hover, .uses button:hover { text-decoration: underline; }
+.recipe-top span { font-size: 12px; font-weight: 550; }
+.enough { color: #227159; }
+.short { color: #a44c1f; }
+.formula, .uses { flex-wrap: wrap; gap: 5px; font-size: 13px; }
+.formula { margin-top: 7px; color: var(--muted); }
+.formula .to { color: var(--green); font-size: 19px; margin: 0 2px; }
+.good, .uses button {
+  background: #f0f5f3;
+  border-radius: 7px;
+  padding: 5px 7px;
+  color: #294846;
+  font-weight: 550;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.good svg { width: 17px; height: 17px; flex: none; }
+.good.short { background: #fff1df; color: #914011; }
+.good:hover, .uses button:hover { box-shadow: inset 0 0 0 1px var(--green); }
+.uses p { margin: 0; width: 100%; line-height: 1.4; }
+#chain .supply-note { margin-top: 14px; }
+@media (max-width: 900px) {
+  #warehouse { height: 36px; font-size: 13px; padding: 0 10px; }
+  #warehouse svg { width: 16px; }
+}
+@media (max-width: 740px) {
+  #industry { width: 96vw; }
+  .industry-grid { display: block; max-height: none; }
+  .industry-head {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 1;
+    padding: 14px 40px 14px 14px;
+    gap: 5px;
+  }
+  .industry-head h2 { font-size: 17px; }
+  #stock-turn { font-size: 11px; }
+  #industry .close { top: 8px; right: 7px; }
+  #inventory {
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    max-height: 26dvh;
+    border-bottom: 1px solid var(--border);
+    border-right: none;
+  }
+  #inventory button {
+    grid-template-columns: 19px 1fr;
+    font-size: 12px;
+    gap: 2px;
+    padding: 6px;
+    margin: 0;
+    background: #ebf2ed;
+    border-radius: 8px;
+  }
+  #inventory button span { grid-row: 2; grid-column: 1/-1; font-size: 11px; }
+  #inventory svg { width: 18px; height: 18px; }
+  .stock-head, #inventory p, #inventory small { display: none; }
+  #chain { padding: 14px 12px 20px; }
+  .stage { padding-left: 10px; }
+  .stage h4::before { margin-left: -15px; margin-right: 7px; }
+  .recipe { padding: 10px; }
+  .recipe-top { font-size: 13px; }
+  .recipe-top span { font-size: 11px; }
+  .formula { font-size: 12px; gap: 4px; }
+}
+@media (max-width: 410px) {
+  #warehouse svg { display: none; }
+  #stock .resource { gap: 3px; padding: 0 7px; font-size: 12px; }
+}

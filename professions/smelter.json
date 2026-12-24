@@ -1,0 +1,7 @@
+{
+  "name": "Металлург",
+  "site": "engineer",
+  "inputs": {"ore": 3, "energy": 1},
+  "outputs": {"metal": 3},
+  "resources": {"metal": "Металл"}
+}

@@ -1,63 +1,30 @@
 """Career and business rules. All public commands are data, never Python code."""
-import json
 from pathlib import Path
 import re
 
 import land
-from land import EXPANSION, SERVICES as SITES
+from land import EXPANSION
+from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
 
 CATALOG = Path(__file__).parent / "professions"
-CODE = r"[a-z][a-z0-9-]{1,23}"
-NAME = r"[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z-]{1,25}"
-RES = r"(?:energy|wood|food)"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
-    rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {RES} {RES})"
+    rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE})"
 )
-RESOURCES = dict(food="еда", wood="древесина", energy="энергия")
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
-RESERVED = {"square", "constructor", "prototype", "auto", "create", "work", "leave",
-            "close", "expand", "open", "apply", "join", "study"}
 PRICE = 6
 UPGRADE = 4
 
 
-def recipe_ok(key, rec):
-    return (re.fullmatch(CODE, key) and key not in RESERVED and
-            isinstance(rec, dict) and set(rec) == {"name", "input", "output", "amount", "site"}
-            and isinstance(rec["name"], str) and re.fullmatch(NAME, rec["name"])
-            and rec["input"] in RESOURCES and rec["output"] in RESOURCES
-            and rec["input"] != rec["output"] and rec["site"] in SITES
-            and type(rec["amount"]) is int and 2 <= rec["amount"] <= 5)
-
-
-def register(s, code, rec, creator=None):
-    if (not recipe_ok(code, rec) or code in s["jobs"] or
-            rec["name"].casefold() in {v.casefold() for v in s["jobs"].values()}):
-        return False
-    s["jobs"][code] = rec["name"]
-    s["recipes"][code] = rec
-    if creator:
-        s["creators"][code] = creator
-    return True
-
-
 def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
-    s.setdefault("recipes", {})
+    install(s, read_catalog(catalog))
     s.setdefault("creators", {})
     s.setdefault("firms", {})
     for p in s["people"].values():
         p.setdefault("firm", "")
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
-    for path in sorted(catalog.glob("*.json")):
-        key = path.stem
-        rec = json.loads(path.read_text(encoding="utf-8"))
-        if key in s["recipes"] and s["recipes"][key] == rec:
-            continue
-        if not register(s, key, rec):
-            raise ValueError(f"Invalid, conflicting or changed profession: {key}")
     capacity(s)
     land.refresh(s)
 
@@ -141,7 +108,8 @@ def order(s, uid, p, cmd):
         return f"Открыто предприятие {key} · два места"
     if verb == "create":
         key, name, src, out = params
-        if uid in s["creators"].values() or src == out:
+        if (uid in s["creators"].values() or src == out or out not in LOCATIONS
+                or src not in s.get("resources", BASIC)):
             return None
         rec = dict(name=name, input=src, output=out, amount=3, site=LOCATIONS[out])
         if not register(s, key, rec, uid):

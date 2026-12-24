@@ -1,0 +1,7 @@
+{
+  "name": "Технолог",
+  "site": "engineer",
+  "inputs": {"quartz": 2, "energy": 1},
+  "outputs": {"silicon": 2},
+  "resources": {"silicon": "Кремний"}
+}
