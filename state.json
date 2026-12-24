@@ -1,6 +1,6 @@
 {
   "turn": 4,
-  "revision": 15,
+  "revision": 16,
   "opened": "2026-12-24T21:38:15Z",
   "jobs": {
     "farmer": "Фермер",
@@ -180,17 +180,24 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 3,
-      "action": "",
-      "coins": 6,
-      "detail": "энергия −1, еда +4",
-      "firm": "",
+      "last": 4,
+      "action": "open iga-bakery",
+      "coins": 0,
+      "detail": "Открыто предприятие iga-bakery · два места",
+      "firm": "iga-bakery",
       "skills": [
         "baker"
       ]
     }
   },
   "news": [
+    {
+      "turn": 4,
+      "text": "Igaresha · Открыто предприятие iga-bakery · два места · Пекарь",
+      "uid": "112909265",
+      "site": "farmer",
+      "plot": "A3"
+    },
     {
       "turn": 3,
       "text": "Соня · строительство +1",
@@ -396,7 +403,9 @@
       "site": "square"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8047571847
+  },
   "history": [
     {
       "turn": 1,
@@ -566,7 +575,16 @@
     }
   },
   "creators": {},
-  "firms": {},
+  "firms": {
+    "iga-bakery": {
+      "owner": "112909265",
+      "role": "baker",
+      "size": 3,
+      "revenue": 0,
+      "dividends": 0,
+      "plot": "A3"
+    }
+  },
   "limits": {
     "farmer": 2,
     "fisher": 2,
@@ -827,6 +845,13 @@
         "template": "observatory",
         "service": "engineer",
         "level": 0
+      },
+      "firm-iga-bakery": {
+        "plot": "A3",
+        "firm": "iga-bakery",
+        "name": "iga-bakery",
+        "template": "workshop",
+        "level": 1
       }
     },
     "current": "lighthouse"
