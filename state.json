@@ -1,6 +1,6 @@
 {
   "turn": 2,
-  "revision": 8,
+  "revision": 9,
   "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -9,7 +9,12 @@
     "engineer": "Энергетик",
     "builder": "Строитель",
     "teacher": "Преподаватель",
-    "baker": "Пекарь"
+    "baker": "Пекарь",
+    "chipmaker": "Микроэлектроник",
+    "miner": "Горняк",
+    "refiner": "Технолог",
+    "smelter": "Металлург",
+    "toolsmith": "Кузнец"
   },
   "capacity": 2,
   "projects": [
@@ -23,7 +28,13 @@
   "stock": {
     "food": 25,
     "wood": 17,
-    "energy": 19
+    "energy": 19,
+    "ore": 0,
+    "quartz": 0,
+    "silicon": 0,
+    "metal": 0,
+    "chips": 0,
+    "tools": 0
   },
   "built": 0,
   "progress": 3,
@@ -286,6 +297,77 @@
       "output": "food",
       "amount": 4,
       "site": "farmer"
+    },
+    "chipmaker": {
+      "name": "Микроэлектроник",
+      "site": "engineer",
+      "inputs": {
+        "silicon": 2,
+        "metal": 1,
+        "energy": 1
+      },
+      "outputs": {
+        "chips": 2
+      },
+      "resources": {
+        "chips": "Микрочипы"
+      }
+    },
+    "miner": {
+      "name": "Горняк",
+      "site": "forester",
+      "inputs": {
+        "energy": 2
+      },
+      "outputs": {
+        "ore": 3,
+        "quartz": 2
+      },
+      "resources": {
+        "ore": "Руда",
+        "quartz": "Кварц"
+      }
+    },
+    "refiner": {
+      "name": "Технолог",
+      "site": "engineer",
+      "inputs": {
+        "quartz": 2,
+        "energy": 1
+      },
+      "outputs": {
+        "silicon": 2
+      },
+      "resources": {
+        "silicon": "Кремний"
+      }
+    },
+    "smelter": {
+      "name": "Металлург",
+      "site": "engineer",
+      "inputs": {
+        "ore": 3,
+        "energy": 1
+      },
+      "outputs": {
+        "metal": 3
+      },
+      "resources": {
+        "metal": "Металл"
+      }
+    },
+    "toolsmith": {
+      "name": "Кузнец",
+      "site": "builder",
+      "inputs": {
+        "metal": 2
+      },
+      "outputs": {
+        "tools": 2
+      },
+      "resources": {
+        "tools": "Инструменты"
+      }
     }
   },
   "creators": {},
@@ -297,7 +379,12 @@
     "engineer": 2,
     "builder": 2,
     "teacher": 2,
-    "baker": 1
+    "baker": 1,
+    "chipmaker": 1,
+    "miner": 1,
+    "refiner": 1,
+    "smelter": 1,
+    "toolsmith": 1
   },
   "land": {
     "plots": {
@@ -518,5 +605,16 @@
       }
     },
     "current": "lighthouse"
+  },
+  "resources": {
+    "food": "Еда",
+    "wood": "Древесина",
+    "energy": "Энергия",
+    "ore": "Руда",
+    "quartz": "Кварц",
+    "silicon": "Кремний",
+    "metal": "Металл",
+    "chips": "Микрочипы",
+    "tools": "Инструменты"
   }
 }
