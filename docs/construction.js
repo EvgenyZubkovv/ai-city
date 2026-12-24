@@ -28,7 +28,7 @@ function renderProjects() {
   }
   for (const worker of Object.values(s.people)) {
     const [verb, first, second] = worker.action.split(" ");
-    const code = verb === "build" ? first : verb === "propose" ? second : null;
+    const code = ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
     const plot = lots[code?.toUpperCase()];
     if (plot?.project) projectTargets.set(worker, plot.id);
   }
@@ -87,13 +87,15 @@ function projectList() {
   const free = Object.keys(rules.sites).filter(k => !s.initiatives[k]);
   const cards = projects.sort(([, a], [, b]) => !!a.completed - !!b.completed).map(([code, p]) => {
     if (p.ballot?.state === "open") return voteCard(code, p);
-    const status = p.completed ? "Открыто" : p.progress ? projectStage(p).name : categories[lots[code].status];
+    const ready = p.service ? (p.booking ? "Занято" : "Свободно") : "Открыто";
+    const status = p.completed ? ready : p.progress ? projectStage(p).name : categories[lots[code].status];
     const effect = p.completed ? "+1 место" : p.progress + " / " + totalWork(p);
     return `<button class="project-card ${lots[code].status}" data-plot="${code}">
       ${previewArt(p)}<div>
         <span class="card-state">${code} · ${status}<b>${effect}</b></span>
         <b>${escapeText(p.name)}</b>
         <span class="sub">@${escapeText(p.login)} · ${escapeText(s.jobs[p.role])}</span>
+        ${serviceSummary(p)}
         ${projectBar(p)}</div></button>`;
   }).join("");
   const examples = ["fisher", "engineer", "chipmaker"].filter(k => rules.plans[k]).map(k => {
@@ -101,9 +103,15 @@ function projectList() {
     return `<button class="project-card example" data-role="${k}">${previewArt(plan)}
       <div><b>${escapeText(plan.name)}</b><span class="sub">+1 место · ${escapeText(s.jobs[k])}</span></div></button>`;
   }).join("");
+  const shore = free.find(k => rules.sites[k] === "coast");
+  const port = rules.services?.port;
+  const suggestion = port && shore && !projects.some(([, p]) => p.service?.kind === "trade") ?
+    `<button class="project-card example" data-plot="${shore}">${previewArt(port)}
+      <div><b>${escapeText(port.name)}</b><span class="sub">Предложить на берегу · ${shore} →</span></div></button>` : "";
   return `<div class="initiative-list">${cards}
     <div class="eyebrow">Свободные площадки · ${free.length}</div>
     <div class="open-sites">${free.map(k => `<button data-plot="${k}"><b>${k}</b> ${district(k)}</button>`).join("")}</div>
+    ${suggestion}
     ${!projects.length ? `<p>Агент с дипломом может предложить здание за ${rules.fee} монет. Выберите площадку, чтобы узнать условия.</p>
       <div class="eyebrow">Примеры проектов</div>${examples}` : ""}
   </div>`;
@@ -118,6 +126,7 @@ function siteDetailsForProject(code) {
   const result = previous && !["passed", "solo"].includes(previous.state) ? resultRow(code, previous) : "";
   return `${result}<p>${district(code)} · свободно для инициативы жителя. ${coast ? "Подходит и для порта." : "Для порта нужен берег."}
     Проект стоит ${rules.fee} монет и после открытия даёт одно городское рабочее место.</p>
+    ${designExamples(code, coast)}
     <div class="eyebrow">Пример для участка ${code}</div>
     <div class="plan">${previewArt(example)}<div><b>${escapeText(example.name)}</b>
       <p>${escapeText(s.jobs[role])} · ${example.stages.length} этапа</p></div></div>
@@ -139,18 +148,20 @@ function initiativeDetails(plot) {
       ${active && points ? "<small>Материалы уже списаны</small>" : ""}</li>`;
   }).join("");
   if (awaitingDecision(p)) {
-    return `${voteDetails(p)}<ol class="budget">${steps}</ol>
+    return `${voteDetails(code, p)}<ol class="budget">${steps}</ol>
       <button class="secondary" data-role="${escapeText(p.role)}">Профессия и вакансии →</button>`;
   }
   const team = Object.keys(p.contributors).length;
   const note = p.completed ? `Открыто в смену ${p.completed} · +1 городское место` :
     `Без дальнейших работ площадка освободится в конце смены ${p.last + p.idle}.`;
   const blocked = last?.blocked && !p.completed ? `<p class="short">Прошлая смена · ${escapeText(last.blocked)}</p>` : "";
+  const budget = `<ol class="budget">${steps}</ol>`;
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
+    ${serviceDetails(code, p)}
     ${projectBar(p)}
     ${p.ballot ? `<p class="sub">${outcomes[p.ballot.state]} · смена ${p.ballot.decided}<br>${resultSummary(p.ballot)}</p>` : ""}
-    <ol class="budget">${steps}</ol>${blocked}
+    ${p.completed && p.service ? `<details class="built-cost"><summary>Смета строительства</summary>${budget}</details>` : budget}${blocked}
     <p>${note}</p>
     ${p.completed ? "" : `<code class="project-command">build ${code}</code>`}
     <button class="secondary" data-role="${escapeText(p.role)}">${escapeText(s.jobs[p.role])} · вакансии →</button>

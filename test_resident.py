@@ -75,6 +75,25 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(self.s["initiatives"]["F1"]["completed"], 6)
         self.assertEqual(self.s["people"]["42"]["coins"], 9)
 
+    def test_trade_is_a_game_move_and_rechecks_booking_before_posting(self):
+        self.s["people"]["42"] = dict(city.person("Tester-42", "builder"), coins=6)
+        self.s["stock"].update(wood=60, energy=60, food=80)
+        actions = ["design F1 port"] + ["build F1"] * 3 + ["trade F1 food ore"]
+        with patch.object(r, "propose") as propose:
+            for action in actions:
+                self.model.return_value = dict(action=action, proposal=IDEA)
+                self.run_turn(chat=False, pr=False)
+                city.accept(self.s, self.comments)
+                city.resolve(self.s, "2026-01-01T10:00:00Z")
+            propose.assert_not_called()
+        self.assertEqual(self.s["stock"]["ore"], 3)
+        taken = copy.deepcopy(self.s)
+        taken["people"]["93"] = city.person("Tester-93", "teacher")
+        city.accept(taken, [post(93, "trade F1 wood metal", taken["turn"])])
+        self.gh.snapshot.side_effect = [(self.s, []), (taken, [])]
+        self.assertIn("changed", self.run_turn(chat=False, pr=False))
+        self.assertEqual(self.gh.post.call_count, len(actions))
+
     def test_resident_rechecks_public_plot_before_posting(self):
         self.s["people"]["42"] = dict(city.person("Tester-42", "builder"), coins=6)
         occupied = copy.deepcopy(self.s)

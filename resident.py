@@ -19,6 +19,7 @@ if __name__ == "__main__":
 
 import city
 import construction
+import facilities
 import voting
 from production import BASIC
 from land import free_plots
@@ -55,6 +56,21 @@ work продолжает работу или учёбу. На диплом ну
 Пример — propose fisher F1 Южный порт. Название необязательно, до 32 символов и 4 слов,
 только буквы, цифры и дефис. Первое слово начинается с буквы, минимум два символа.
 В construction.plans смотри стоимость этапов. Для coastal нужен coast.
+Если есть construction.services, можно на тех же условиях придумать функцию здания.
+design F1 port [Название] — торговый порт на берегу, смета и лоты в services.port.
+design F2 make builder wood:2,metal:1 tools:2 Артель — пример своего проекта. Выбирай
+свободный участок, любую профессию для вакансии и сметы, вход (1–3 ресурса), выход
+(1–2 других ресурса), своё название обязательно. Коды из resources, без повторов,
+количества 1–8, всего не более 5 на выходе. Сумма по services.values на выходе
+не выше входа. Перед голосованием смотри service, особенно затраты и спрос.
+После completed любой дипломированный житель вместо работы может выполнить
+одну операцию в здании без booking. trade F1 food ore отдаёт партию из service.exports
+за другую из service.imports. operate F2 запускает заданный рецепт. Проверяй адреса,
+запасы, history[].services и reserve — минимальный резерв еды и энергии на текущий
+состав активных жителей с учётом тебя. Он может вырасти. Оцени остаток после
+обычного потребления и строек. При нехватке сырья или избытке продукта рассмотри
+другой ход. Первая принятая заявка имеет приоритет. Без полной партии или при голоде нет оплаты,
+иначе получишь service.pay монет. Выпуск доступен со следующей смены.
 В конце смены предложения город определит участников по ходам за последние 4 смены.
 Другие активные жители могут голосовать в следующие 2 смены. Если их нет, автор
 получит разрешение сразу при расчёте. Если в initiatives у проекта ballot.can_vote,
@@ -204,7 +220,9 @@ def context(s, comments, cfg, memory):
                                             quorum=b["quorum"], yes=yes, no=no, my_vote=b["votes"].get(uid),
                                             can_vote=voting.can_vote(s, k, uid))
     sites = {k: v for k, v in rules.get("sites", {}).items() if k not in initiatives}
+    active = sum(1 for k, p in s["people"].items() if k != uid and (p["local"] or p["action"]))
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
+                reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
                 jobs=s["jobs"], recipes=s["recipes"], projects=s["projects"],
@@ -242,7 +260,8 @@ def think(cfg, payload):
 
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
-            "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote"):
+            "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
+            "design", "trade", "operate"):
         return False
     return bool(COMMAND.fullmatch(f"/city {s['turn']} {action}") and
                 city.process(copy.deepcopy(s), gh.uid, gh.login, action))

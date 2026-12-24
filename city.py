@@ -15,11 +15,14 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import construction
+import facilities
 import voting
 from land import PROJECTS, current_project, free_plots, refresh
 from production import describe, flows, make
 from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
+
+PROJECT_ACTIONS = ("propose ", "design ", "build ", "trade ", "operate ")
 
 
 def log(s, text, uid="", site="square", plot=None):
@@ -71,10 +74,10 @@ def process(s, uid, name, cmd):
     p.update(name=name, action=cmd, last=s["turn"], detail=text)
     s["people"][uid] = p
     site = location(s, p["role"]) if p["level"] == 2 else "teacher"
-    if cmd.startswith(("propose ", "build ")):
+    if cmd.startswith(PROJECT_ACTIONS):
         words = cmd.split()
         code = words[2 if words[0] == "propose" else 1].upper()
-        if words[0] == "propose":
+        if words[0] in ("propose", "design"):
             s["initiatives"][code]["login"] = name  # The submitter may have changed login.
         log(s, f"{name} · {text}", uid, "builder", code)
     else:
@@ -111,14 +114,13 @@ def resolve(s, now):
     start = r.copy()
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2
-                    and not p["action"].startswith(("propose ", "build ")) for _, p in active)
+                    and not p["action"].startswith(PROJECT_ACTIONS) for _, p in active)
     builders, makers, crews = [], [], []
     for uid, p in active:
         role = p["role"]
-        if p["action"] == "close" or p["action"].startswith("propose "):
-            continue
-        if p["action"].startswith("build "):
-            crews.append((uid, p))
+        if p["action"] == "close" or p["action"].startswith(PROJECT_ACTIONS):
+            if p["action"].startswith("build "):
+                crews.append((uid, p))
             continue
         if p["level"] < 2:
             p["level"] += 1
@@ -192,6 +194,7 @@ def resolve(s, now):
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     works = construction.resolve(s, crews, hungry, production, log)
+    services = facilities.resolve(s, hungry, production, required, log)
     decisions = voting.settle(s, log)
     while s["progress"] >= 24:
         project = current_project(s)
@@ -207,6 +210,8 @@ def resolve(s, now):
                              change={k: r[k] - start[k] for k in r}))
     if works:
         s["history"][-1]["construction"] = works
+    if services:
+        s["history"][-1]["services"] = services
     if decisions:
         s["history"][-1]["decisions"] = decisions
     del s["history"][:-28]

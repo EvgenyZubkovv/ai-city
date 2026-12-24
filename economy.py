@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 import construction
+import facilities
 import land
 import voting
 from land import EXPANSION
@@ -12,7 +13,7 @@ CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
-    rf"|{construction.COMMANDS}|{voting.COMMAND})"
+    rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = 6
@@ -91,8 +92,10 @@ def order(s, uid, p, cmd):
         return "Работа" if role else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
-    if verb in ("propose", "build"):
+    if verb in ("propose", "design", "build"):
         return construction.order(s, uid, p, cmd)
+    if verb in ("trade", "operate"):
+        return facilities.order(s, uid, p, cmd)
     if verb == "close" and owner:
         close_firm(s, owner)
         return f"Закрыто предприятие {owner}"

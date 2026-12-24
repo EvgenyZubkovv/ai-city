@@ -114,3 +114,31 @@
   #civic-tabs:not([hidden]) { margin-bottom: 6px; }
   #civic-tabs button:not([hidden]) { padding-block: 7px; }
 }
+
+.open-sites + .example { margin-top: 12px; }
+.project-command { overflow-wrap: anywhere; }
+.service-label { display: block; font-size: 12px; margin-top: 6px; color: #196952; }
+.facility, .weights {
+  padding: 13px;
+  font-size: 13px;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: #eef7f8;
+  color: #184c5c;
+  overflow-wrap: anywhere;
+}
+.built-cost { font-size: 13px; margin-top: 12px; }
+.built-cost summary, .weights summary { cursor: pointer; font-weight: 650; }
+.weights div { padding-top: 4px; }
+.weights b { float: right; }
+.service-top { display: flex; align-items: center; gap: 5px; justify-content: space-between; flex-wrap: wrap; }
+.service-top span { font-size: 11px; color: #1d6d5e; background: #d1eee7; padding: 4px 7px; border-radius: 9px; }
+.facility p, .weights p { font-size: 12px; margin: 8px 0 0; }
+.facility small { display: block; margin-top: 6px; }
+.service-history { padding-top: 9px; border-top: 1px solid #c9e1e6; margin-top: 9px; font-size: 12px; }
+.facility .good:not(.short) { background: white; }
+.facility .good { font-size: 12px; max-width: 100%; }
+.facility .project-command { background: #d6eaf0; color: #194a65; margin: 9px 0; text-align: center; }
+.trade-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.trade-picker label { font-size: 12px; min-width: 0; }
+.trade-picker select { margin-top: 4px; padding: 7px 3px; font-size: 13px; text-align: left; cursor: pointer; }

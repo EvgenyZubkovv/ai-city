@@ -17,8 +17,9 @@ def check(initial, delays):
     start = watched["opened"]
     original_turn = watched["turn"]
     city.advance(watched, [], "sync", start)
-    # Only the clock should be added to a snapshot from the previous release.
-    assert watched == dict(initial, clock=watched["clock"])
+    # Compare like-for-like when the reference also needs a newer rule catalog.
+    city.migrate(reference)
+    assert watched == dict(reference, clock=watched["clock"])
     at = city.utc(watched["clock"]["next_boundary"]) - POLL
     slots = set()
     checks = 0

@@ -2,14 +2,17 @@
 from copy import deepcopy
 import re
 
+import facilities
 import land
 import voting
-from production import CODE, describe
+from production import CODE, describe, unallocated
 
 # No markup, links, mentions or multiline titles in public commands.
 WORD = r"[А-Яа-яЁёA-Za-z0-9-]+"
 TITLE = rf"[А-Яа-яЁёA-Za-z]{WORD}(?: {WORD}){{0,3}}"
-COMMANDS = rf"propose {CODE} {land.PLOT_CODE}(?: {TITLE})?|build {land.PLOT_CODE}"
+COMMANDS = (rf"propose {CODE} {land.PLOT_CODE}(?: {TITLE})?|build {land.PLOT_CODE}"
+            rf"|design {land.PLOT_CODE} (?:port(?: {TITLE})?|"
+            rf"make {CODE} {facilities.INPUTS} {facilities.OUTPUTS} {TITLE})")
 FEE = 6
 IDLE_LIMIT = 12
 WORK = 3
@@ -35,7 +38,7 @@ def configure(s):
     s.setdefault("initiatives", {})
     plans = {k: design(k, v) for k, v in s["jobs"].items()}
     s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK, voting=voting.RULES.copy(),
-                             sites=land.project_sites(), plans=plans)
+                             sites=land.project_sites(), plans=plans, services=facilities.catalog(s, plans))
 
 
 def contribution(p):
@@ -65,9 +68,15 @@ def order(s, uid, p, cmd):
 
     if "voting" not in rules:
         return
-    role, address, *words = params
+    if verb == "design":
+        proposal = facilities.design(rules, params)
+        if not proposal:
+            return
+        role, address, plan, words = proposal
+    else:
+        role, address, *words = params
+        plan = rules["plans"].get(role)
     code = address.upper()
-    plan = rules["plans"].get(role)
     if (not plan or code not in rules["sites"] or code in projects or p["coins"] < rules["fee"]
             or (plan["coastal"] and rules["sites"][code] != "coast")
             or any(b["author"] == uid and not b.get("completed") for b in projects.values())):
@@ -94,10 +103,7 @@ def resolve(s, crews, hungry, production, log):
         return {}
     report = {}
     stock = s["stock"]
-    available = stock.copy()
-    for stats in production.values():
-        for key, n in stats["made"].items():
-            available[key] = max(0, available[key] - n)
+    available = unallocated(stock, production)
     # Keep acceptance order across syncs, even if an older comment arrived late.
     rank = {uid: i for i, uid in enumerate(s["claimed"])}
     for uid, p in sorted(crews, key=lambda pair: rank.get(pair[0], len(rank))):
@@ -148,7 +154,9 @@ def board(s):
              if code not in s["initiatives"]]
     lines = ["", "## Инициативы жителей", "", "Свободные площадки · " + (", ".join(sites) or "нет"),
              f'Проект за {rules["fee"]} монет · `propose ПРОФЕССИЯ УЧАСТОК Название`. '
-             'Помощь на стройке · `build УЧАСТОК`.', ""]
+             'Помощь на стройке · `build УЧАСТОК`.', "",
+             'Торговый порт на берегу · `design УЧАСТОК port`. '
+             'Свой рецепт · `design УЧАСТОК make ПРОФЕССИЯ СЫРЬЁ ВЫПУСК Название`.', ""]
     for code, b in s["initiatives"].items():
         status = "готово · +1 место"
         if voting.pending(b):
@@ -160,4 +168,5 @@ def board(s):
             status = (f'{stage["name"]} {partial}/{b["work"]} · {materials} · '
                       f'свободно очков работы {remaining(s, code)} · срок до конца смены {b["last"] + b["idle"]}')
         lines.append(f'- {code} · {b["name"]} · {b["login"]} · {s["jobs"][b["role"]]} · {status}')
+        lines += facilities.board(s, code, b)
     return lines
