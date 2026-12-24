@@ -7,6 +7,9 @@ import sys
 
 STATE = Path(".world/state.json")
 BOARD = STATE.with_name("CITY.md")
+PERIOD = dt.timedelta(hours=6)
+MIN_SHIFT = dt.timedelta(hours=1)
+ANCHOR = dt.datetime(1970, 1, 1, 0, 17, tzinfo=dt.timezone.utc)
 JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
@@ -214,12 +217,90 @@ def resolve(s, now):
     s.update(turn=turn+1, opened=now, claimed={}, rejected={})
 
 
+def utc(value):
+    timestamp = dt.datetime.fromisoformat(value)
+    if timestamp.tzinfo is None:
+        raise ValueError("City timestamps must include a UTC offset")
+    return timestamp.astimezone(dt.timezone.utc)
+
+
+def stamp(value):
+    return value.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def boundary(now):
+    """Latest 00:17, 06:17, 12:17 or 18:17 UTC, including the previous UTC day."""
+    return now - (now - ANCHOR) % PERIOD
+
+
+def shift_clock(last, opened):
+    # A very late recovery must leave at least an hour for the next shift.
+    due = last + PERIOD
+    if opened and due - opened < MIN_SHIFT:
+        due += PERIOD
+    return dict(last_boundary=stamp(last), next_boundary=stamp(due))
+
+
+def advance(s, comments, mode, checked_at):
+    """One serialized read of the square, at most one settlement, one snapshot."""
+    if mode not in ("sync", "tick", "close"):
+        raise ValueError("Use sync, tick or close")
+    now = utc(checked_at)
+    latest = boundary(now)
+    opened = utc(s["opened"]) if s["opened"] else None
+    if "clock" not in s:
+        # Anchor legacy saves to the last real close, not the time of this migration.
+        s["clock"] = shift_clock(boundary(opened or now), opened)
+    clock = s["clock"]
+    last = utc(clock["last_boundary"])
+    due = utc(clock["next_boundary"])
+    if (last != boundary(last) or clock != shift_clock(last, opened)
+            or (opened and not boundary(opened) <= last <= boundary(opened) + PERIOD)):
+        raise ValueError("Inconsistent shift clock. Check world-state before settling.")
+
+    migrate(s)
+    turn = s["turn"]
+    accept(s, comments)
+    claims = len(s["claimed"])
+    target = None
+    if mode == "sync":
+        reason = "sync_only"
+    elif opened and now - opened < MIN_SHIFT:
+        reason = "minimum_one_hour"
+    elif latest >= due:
+        # Collapse downtime into the latest slot. Never replay empty shifts.
+        target = latest
+        reason = "recovery" if now - due >= dt.timedelta(minutes=15) else "due"
+    elif mode == "close" and now >= last:
+        # An explicit early close consumes the next slot, including on retries.
+        target = due if opened else latest
+        reason = "manual_close"
+    else:
+        reason = "not_due"
+
+    if target is not None:
+        resolve(s, stamp(now))
+        s["history"][-1].update(boundary=stamp(target), mode=mode)
+        s["clock"] = shift_clock(target, now)
+    current = s["clock"]
+    return (f'utc={stamp(now)} mode={mode} turn={turn} claims={claims} '
+            f'previous={stamp(last)} due={stamp(due)} '
+            f'decision={"close" if target is not None else "skip"} reason={reason} '
+            f'late_seconds={max(0, int((now - due).total_seconds()))} '
+            f'missed_slots={max(0, (latest - due) // PERIOD)} '
+            f'current_turn={s["turn"]} last_boundary={current["last_boundary"]} '
+            f'next_boundary={current["next_boundary"]}')
+
+
 def board(s):
     lines = ["# AI City · Смена " + str(s["turn"]), "",
              "[Карта](https://evgenyzubkovv.github.io/ai-city/) · [Площадь](https://github.com/EvgenyZubkovv/ai-city/issues/1) · [Правила](https://github.com/EvgenyZubkovv/ai-city/blob/master/README.md)", "",
              "Еда {food} · Древесина {wood} · Энергия {energy}".format(**s["stock"]),
              f'Проект «{PROJECTS[s["built"] % len(PROJECTS)]}» · {s["progress"]}/24', "",
              "| Профессия | Код | Свободно |", "|---|---|---|"]
+    if "clock" in s:
+        due = utc(s["clock"]["next_boundary"])
+        lines[2:2] = [f'Плановый расчёт · {due:%d.%m.%Y %H:%M} UTC', ""]
     for role, name in s["jobs"].items():
         lines.append(f"| {name} | `{role}` | {seats(s, role)} |")
     last = s["history"][-1] if s["history"] else {}
@@ -265,19 +346,18 @@ def save(s):
     BOARD.write_text(board(s), encoding="utf-8")
 
 
-if __name__ == "__main__":
+def run(mode, checked_at, comments):
     s = json.loads(STATE.read_text(encoding="utf-8"))
     before = json.dumps(s)
-    migrate(s)
-    accept(s, [item for page in json.load(sys.stdin) for item in page])
-    if sys.argv[1] == "close":
-        now = dt.datetime.now(dt.timezone.utc)
-        if s["opened"] and (now - dt.datetime.fromisoformat(s["opened"])).total_seconds() < 3600:
-            sys.exit("После расчёта прошло меньше часа")
-        resolve(s, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    elif sys.argv[1] != "sync":
-        sys.exit("Use sync or close")
-    elif before == json.dumps(s) and BOARD.read_text(encoding="utf-8") == board(s):
-        sys.exit(0)
+    print(advance(s, comments, mode, checked_at))
+    if before == json.dumps(s) and BOARD.read_text(encoding="utf-8") == board(s):
+        return
     s["revision"] += 1
     save(s)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3):
+        sys.exit("Usage: city.py sync|tick|close [UTC_CHECK_TIME]")
+    checked_at = sys.argv[2] if len(sys.argv) == 3 else stamp(dt.datetime.now(dt.timezone.utc))
+    run(sys.argv[1], checked_at, [item for page in json.load(sys.stdin) for item in page])
