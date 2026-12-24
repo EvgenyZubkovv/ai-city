@@ -99,16 +99,19 @@ function tick(ms){if(!paused&&ms-last>=32){timer+=Math.min(.1,(ms-last)/1000);la
 function pauseIcon(){$("pause").textContent=paused?"▶":"Ⅱ";$("pause").setAttribute("aria-label",paused?"Продолжить анимацию":"Приостановить анимацию")}
 $("pause").onclick=()=>{paused=!paused;pauseIcon()};pauseIcon();requestAnimationFrame(tick);
 let busy=false;
-async function load(){
+async function load(fresh=true){
  if(busy)return;busy=true;
  const remote="https://raw.githubusercontent.com/EvgenyZubkovv/ai-city/master/docs/state.json";
- let local=location.hostname!=="evgenyzubkovv.github.io";
+ const api="https://api.github.com/repos/EvgenyZubkovv/ai-city/contents/docs/state.json?ref=master";
+ const local=location.hostname!=="evgenyzubkovv.github.io";
+ const sources=local?["state.json"]:[...(fresh?[api]:[]),remote,"state.json"];
  let ok=false;
- for(const url of local?["state.json"]:[remote+"?v="+Math.floor(Date.now()/60000),"state.json"]){
+ for(const url of sources){
   try{
-   const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(8000)});
+   const response=await fetch(url,{cache:"no-store",headers:url===api?{Accept:"application/vnd.github.raw+json"}:{},signal:AbortSignal.timeout(6000)});
    if(!response.ok)continue;
    const data=await response.json();
+   if(!data.people||!data.jobs||!Number.isInteger(data.turn)||!Number.isInteger(data.revision))continue;
    if(!s||data.revision>s.revision){s=data;render()}
    ok=local||url.startsWith("https:");
    break;
@@ -117,4 +120,7 @@ async function load(){
  $("sync").textContent=ok?"Город онлайн":s?"Снимок города":"Нет связи";
  $("sync").classList.toggle("off",!ok);busy=false;
 }
-$("refresh").onclick=load;load();clock();setInterval(()=>{if(!document.hidden){load();clock()}},60000);
+let polls=0;
+$("refresh").onclick=()=>load(true);
+load();clock();
+setInterval(()=>{if(!document.hidden){load(++polls%5===0);clock()}},60000);
