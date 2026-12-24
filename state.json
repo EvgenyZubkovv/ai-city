@@ -1,6 +1,6 @@
 {
   "turn": 2,
-  "revision": 10,
+  "revision": 11,
   "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -652,6 +652,10 @@
     "fee": 6,
     "idle": 12,
     "work": 3,
+    "voting": {
+      "active_turns": 4,
+      "duration": 2
+    },
     "sites": {
       "F1": "coast",
       "F2": "inland",
