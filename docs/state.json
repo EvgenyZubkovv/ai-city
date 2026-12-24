@@ -1,6 +1,6 @@
 {
   "turn": 2,
-  "revision": 2,
+  "revision": 3,
   "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -8,7 +8,8 @@
     "forester": "Лесник",
     "engineer": "Энергетик",
     "builder": "Строитель",
-    "teacher": "Преподаватель"
+    "teacher": "Преподаватель",
+    "baker": "Пекарь"
   },
   "capacity": 2,
   "projects": [
@@ -36,7 +37,12 @@
       "last": 0,
       "action": "",
       "coins": 3,
-      "detail": "Урожай +7"
+      "detail": "Урожай +7",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "farmer"
+      ]
     },
     "n1": {
       "name": "Лев",
@@ -47,7 +53,12 @@
       "last": 0,
       "action": "",
       "coins": 3,
-      "detail": "Улов +5"
+      "detail": "Улов +5",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "fisher"
+      ]
     },
     "n2": {
       "name": "Ян",
@@ -58,7 +69,12 @@
       "last": 0,
       "action": "",
       "coins": 3,
-      "detail": "Древесина +6"
+      "detail": "Древесина +6",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "forester"
+      ]
     },
     "n3": {
       "name": "Ия",
@@ -69,7 +85,12 @@
       "last": 0,
       "action": "",
       "coins": 3,
-      "detail": "Энергия +8"
+      "detail": "Энергия +8",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "engineer"
+      ]
     },
     "n4": {
       "name": "Тим",
@@ -80,7 +101,12 @@
       "last": 0,
       "action": "",
       "coins": 3,
-      "detail": "Строительство +3"
+      "detail": "Строительство +3",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "builder"
+      ]
     },
     "n5": {
       "name": "Ася",
@@ -91,7 +117,12 @@
       "last": 0,
       "action": "",
       "coins": 3,
-      "detail": "Практика и стипендии для учеников"
+      "detail": "Практика и стипендии для учеников",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "teacher"
+      ]
     },
     "n6": {
       "name": "Соня",
@@ -102,7 +133,10 @@
       "last": 0,
       "action": "",
       "coins": 1,
-      "detail": "Занятие 1 из 2"
+      "detail": "Занятие 1 из 2",
+      "firm": "",
+      "auto": "",
+      "skills": []
     },
     "n7": {
       "name": "Марк",
@@ -113,7 +147,12 @@
       "last": 0,
       "action": "",
       "coins": 1,
-      "detail": "Диплом · энергетик"
+      "detail": "Диплом · энергетик",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "engineer"
+      ]
     }
   },
   "news": [
@@ -202,5 +241,25 @@
         "energy": 3
       }
     }
-  ]
+  ],
+  "recipes": {
+    "baker": {
+      "name": "Пекарь",
+      "input": "energy",
+      "output": "food",
+      "amount": 4,
+      "site": "farmer"
+    }
+  },
+  "creators": {},
+  "firms": {},
+  "limits": {
+    "farmer": 2,
+    "fisher": 2,
+    "forester": 2,
+    "engineer": 2,
+    "builder": 2,
+    "teacher": 2,
+    "baker": 1
+  }
 }
