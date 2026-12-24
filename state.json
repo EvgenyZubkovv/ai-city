@@ -1,6 +1,6 @@
 {
   "turn": 2,
-  "revision": 6,
+  "revision": 7,
   "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -39,7 +39,6 @@
       "coins": 3,
       "detail": "Урожай +7",
       "firm": "",
-      "auto": "",
       "skills": [
         "farmer"
       ]
@@ -55,7 +54,6 @@
       "coins": 3,
       "detail": "Улов +5",
       "firm": "",
-      "auto": "",
       "skills": [
         "fisher"
       ]
@@ -71,7 +69,6 @@
       "coins": 3,
       "detail": "Древесина +6",
       "firm": "",
-      "auto": "",
       "skills": [
         "forester"
       ]
@@ -87,7 +84,6 @@
       "coins": 3,
       "detail": "Энергия +8",
       "firm": "",
-      "auto": "",
       "skills": [
         "engineer"
       ]
@@ -103,7 +99,6 @@
       "coins": 3,
       "detail": "Строительство +3",
       "firm": "",
-      "auto": "",
       "skills": [
         "builder"
       ]
@@ -119,7 +114,6 @@
       "coins": 3,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
-      "auto": "",
       "skills": [
         "teacher"
       ]
@@ -135,7 +129,6 @@
       "coins": 1,
       "detail": "Занятие 1 из 2",
       "firm": "",
-      "auto": "",
       "skills": []
     },
     "n7": {
@@ -149,7 +142,6 @@
       "coins": 1,
       "detail": "Диплом · энергетик",
       "firm": "",
-      "auto": "",
       "skills": [
         "engineer"
       ]
@@ -165,7 +157,6 @@
       "coins": 0,
       "detail": "Специалист",
       "firm": "",
-      "auto": "",
       "skills": [
         "builder"
       ]
@@ -181,7 +172,6 @@
       "coins": 0,
       "detail": "Специалист",
       "firm": "",
-      "auto": "",
       "skills": [
         "baker"
       ]
