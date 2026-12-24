@@ -5,6 +5,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 import city
+import land
 from production import BASIC, install
 from test_city import post
 
@@ -14,6 +15,7 @@ DOCS = Path(__file__).parent / "docs"
 def check(browser, width):
     state = city.new_city()
     del state["land"]  # Pages can deploy before the initial sync.
+    del state["construction"], state["initiatives"]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -40,7 +42,8 @@ def check(browser, width):
     page.set_default_timeout(6000)
     page.goto("http://localhost/")
     page.wait_for_selector("#buildings .poi")
-    assert page.locator("#parcels .parcel").count() == 21
+    assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
+    assert page.is_hidden("#initiatives")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
     assert page.locator("#inventory button").count() == 3
@@ -107,6 +110,41 @@ def check(browser, width):
     page.click("#join")
     assert page.is_visible("#resident-chat")
     page.keyboard.press("Escape")
+
+    # Keep one plot open across proposal, work, shortage and completion.
+    page.click("#initiatives")
+    assert page.locator("#scene .build-site:visible").count() == len(land.project_sites())
+    page.click('#feed [data-plot="F2"]')
+    assert "propose chipmaker F2" in page.inner_text("#detail")
+    state["people"]["88"] = dict(city.person("Tester-88", "builder"), coins=6)
+    city.accept(state, [post(88, "propose chipmaker F2 Фабрика маяка", state["turn"])])
+    refresh()
+    assert "Фабрика маяка" in page.inner_text("#detail")
+    assert "Предложено" in page.inner_text("#feed")
+    assert page.locator("#parcels .proposed").count() == 1
+    assert "Tester-88" in page.inner_text("#detail")
+    city.resolve(state, "2026-01-01T12:00:00Z")
+    for progress in (3, 6, 6, 9):
+        if progress == 9:
+            state["stock"].update(tools=5, metal=5)
+        city.accept(state, [post(88, "build F2", state["turn"])])
+        city.resolve(state, "2026-01-01T13:00:00Z")
+        refresh()
+        assert f"{progress} / 9" in page.inner_text("#detail")
+        assert page.evaluate('$("detail").scrollWidth <= $("detail").clientWidth')
+        if state["history"][-1]["construction"]["F2"].get("blocked"):
+            assert page.locator("#detail .budget .short").count() == 2
+            page.click("#detail [data-material=metal]")
+            assert "Металл" in page.inner_text("#chain h3")
+            page.click('#chain .uses [data-plot="F2"]')
+            assert "Фабрика маяка" in page.inner_text("#detail")
+    assert "+1 городское место" in page.inner_text("#detail")
+    assert page.locator('#parcels .ready[data-plot="F2"]').count()
+    page.click("#detail [data-role=chipmaker]")
+    assert "Микроэлектроник" in page.inner_text("#detail")
+    page.click("#layer")
+    page.click("[data-filter=site]")
+    assert page.locator("#feed [data-plot]").count() == len(land.project_sites()) - 1
 
     # New addresses and names must come from the snapshot, never from JS or HTML.
     state["land"]["buildings"]["north-house"]["name"] = '<img src="bad">'

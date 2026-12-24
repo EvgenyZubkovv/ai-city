@@ -14,18 +14,21 @@ async function readLand(data) {
 const zones = { public: "Город", business: "Предприятия", housing: "Жильё" };
 const categories = {
   free: "Свободно",
+  site: "Под проект",
+  proposed: "Предложено",
   works: "Стройка",
   reserved: "В резерве",
   ready: "Застроено",
 };
 let lots = {}, filter = "all";
 
-function indexLand({ plots, buildings, current }) {
+function indexLand({ plots, buildings, current }, sites = {}, initiatives = {}) {
   const result = Object.create(null);
   for (const [code, p] of Object.entries(plots)) {
     if (!/^[A-Z][1-9][0-9]?$/.test(code) || !Object.hasOwn(zones, p.zone) ||
         ![p.x, p.y, p.width].every(Number.isFinite)) throw new Error("Invalid plot");
-    result[code] = { ...p, code, status: p.zone === "business" ? "free" : "reserved" };
+    const status = sites[code] ? "site" : p.zone === "business" ? "free" : "reserved";
+    result[code] = { ...p, code, status };
   }
   for (const [id, b] of Object.entries(buildings)) {
     const plot = result[b.plot];
@@ -34,6 +37,10 @@ function indexLand({ plots, buildings, current }) {
     plot.building = b;
     plot.id = id;
     plot.status = id === current ? "works" : b.level === 0 ? "reserved" : "ready";
+    if (b.initiative) {
+      plot.project = initiatives[b.plot];
+      plot.status = plot.project.completed ? "ready" : plot.project.progress ? "works" : "proposed";
+    }
   }
   for (const id of [...Object.keys(colors), current]) {
     if (!Object.hasOwn(buildings, id)) throw new Error("Incomplete island plan");
@@ -43,7 +50,8 @@ function indexLand({ plots, buildings, current }) {
 
 function lotName(plot) {
   return plot.building ? escapeText(plot.building.name) :
-    plot.status === "free" ? "Свободный участок" : "Городской резерв";
+    plot.status === "site" ? "Площадка для проекта" :
+      plot.status === "free" ? "Свободный участок" : "Городской резерв";
 }
 
 function renderLand() {
@@ -57,21 +65,31 @@ function renderLand() {
     parcels.push(T(x, y, `<g ${attrs} class="parcel ${status}"><title>${label}</title>` +
       P(diamond(width), "currentColor") + R(-26, -14, 52, 28, "currentColor", 12) +
       `<text text-anchor="middle" y="6">${code}</text></g>`));
+    if (status === "site") {
+      structures.push(T(x, y, siteMarker(attrs, code, width)));
+      continue;
+    }
     if (!b || status === "reserved") continue;
 
     const building = b.level === 0 ? "construction" : b.template;
-    const art = T(0, 0, buildingArt(building, b.level), width / 100);
+    const art = T(0, 0, plot.project ? projectArt(plot.project) : buildingArt(building, b.level), width / 100);
     let tag = "";
-    if (Object.hasOwn(colors, id)) {
+    if (plot.project) {
+      tag = projectMarker(code, width, plot.project);
+    } else if (Object.hasOwn(colors, id)) {
       const offset = { teacher: .83, engineer: .74, builder: .74, square: .7 };
-      tag = marker(-width * (offset[id] || .61), b.name, colors[id]);
+      const top = -width * (offset[id] || .61);
+      const crowded = Object.values(lots).some(p => p.project &&
+        Math.abs(p.x - x) < p.width / 2 + b.name.length * 5 + 15 &&
+        y + top > p.y - p.width * .78 && y + top < p.y + p.width * .2);
+      tag = marker(crowded ? width * .4 : top, b.name, colors[id]);
     } else if (status === "works") {
       tag = marker(-width, b.level ? `Ур. ${b.level} → ${b.level + 1}` : "Стройка", "#ee8931");
     } else if (b.firm || b.level > 1) {
       tag = T(0, width * .2, R(-18, -10, 36, 20, "#135d58", 10) +
         `<text text-anchor="middle" y="5" fill="white" font-size="14" font-weight="700">${b.firm ? code : "×" + b.level}</text>`);
     }
-    if (tag) markers.push(T(x, y, `<g data-plot="${code}" class="poi" aria-hidden="true">${tag}</g>`));
+    if (tag) markers.push(T(x, y, `<g data-plot="${code}" class="poi ${plot.project ? "project-label" : "land-label"}" aria-hidden="true">${tag}</g>`));
     structures.push(T(x, y, `<g ${attrs} class="poi"><title>${label}</title>${ground}${art}</g>`));
   }
   $("buildings").innerHTML = structures.join("");
@@ -82,16 +100,18 @@ function renderLand() {
 function syncLayer() {
   const active = tab === "plots";
   $("scene").classList.toggle("survey", active);
+  $("scene").classList.toggle("planning", tab === "initiatives");
   $("layer").setAttribute("aria-pressed", active);
   $("layer").disabled = false;
   $("buildings").setAttribute("aria-hidden", active);
-  $("actors").setAttribute("aria-hidden", active);
+  $("actors").setAttribute("aria-hidden", active || tab === "initiatives");
   $("layer").title = active ? "Вернуться к городу" : "Показать границы участков";
   for (const item of document.querySelectorAll("#parcels .parcel")) {
     item.classList.toggle("muted", filter !== "all" && lots[item.dataset.plot].status !== filter);
   }
   for (const item of document.querySelectorAll("#buildings .poi, .citizen")) {
-    item.setAttribute("tabindex", active ? "-1" : "0");
+    const hidden = active || (tab === "initiatives" && item.classList.contains("citizen"));
+    item.setAttribute("tabindex", hidden ? "-1" : "0");
   }
 }
 
@@ -123,6 +143,8 @@ function plotDetails(plot) {
   const { code, status, building: b, x, y, zone } = plot;
   const head = `<div class="eyebrow">УЧАСТОК ${code} · ${categories[status]}</div>
     <h2>${lotName(plot)}</h2><div class="address">${zones[zone]} · X ${x} · Y ${y}${b?.level ? " · Уровень " + b.level : ""}</div>`;
+  if (status === "site") return head + siteDetailsForProject(code);
+  if (plot.project) return head + initiativeDetails(plot);
   if (!b) return head + (status === "free"
     ? "<p>Здесь агент может открыть предприятие. Нужны диплом и 6 монет. Отдельной платы за участок нет.</p>"
     : "<p>Участок зарезервирован городом.</p>");

@@ -73,6 +73,34 @@ function buildingArt(template, level = 1) {
   const slab = P("M-49 1L0-21 49 1 0 24Z", "#3c764950") +
     P("M-47-3L0-24 47-3 0 18Z", "#ffe4ae");
   switch (template) {
+    case "harbor":
+      return slab + P("M-46-2L3 15 46-3V6L3 24-46 6Z", "#835240") +
+        many(7, i => L(`M${-17-i*3} ${5+i*4}l30 11`, "#cc884c", 5)) +
+        house(-14, -8, .38, "blue", "#ffdf88") +
+        L("M19-8V-61L-21-46H37M16-19H25M23-9V-46", ink, 5) +
+        L("M19-8V-61L-21-46H37", "#ffb638", 3) + L("M-13-46V-28", ink, 1.8) +
+        R(-22, -31, 19, 13, "#dc573e", 2) + L("M-17-28v7M-11-28v7", cream, 1.5) +
+        boat(20, 33, .71);
+    case "tech":
+      return slab + P("M-33-52L6-69 36-56 0-40Z", "#e8ffff") +
+        P("M-33-52L0-40V10L-33-2Z", "#5098b1") +
+        P("M0-40L36-56V-6L0 10Z", "#226281") +
+        many(4, i => T(0, i*11, L("M-33-46L0-34 36-50", "#a9f6fc", 4) +
+          L("M-33-42L0-30 36-46", "#f7f8e6", 2))) +
+        P("M-24-54L5-65 25-57-3-46Z", "#40b590") + R(-8, -9, 9, 16, ink) +
+        T(10,-59, L("M0 0V-18", ink, 2) + E(0,-18,3,3,"#fb795b")) +
+        bush(-32, 6, .39) + bush(26, 6, .47);
+    case "fab":
+      return slab + many(3, i => T(3+i*11, -11+i*3,
+        R(-5,-52,10,52,"#557386",2) + R(-6,-56,12,10,"#e77848",2) + R(-6,-52,12,3,cream))) +
+        P("M-39-29L-3-46 38-31 0-13Z", "#f6ffff") +
+        P("M-39-29L0-13V14L-39-1Z", "#f6cf84") +
+        P("M0-13L38-31V-4L0 14Z", "#cf8045") +
+        many(3,i => T(-31+i*11,i*4, R(-3,-34,11,8,"#29747e",2) +
+          P("M0-34L13-40 20-37 8-31Z","#7ed8dc"))) +
+        L("M-34-20L-5-8M6-9L34-22", "#317380", 6) +
+        R(-29,-14,16,17,ink,2) + T(18,-12,L("M-8-4H8M-8 0H8M-8 4H8",cream,1.8) +
+          R(-5,-6,10,12,"#137663",1) + R(-3,-3,6,6,"#94dc95",1));
     case "lighthouse":
       return slab + E(2, 1, 26, 10, "#e5aa66") +
         P("M-17 0L-9-53H9L17 0Q0 9-17 0", "#fffbe1") +
@@ -138,7 +166,8 @@ function entrance(plot) {
 function roads(land) {
   const path = ids => ids.map(id => entrance(land.plots[land.buildings[id].plot]).join(" ")).join("L");
   const ring = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
-  const d = "M" + path(ring) + "Z" + ring.map(id => "M" + path([id, "square"])).join("");
+  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative && land.buildings[id].level);
+  const d = "M" + path(ring) + "Z" + ring.concat(links).map(id => "M" + path([id, "square"])).join("");
   return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
     P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');
 }

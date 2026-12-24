@@ -33,7 +33,7 @@ class CatalogTest(unittest.TestCase):
         s["people"]["1"]["coins"] = 6
         city.accept(s, [post(1, "open shop C4", 2), post(2, "join baker", 2)])
         # Reconstruct a pre-catalog snapshot with its original three resources.
-        del s["resources"]
+        del s["resources"], s["construction"], s["initiatives"]
         for role in set(s["recipes"]) - {"baker", "brewer"}:
             for field in ("jobs", "recipes", "limits"):
                 del s[field][role]

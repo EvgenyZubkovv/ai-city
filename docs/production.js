@@ -124,6 +124,14 @@ function consumption(key, recipes, last) {
   }[key];
   const rows = recipes.filter(r => Object.hasOwn(r.inputs, key)).map(r =>
     `<button data-role="${escapeText(r.role)}">${escapeText(s.jobs[r.role])} · ${r.inputs[key]} за партию →</button>`);
+  for (const [code, p] of Object.entries(s.initiatives || {})) {
+    if (p.completed) continue;
+    const remaining = p.stages.slice(Math.ceil(p.progress / p.work));
+    const needed = remaining.reduce((n, stage) => n + (stage.cost[key] || 0), 0);
+    if (needed) rows.push(`<button data-plot="${escapeText(code)}">${escapeText(p.name)} · ещё ${needed} →</button>`);
+  }
+  const projectUse = Object.values(last?.construction || {}).reduce((n, b) => n + (b.spent?.[key] || 0), 0);
+  if (projectUse) rows.push(`<p>Расход на проекты жителей за смену ${last.turn} · ${projectUse}</p>`);
   if (!rows.length && !use) return "<p>Пока нет потребителей.</p>";
   const spent = Object.values(last?.production || {}).reduce((n, r) => n + (r.used[key] || 0), 0);
   const equipment = last?.equipment?.[key];

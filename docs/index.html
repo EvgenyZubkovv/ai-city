@@ -11,10 +11,12 @@
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css?v=7" />
     <link rel="stylesheet" href="production.css?v=1" />
-    <script defer src="map.js?v=2"></script>
-    <script defer src="land.js?v=1"></script>
-    <script defer src="production.js?v=1"></script>
-    <script defer src="app.js?v=9"></script>
+    <link rel="stylesheet" href="construction.css?v=1" />
+    <script defer src="map.js?v=3"></script>
+    <script defer src="land.js?v=2"></script>
+    <script defer src="production.js?v=2"></script>
+    <script defer src="construction.js?v=1"></script>
+    <script defer src="app.js?v=10"></script>
   </head>
   <body>
     <header>
@@ -81,6 +83,13 @@
           <div id="stats"></div>
         </div>
         <button id="project" title="Открыть стройку"></button>
+        <button id="initiatives" data-tab="initiatives" aria-pressed="false" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 21V4h6v17M9 5l12 5H9M9 10H2M18 10v5m-2 0h4v4h-4zM3 5l6 5-6 5 6 6M2 21h9"/>
+          </svg>
+          Проекты жителей <span id="project-count"></span><span class="arrow">›</span>
+        </button>
         <div class="tabs">
           <button class="selected" data-tab="events">События</button
           ><button data-tab="people">Жители</button

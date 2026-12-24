@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 
+import construction
 import land
 from land import EXPANSION
 from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
@@ -9,7 +10,8 @@ from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, regis
 CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
-    rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE})"
+    rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
+    rf"|{construction.COMMANDS})"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = 6
@@ -19,6 +21,7 @@ UPGRADE = 4
 def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
     install(s, read_catalog(catalog))
+    construction.configure(s)
     s.setdefault("creators", {})
     s.setdefault("firms", {})
     for p in s["people"].values():
@@ -33,6 +36,9 @@ def capacity(s):
     cycles, completed = divmod(s["built"], len(EXPANSION))
     s["limits"] = {role: cycles + (2 if role in EXPANSION else 1)
                    + int(role in EXPANSION[:completed]) for role in s["jobs"]}
+    for project in s.get("initiatives", {}).values():
+        if project.get("completed"):
+            s["limits"][project["role"]] += 1
 
 
 def location(s, role):
@@ -81,6 +87,8 @@ def order(s, uid, p, cmd):
     owner = owned(s, uid)
     if verb == "work":
         return "Работа" if role else None
+    if verb in ("propose", "build"):
+        return construction.order(s, uid, p, cmd)
     if verb == "close" and owner:
         close_firm(s, owner)
         return f"Закрыто предприятие {owner}"
@@ -114,6 +122,7 @@ def order(s, uid, p, cmd):
         rec = dict(name=name, input=src, output=out, amount=3, site=LOCATIONS[out])
         if not register(s, key, rec, uid):
             return None
+        construction.configure(s)
         capacity(s)
         qualify(p, key)
         p.update(role=key, staff=True, level=2, firm="")

@@ -1,4 +1,4 @@
-"""Island plan. Geometry is in SVG units. Only firms choose their own plots."""
+"""Island plan. Geometry is in SVG units. Public projects and firms use separate plots."""
 from copy import deepcopy
 from itertools import chain, combinations
 import json
@@ -51,13 +51,15 @@ def validate(plan):
     for key, b in chain(buildings.items(), ((p["id"], p) for p in projects)):
         code = b["plot"]
         if (key in ids or not re.fullmatch("[a-z][a-z0-9-]{1,39}", key)
-                or key.startswith("firm-") or code in used or code not in plots
+                or key.startswith(("firm-", "site-")) or code in used or code not in plots
                 or plots[code]["zone"] == "business"
                 or not re.fullmatch("[a-z][a-z0-9-]{1,31}", b["template"])
                 or not re.fullmatch(r"[а-яА-ЯёЁa-zA-Z0-9 .-]{1,48}", b["name"])):
             raise ValueError(f"Invalid or duplicate building {key} on {code}")
         ids.add(key)
         used.add(code)
+    if not set(plan.get("waterfront", [])) <= plots.keys():
+        raise ValueError("Unknown waterfront plot")
 
 
 CATALOG = json.loads(PLAN.read_text(encoding="utf-8"))
@@ -77,6 +79,12 @@ def free_plots(s):
     return {k: p for k, p in plots.items() if p["zone"] == "business" and k not in taken}
 
 
+def project_sites():
+    reserved = {b["plot"] for b in chain(CATALOG["buildings"].values(), CATALOG["projects"])}
+    return {k: "coast" if k in CATALOG.get("waterfront", []) else "inland"
+            for k, p in CATALOG["plots"].items() if p["zone"] == "public" and k not in reserved}
+
+
 def refresh(s):
     """Project the existing economy onto the map without replaying any turns."""
     buildings = deepcopy(CATALOG["buildings"])
@@ -88,6 +96,13 @@ def refresh(s):
         buildings[key] = dict(b, level=cycles + (i < current))
 
     plots = deepcopy(CATALOG["plots"])
+    sites = project_sites()
+    for code, project in s.get("initiatives", {}).items():
+        if code not in sites or (project["coastal"] and sites[code] != "coast"):
+            raise ValueError(f"Unavailable project plot {code}")
+        buildings["site-" + code.lower()] = dict(
+            plot=code, name=project["name"], template=project["template"],
+            initiative=True, level=int(bool(project.get("completed"))))
     available = {k for k, p in plots.items() if p["zone"] == "business"}
     for key, f in s["firms"].items():
         if "plot" in f:

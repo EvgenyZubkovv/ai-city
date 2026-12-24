@@ -61,6 +61,31 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(self.model.call_args.args[1]["memory"][-1]["lesson"], "Нужна еда")
         self.assertEqual(len(self.m["diary"]), 4)
 
+    def test_public_project_uses_the_same_single_move_with_chat_and_pr_disabled(self):
+        actions = ["join builder", "work", "propose fisher F1 Южный порт"] + ["build F1"] * 3
+        with patch.object(r, "propose") as propose:
+            for turn, action in enumerate(actions, 1):
+                self.model.return_value = dict(action=action, message="Привет", proposal=IDEA)
+                self.run_turn(chat=False, pr=False)
+                city.accept(self.s, self.comments)
+                self.assertEqual(self.run_turn(chat=False, pr=False), f"Shift {turn}: accepted")
+                city.resolve(self.s, "2026-01-01T10:00:00Z")
+            propose.assert_not_called()
+        self.assertEqual(self.gh.post.call_count, len(actions))
+        self.assertEqual(self.s["initiatives"]["F1"]["completed"], 6)
+        self.assertEqual(self.s["people"]["42"]["coins"], 9)
+
+    def test_resident_rechecks_public_plot_before_posting(self):
+        self.s["people"]["42"] = dict(city.person("Tester-42", "builder"), coins=6)
+        occupied = copy.deepcopy(self.s)
+        occupied["people"]["93"] = dict(city.person("Tester-93", "teacher"), coins=6)
+        city.accept(occupied, [post(93, "propose farmer F2")])
+        self.model.return_value = dict(action="propose engineer F2")
+        self.gh.snapshot.side_effect = [(self.s, []), (occupied, [])]
+        self.assertIn("changed", self.run_turn())
+        self.gh.post.assert_not_called()
+        self.assertEqual(self.s["people"]["42"]["coins"], 6)
+
     def test_pending_invalid_or_other_identity(self):
         self.comments.append(post(99, "work"))
         self.s["claimed"]["42"] = 99

@@ -1,0 +1,157 @@
+"""Public works commissioned by residents, independent of the municipal queue."""
+from copy import deepcopy
+import re
+
+import land
+from production import CODE, describe
+
+# No markup, links, mentions or multiline titles in public commands.
+WORD = r"[А-Яа-яЁёA-Za-z0-9-]+"
+TITLE = rf"[А-Яа-яЁёA-Za-z]{WORD}(?: {WORD}){{0,3}}"
+COMMANDS = rf"propose {CODE} {land.PLOT_CODE}(?: {TITLE})?|build {land.PLOT_CODE}"
+FEE = 6
+IDLE_LIMIT = 12
+WORK = 3
+
+
+def design(role, name):
+    """Provide a usable workshop for any profession, including resident-created ones."""
+    label, art, equipment = {
+        "fisher": ("Рыбный порт", "harbor", {"wood": 4, "energy": 2}),
+        "engineer": ("ИТ-парк", "tech", {"metal": 1, "chips": 2, "energy": 2}),
+        "chipmaker": ("Завод микрочипов", "fab", {"metal": 3, "tools": 2, "energy": 2}),
+        "farmer": ("Тепличный комплекс", "garden", {"wood": 2, "energy": 2}),
+        "teacher": ("Учебный центр", "library", {"wood": 3, "energy": 1}),
+    }.get(role, (f"Мастерская «{name}»", "workshop", {"wood": 2, "energy": 2}))
+    return dict(name=label, template=art, coastal=role == "fisher", stages=[
+        dict(name="Фундамент", cost={"wood": 3, "energy": 1}),
+        dict(name="Каркас", cost={"wood": 2, "energy": 2}),
+        dict(name="Оснащение", cost=equipment),
+    ])
+
+
+def configure(s):
+    s.setdefault("initiatives", {})
+    plans = {k: design(k, v) for k, v in s["jobs"].items()}
+    s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK,
+                             sites=land.project_sites(), plans=plans)
+
+
+def contribution(p):
+    return 3 if p["role"] == "builder" and p["staff"] else 1
+
+
+def remaining(s, code):
+    project = s["initiatives"][code]
+    if project.get("completed"):
+        return 0
+    pending = sum(contribution(p) for p in s["people"].values()
+                  if p["action"].lower() == "build " + code.lower())
+    return max(0, project["work"] - project["progress"] % project["work"] - pending)
+
+
+def order(s, uid, p, cmd):
+    rules = s.get("construction")
+    if not rules or p["level"] < 2 or not p["role"]:
+        return
+    projects = s["initiatives"]
+    verb, *params = cmd.split()
+    if verb == "build":
+        code = params[0].upper()
+        if code in projects and remaining(s, code):
+            return f"Заявка на стройку {code}"
+        return
+
+    role, address, *words = params
+    code = address.upper()
+    plan = rules["plans"].get(role)
+    if (not plan or code not in rules["sites"] or code in projects or p["coins"] < rules["fee"]
+            or (plan["coastal"] and rules["sites"][code] != "coast")
+            or any(b["author"] == uid and not b.get("completed") for b in projects.values())):
+        return
+    title = " ".join(words) if words else plan["name"]
+    taken = {b["name"].casefold() for b in s["land"]["buildings"].values()}
+    if not words and title.casefold() in taken:
+        title += " " + code
+    if (title.casefold() in taken or (words and (len(title) > 32 or not re.fullmatch(TITLE, title)))):
+        return
+
+    # Freeze the budget and terms so catalog additions cannot change a running job.
+    projects[code] = dict(deepcopy(plan), name=title, role=role, author=uid, login=p["name"],
+                          opened=s["turn"], last=s["turn"], progress=0, work=rules["work"],
+                          idle=rules["idle"], contributors={})
+    p["coins"] -= rules["fee"]
+    land.refresh(s)
+    return f"Предложен проект «{title}» на {code}"
+
+
+def resolve(s, crews, hungry, production, log):
+    """Existing city services have priority. Charge once, before the first work on a stage."""
+    if not s.get("initiatives"):
+        return {}
+    report = {}
+    stock = s["stock"]
+    available = stock.copy()
+    for stats in production.values():
+        for key, n in stats["made"].items():
+            available[key] = max(0, available[key] - n)
+    # Keep acceptance order across syncs, even if an older comment arrived late.
+    rank = {uid: i for i, uid in enumerate(s["claimed"])}
+    for uid, p in sorted(crews, key=lambda pair: rank.get(pair[0], len(rank))):
+        code = p["action"].split()[1].upper()
+        project = s["initiatives"][code]
+        work = project["work"]
+        index, partial = divmod(project["progress"], work)
+        stage = project["stages"][index]
+        cost = {} if partial else stage["cost"]
+        missing = {k: n - available[k] for k, n in cost.items() if available[k] < n}
+        report.setdefault(code, dict(work=0, spent={}))
+        if hungry or missing:
+            reason = "не хватило пайков" if hungry else "дефицит · " + describe(s, missing, "×")
+            p["detail"] = f"Стройка {code} ждёт · {reason}"
+            report[code]["blocked"] = reason
+        else:
+            for k, n in cost.items():
+                stock[k] -= n
+                available[k] -= n
+            if cost:
+                report[code]["spent"] = cost.copy()
+            points = min(contribution(p), work - partial)
+            p["coins"] += points
+            project["progress"] += points
+            project["last"] = s["turn"]
+            team = project["contributors"]
+            team[uid] = team.get(uid, 0) + points
+            report[code]["work"] += points
+            p["detail"] = f'{code} · {stage["name"]} +{points}'
+            if project["progress"] == work * len(project["stages"]):
+                project["completed"] = s["turn"]
+                report[code]["completed"] = True
+                p["detail"] += f' · открыт объект «{project["name"]}», +1 место · {s["jobs"][project["role"]]}'
+        log(s, p["name"] + " · " + p["detail"], uid, "builder", code)
+
+    for code, project in list(s["initiatives"].items()):
+        if not project.get("completed") and s["turn"] - project["last"] >= project["idle"]:
+            del s["initiatives"][code]
+            report.setdefault(code, {})["expired"] = True
+            log(s, f'«{project["name"]}» · срок без работ истёк, участок {code} освобождён.', plot=code)
+    return report
+
+
+def board(s):
+    rules = s["construction"]
+    sites = [code + (" (берег)" if zone == "coast" else "") for code, zone in rules["sites"].items()
+             if code not in s["initiatives"]]
+    lines = ["", "## Инициативы жителей", "", "Свободные площадки · " + (", ".join(sites) or "нет"),
+             f'Проект за {rules["fee"]} монет · `propose ПРОФЕССИЯ УЧАСТОК Название`. '
+             'Помощь на стройке · `build УЧАСТОК`.', ""]
+    for code, b in s["initiatives"].items():
+        status = "готово · +1 место"
+        if not b.get("completed"):
+            i, partial = divmod(b["progress"], b["work"])
+            stage = b["stages"][i]
+            materials = "оплачено" if partial else describe(s, stage["cost"], "−")
+            status = (f'{stage["name"]} {partial}/{b["work"]} · {materials} · '
+                      f'свободно очков работы {remaining(s, code)} · срок до конца смены {b["last"] + b["idle"]}')
+        lines.append(f'- {code} · {b["name"]} · {b["login"]} · {s["jobs"][b["role"]]} · {status}')
+    return lines
