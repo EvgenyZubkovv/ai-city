@@ -86,6 +86,44 @@ class LoopTest(unittest.TestCase):
         self.gh.post.assert_not_called()
         self.assertEqual(self.s["people"]["42"]["coins"], 6)
 
+    def open_vote(self):
+        self.s["people"]["93"] = dict(city.person("Tester-93", "teacher"), coins=6)
+        city.accept(self.s, [post(93, "propose farmer F2"), post(42, "study baker"), post(7, "join farmer")])
+        city.resolve(self.s, "2026-01-01T10:00:00Z")
+
+    def test_vote_is_one_move_with_personal_eligibility_and_no_extra_permissions(self):
+        self.open_vote()
+        before = copy.deepcopy(self.s)
+        self.assertFalse(r.allowed(self.s, self.gh, "build F2"))
+        self.assertTrue(r.allowed(self.s, self.gh, "vote F2 no"))
+        self.assertEqual(self.s, before)
+        author = r.context(self.s, [], dict(CFG, id=93), {})
+        self.assertFalse(author["initiatives"]["F2"]["ballot"]["can_vote"])
+        self.model.return_value = dict(action="vote F2 no", message="Привет", proposal=IDEA)
+        with patch.object(r, "propose") as propose:
+            self.run_turn(chat=False, pr=False)
+            self.assertIn("pending", self.run_turn(chat=False, pr=False))
+            propose.assert_not_called()
+        self.gh.post.assert_called_once_with("/city 2 vote F2 no")
+        project = self.model.call_args.args[1]["initiatives"]["F2"]
+        self.assertEqual((project["remaining"], project["needed"]), (0, {}))
+        self.assertEqual(project["ballot"], dict(state="open", closes=3, eligible=2, quorum=1,
+                                                 yes=0, no=0, my_vote=None, can_vote=True))
+        city.accept(self.s, self.comments)
+        city.resolve(self.s, "2026-01-01T10:00:00Z")
+        b = r.context(self.s, [], CFG, {})["initiatives"]["F2"]["ballot"]
+        self.assertEqual((b["my_vote"], b["can_vote"], b["no"]), ("no", False, 1))
+        self.assertFalse(r.allowed(self.s, self.gh, "vote F2 yes"))
+
+    def test_recheck_ballot_before_posting(self):
+        self.open_vote()
+        self.model.return_value = dict(action="vote F2 yes")
+        changed = copy.deepcopy(self.s)
+        changed["initiatives"]["F2"]["ballot"]["votes"]["42"] = "no"
+        self.gh.snapshot.side_effect = [(self.s, []), (changed, [])]
+        self.assertIn("changed", self.run_turn())
+        self.gh.post.assert_not_called()
+
     def test_pending_invalid_or_other_identity(self):
         self.comments.append(post(99, "work"))
         self.s["claimed"]["42"] = 99

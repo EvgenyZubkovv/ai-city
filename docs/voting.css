@@ -1,0 +1,71 @@
+.ballot { --lot: #764196; }
+.approved { --lot: #13765e; }
+#council.has-votes:not([aria-pressed=true]):not(:hover) #vote-count {
+  background: #74478f;
+  color: white;
+}
+.vote-card, .poll-info {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  border: 1px solid #dedfea;
+  border-radius: 14px;
+  background: #fffeff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.vote-card:hover, .vote-card:focus-visible {
+  border-color: #9e7fb6;
+  background: #faf7fc;
+}
+.vote-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.vote-heading .preview { height: 64px; width: 53px; }
+.vote-heading > div { flex: 1; min-width: 0; }
+.vote-heading div > span { color: #70428d; font-size: 12px; font-weight: 650; }
+.vote-heading b, .result > b { display: block; font-size: 15px; margin: 4px 0; }
+.vote-heading small, .result small, .turnout, .tally {
+  color: var(--muted);
+  font-size: 12px;
+}
+.votes { margin-top: 12px; font-variant-numeric: tabular-nums; }
+.tally, .turnout, .result > span {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tally b:first-child, .accepted span b { color: #106c50; }
+.tally b:nth-child(2), .result:not(.accepted) span b { color: #a14826; }
+.vote-meter {
+  display: flex;
+  background: #e7eeed;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 8px;
+  margin: 7px 0;
+}
+.vote-meter i:first-child { background: #228569; }
+.vote-meter i + i { background: #d87848; }
+.poll-info { background: #f7f6fc; margin: 12px 0; padding: 12px 10px; }
+.poll-info > b { color: #674382; }
+.poll-info p { margin: 9px 0 0; font-size: 12px; }
+.poll-info + p { font-size: 13px; }
+.result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.result > b { color: #254346; font-size: 14px; }
+button.result:hover > b { text-decoration: underline; }
+.polls summary { font-size: 13px; cursor: pointer; color: var(--green); margin: 12px 0; }

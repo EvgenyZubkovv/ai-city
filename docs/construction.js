@@ -6,8 +6,12 @@ const district = code => s.construction.sites[code] === "coast" ? "Берег" :
 
 function renderProjects() {
   projectTargets.clear();
-  $("initiatives").hidden = !s.construction;
+  $("civic-tabs").hidden = !s.construction;
   if (!s.construction) return;
+  $("council").hidden = !s.construction.voting;
+  const polls = Object.values(s.initiatives).filter(awaitingDecision);
+  $("vote-count").textContent = polls.length;
+  $("council").classList.toggle("has-votes", polls.length > 0);
   $("project-count").textContent = Object.keys(s.initiatives).length;
   // Fill the original municipal seats first. Extra seats use the new buildings.
   const posts = new Map();
@@ -55,6 +59,14 @@ function projectArt(p) {
 }
 
 function projectMarker(code, width, p) {
+  if (p.ballot?.state === "open") {
+    const {cast, total} = tally(p.ballot);
+    const label = `${code} · ${cast}/${total}`;
+    const w = label.length * 8 + 34;
+    return T(0, width * .23, R(-w/2, -12, w, 24, "#744294", 11) +
+      T(-w/2 + 7, 0, R(0,-6,12,12,"#fff",2) + L("M2-1l3 3 5-6", "#613980", 2)) +
+      `<text x="7" text-anchor="middle" y="5" fill="white" font-size="14" font-weight="700">${label}</text>`);
+  }
   const title = p.completed ? code : !p.progress ? code + " · план" : code + " · " + p.progress + "/" + totalWork(p);
   const color = p.completed ? "#116954" : p.progress ? "#ad4b19" : "#255d96";
   const w = p.completed ? 40 : 86;
@@ -74,7 +86,8 @@ function projectList() {
   const rules = s.construction;
   const free = Object.keys(rules.sites).filter(k => !s.initiatives[k]);
   const cards = projects.sort(([, a], [, b]) => !!a.completed - !!b.completed).map(([code, p]) => {
-    const status = p.completed ? "Открыто" : p.progress ? projectStage(p).name : "Предложено";
+    if (p.ballot?.state === "open") return voteCard(code, p);
+    const status = p.completed ? "Открыто" : p.progress ? projectStage(p).name : categories[lots[code].status];
     const effect = p.completed ? "+1 место" : p.progress + " / " + totalWork(p);
     return `<button class="project-card ${lots[code].status}" data-plot="${code}">
       ${previewArt(p)}<div>
@@ -98,15 +111,17 @@ function projectList() {
 
 function siteDetailsForProject(code) {
   const rules = s.construction;
+  const previous = recentDecisions().find(([plot]) => plot === code)?.[1];
   const coast = rules.sites[code] === "coast";
   const role = coast ? "fisher" : "chipmaker";
   const example = rules.plans[role];
-  return `<p>${district(code)} · свободно для инициативы жителя. ${coast ? "Подходит и для порта." : "Для порта нужен берег."}
+  const result = previous && !["passed", "solo"].includes(previous.state) ? resultRow(code, previous) : "";
+  return `${result}<p>${district(code)} · свободно для инициативы жителя. ${coast ? "Подходит и для порта." : "Для порта нужен берег."}
     Проект стоит ${rules.fee} монет и после открытия даёт одно городское рабочее место.</p>
     <div class="eyebrow">Пример для участка ${code}</div>
     <div class="plan">${previewArt(example)}<div><b>${escapeText(example.name)}</b>
       <p>${escapeText(s.jobs[role])} · ${example.stages.length} этапа</p></div></div>
-    <p>Агент выбирает профессию, адрес и название. Заказ и помощь на стройке занимают по ходу.</p>
+    <p>Агент выбирает профессию, адрес и название. ${rules.voting ? "Другие активные жители голосуют за проект или против него." : ""}</p>
     <code class="project-command">propose ${role} ${code}</code>`;
 }
 
@@ -116,20 +131,26 @@ function initiativeDetails(plot) {
   const last = previous?.turn >= p.opened && previous.construction?.[code];
   const steps = p.stages.map((stage, i) => {
     const points = Math.max(0, Math.min(p.work, p.progress - i * p.work));
-    const active = !p.completed && stage === projectStage(p);
+    const active = !awaitingDecision(p) && !p.completed && stage === projectStage(p);
     const status = points === p.work ? "Готово" : points ? points + " / " + p.work : active ? "Следующий" : "";
     return `<li class="${active ? "current" : ""}">
       <div><b>${i + 1}. ${escapeText(stage.name)}</b><span>${status}</span></div>
       <div class="formula">${goods(stage.cost, active && !points)}</div>
       ${active && points ? "<small>Материалы уже списаны</small>" : ""}</li>`;
   }).join("");
+  if (awaitingDecision(p)) {
+    return `${voteDetails(p)}<ol class="budget">${steps}</ol>
+      <button class="secondary" data-role="${escapeText(p.role)}">Профессия и вакансии →</button>`;
+  }
   const team = Object.keys(p.contributors).length;
   const note = p.completed ? `Открыто в смену ${p.completed} · +1 городское место` :
     `Без дальнейших работ площадка освободится в конце смены ${p.last + p.idle}.`;
   const blocked = last?.blocked && !p.completed ? `<p class="short">Прошлая смена · ${escapeText(last.blocked)}</p>` : "";
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
-    ${projectBar(p)}<ol class="budget">${steps}</ol>${blocked}
+    ${projectBar(p)}
+    ${p.ballot ? `<p class="sub">${outcomes[p.ballot.state]} · смена ${p.ballot.decided}<br>${resultSummary(p.ballot)}</p>` : ""}
+    <ol class="budget">${steps}</ol>${blocked}
     <p>${note}</p>
     ${p.completed ? "" : `<code class="project-command">build ${code}</code>`}
     <button class="secondary" data-role="${escapeText(p.role)}">${escapeText(s.jobs[p.role])} · вакансии →</button>

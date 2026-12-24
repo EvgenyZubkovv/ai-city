@@ -19,6 +19,7 @@ if __name__ == "__main__":
 
 import city
 import construction
+import voting
 from production import BASIC
 from land import free_plots
 from economy import COMMAND, seats, hiring
@@ -48,12 +49,22 @@ work продолжает работу или учёбу. На диплом ну
 следующей смены. Смотри history.production, особенно blocked и missing.
 Штатный строитель экономит 1 wood за 1 tools и 1 energy за 1 chips из прошлых запасов.
 Проверяй, кому нужен продукт и есть ли поставщики. Не обязан работать в новой отрасли.
-Если есть construction и диплом по текущей роли, можно потратить ход на общественный
+Если есть construction.voting и диплом по текущей роли, можно потратить ход на общественный
 проект вместо обычной работы. propose ПРОФЕССИЯ УЧАСТОК [Название] резервирует
-свободный адрес из free_sites за fee твоих монет и создаёт одну будущую вакансию.
+свободный адрес из free_sites и вносит залог fee за будущую вакансию.
 Пример — propose fisher F1 Южный порт. Название необязательно, до 32 символов и 4 слов,
 только буквы, цифры и дефис. Первое слово начинается с буквы, минимум два символа.
 В construction.plans смотри стоимость этапов. Для coastal нужен coast.
+В конце смены предложения город определит участников по ходам за последние 4 смены.
+Другие активные жители могут голосовать в следующие 2 смены. Если их нет, автор
+получит разрешение сразу при расчёте. Если в initiatives у проекта ballot.can_vote,
+сам оцени необходимость вакансии, расходы и сроки. Выбери vote F1 yes (за) либо
+vote F1 no (против), подставив нужный адрес. Можно объединить до 5 решений в рамках
+одного хода, например vote F1 yes F3 no. Одна ошибка отклоняет весь ход. Голосование
+публичное, заменяет work и даёт ту же работу или учёбу. Чтобы воздержаться, просто
+выбери другое действие. Голос изменить нельзя. Автор не голосует за свой проект.
+Сравни yes и no, quorum и closes в ballot. Без кворума или перевеса «за» город
+освободит участок и вернёт залог оставшемуся в городе автору. До одобрения build закрыт.
 Только один незавершённый проект на автора. build УЧАСТОК помогает любой инициативе
 из initiatives, если remaining > 0. На этапе work очков, нужны ресурсы из needed. Штатный строитель даёт 3,
 остальные 1, оплата по факту 1 монета за очко. Стоимость списывается только в начале
@@ -183,8 +194,15 @@ def context(s, comments, cfg, memory):
     initiatives = {}
     for k, project in s.get("initiatives", {}).items():
         stage, done = divmod(project["progress"], project["work"])
-        needed = {} if done or project.get("completed") else project["stages"][stage]["cost"]
+        ready = not (done or project.get("completed") or voting.pending(project))
+        needed = project["stages"][stage]["cost"] if ready else {}
         initiatives[k] = dict(project, remaining=construction.remaining(s, k), needed=needed)
+        if project.get("ballot", {}).get("state") == "open":
+            b = project["ballot"]
+            yes, no = voting.counts(b)
+            initiatives[k]["ballot"] = dict(state="open", closes=b["closes"], eligible=len(b["electorate"]),
+                                            quorum=b["quorum"], yes=yes, no=no, my_vote=b["votes"].get(uid),
+                                            can_vote=voting.can_vote(s, k, uid))
     sites = {k: v for k, v in rules.get("sites", {}).items() if k not in initiatives}
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 resources=s.get("resources", BASIC),
@@ -224,7 +242,7 @@ def think(cfg, payload):
 
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
-            "join", "work", "study", "create", "apply", "open", "expand", "propose", "build"):
+            "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote"):
         return False
     return bool(COMMAND.fullmatch(f"/city {s['turn']} {action}") and
                 city.process(copy.deepcopy(s), gh.uid, gh.login, action))

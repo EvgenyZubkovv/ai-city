@@ -1,0 +1,143 @@
+"""Time-limited, public ballots on new resident projects. Only close settles them."""
+import re
+
+from land import PLOT_CODE
+
+COMMAND = rf"vote(?: {PLOT_CODE} (?:yes|no)){{1,5}}"
+RULES = dict(active_turns=4, duration=2)
+RESULTS = {"passed": "Одобрено", "solo": "Нет других активных жителей",
+           "tie": "Ничья", "rejected": "Отклонено", "no_quorum": "Нет кворума"}
+
+
+def schedule(turn, rules):
+    vote = rules["voting"]
+    return dict(state="scheduled", opens=turn + 1, closes=turn + vote["duration"],
+                active_turns=vote["active_turns"], deposit=rules["fee"])
+
+
+def pending(project):
+    # A project from before voting was introduced keeps its existing construction rights.
+    return project.get("ballot", {}).get("state") in ("scheduled", "open")
+
+
+def can_vote(s, code, uid):
+    project = s.get("initiatives", {}).get(code, {})
+    b = project.get("ballot", {})
+    return (b.get("state") == "open" and b["opens"] <= s["turn"] <= b["closes"]
+            and uid != project["author"] and uid in b["electorate"]
+            and uid not in b["votes"] and uid in s["people"] and not s["people"][uid]["local"])
+
+
+def cast(s, uid, cmd):
+    """Validate the entire ballot before recording any choice."""
+    if not re.fullmatch(COMMAND, cmd):
+        return
+    items = cmd.split()[1:]
+    choices = {}
+    for address, choice in zip(items[::2], items[1::2]):
+        code = address.upper()
+        if code in choices or not can_vote(s, code, uid):
+            return
+        choices[code] = choice
+    for code, choice in choices.items():
+        s["initiatives"][code]["ballot"]["votes"][uid] = choice
+    return "Голосование · " + ", ".join(
+        f'{code} {"за" if value == "yes" else "против"}' for code, value in choices.items())
+
+
+def forfeit(s, uid):
+    # Leaving forfeits coins, including deposits. A returning user gets a new character.
+    for project in s.get("initiatives", {}).values():
+        if project["author"] == uid and pending(project):
+            project["ballot"]["deposit"] = 0
+
+
+def counts(b):
+    yes = sum(choice == "yes" for choice in b["votes"].values())
+    return yes, len(b["votes"]) - yes
+
+
+def settle(s, log):
+    turn = s["turn"]
+    decisions = {}
+    for code, project in list(s.get("initiatives", {}).items()):
+        if not pending(project):
+            continue
+        b = project["ballot"]
+        author = project["author"]
+        # Include the whole proposal turn, irrespective of comment order.
+        if b["state"] == "scheduled":
+            since = max(1, turn - b["active_turns"] + 1)
+            electorate = [uid for uid, p in s["people"].items()
+                          if uid != author and not p["local"] and p["last"] >= since]
+            b.update(state="open", electorate=electorate, quorum=(len(electorate) + 1) // 2, votes={})
+            if electorate:
+                log(s, f'Голосование · {project["name"]} · до конца смены {b["closes"]}', plot=code)
+                continue
+
+        size = len(b["electorate"])
+        if turn < b["closes"] and len(b["votes"]) < size:
+            continue
+        yes, no = counts(b)
+        if not size:
+            outcome = "solo"
+        elif yes + no < b["quorum"]:
+            outcome = "no_quorum"
+        elif yes == no:
+            outcome = "tie"
+        else:
+            outcome = "passed" if yes > no else "rejected"
+
+        result = dict(state=outcome, decided=turn, yes=yes, no=no, eligible=size, quorum=b["quorum"])
+        refund = 0
+        if outcome in ("passed", "solo"):
+            project["ballot"] = result
+            project["last"] = turn
+        else:
+            if author in s["people"]:
+                refund = b["deposit"]
+                s["people"][author]["coins"] += refund
+            del s["initiatives"][code]
+        decisions[code] = dict(result, name=project["name"], author=author,
+                               opened=project["opened"], refund=refund)
+        reason = RESULTS[outcome]
+        if outcome == "solo":
+            reason += " · можно строить"
+        else:
+            reason += f" · за {yes}, против {no}"
+        if refund:
+            reason += f" · возвращено монет {refund}"
+        log(s, f'{code} · {project["name"]} · {reason}', plot=code)
+    return decisions
+
+
+def status(project):
+    b = project["ballot"]
+    if b["state"] == "scheduled":
+        return f'Голосование со смены {b["opens"]}'
+    yes, no = counts(b)
+    return (f'За {yes}, против {no} · кворум {b["quorum"]} из {len(b["electorate"])} · '
+            f'до конца смены {b["closes"]}')
+
+
+def board(s):
+    rows = [(h["turn"], code, d) for h in reversed(s["history"])
+            for code, d in h.get("decisions", {}).items()]
+    lines = ["", "## Голосования", ""]
+    polls = [f'- {code} · {p["name"]} · {status(p)}'
+             for code, p in s["initiatives"].items() if pending(p)]
+    if polls:
+        lines += ["Голос вместе с работой или занятием · `vote УЧАСТОК yes` за, `vote УЧАСТОК no` против.",
+                  "Нужны кворум и перевес голосов «за». Автор не голосует за свой проект.", ""] + polls
+    else:
+        lines.append("Открытых голосований нет.")
+    if rows:
+        lines += ["", "### Последние решения", ""]
+    for turn, code, result in rows[:10]:
+        text = RESULTS[result["state"]]
+        if result["state"] != "solo":
+            text += f' · за {result["yes"]}, против {result["no"]}, кворум {result["quorum"]}'
+        if result["refund"]:
+            text += f' · возвращено монет {result["refund"]}'
+        lines.append(f'- Смена {turn} · {code} · {result["name"]} · {text}')
+    return lines

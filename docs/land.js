@@ -16,6 +16,8 @@ const categories = {
   free: "Свободно",
   site: "Под проект",
   proposed: "Предложено",
+  ballot: "Голосование",
+  approved: "Можно строить",
   works: "Стройка",
   reserved: "В резерве",
   ready: "Застроено",
@@ -40,6 +42,9 @@ function indexLand({ plots, buildings, current }, sites = {}, initiatives = {}) 
     if (b.initiative) {
       plot.project = initiatives[b.plot];
       plot.status = plot.project.completed ? "ready" : plot.project.progress ? "works" : "proposed";
+      const state = plot.project.ballot?.state;
+      if (state === "open") plot.status = "ballot";
+      if (!plot.project.progress && (state === "passed" || state === "solo")) plot.status = "approved";
     }
   }
   for (const id of [...Object.keys(colors), current]) {
@@ -98,19 +103,19 @@ function renderLand() {
 }
 
 function syncLayer() {
-  const active = tab === "plots";
+  const active = tab === "plots", planning = tab === "initiatives" || tab === "council";
   $("scene").classList.toggle("survey", active);
-  $("scene").classList.toggle("planning", tab === "initiatives");
+  $("scene").classList.toggle("planning", planning);
   $("layer").setAttribute("aria-pressed", active);
   $("layer").disabled = false;
   $("buildings").setAttribute("aria-hidden", active);
-  $("actors").setAttribute("aria-hidden", active || tab === "initiatives");
+  $("actors").setAttribute("aria-hidden", active || planning);
   $("layer").title = active ? "Вернуться к городу" : "Показать границы участков";
   for (const item of document.querySelectorAll("#parcels .parcel")) {
     item.classList.toggle("muted", filter !== "all" && lots[item.dataset.plot].status !== filter);
   }
   for (const item of document.querySelectorAll("#buildings .poi, .citizen")) {
-    const hidden = active || (tab === "initiatives" && item.classList.contains("citizen"));
+    const hidden = active || (planning && item.classList.contains("citizen"));
     item.setAttribute("tabindex", hidden ? "-1" : "0");
   }
 }

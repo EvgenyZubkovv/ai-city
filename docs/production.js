@@ -125,7 +125,7 @@ function consumption(key, recipes, last) {
   const rows = recipes.filter(r => Object.hasOwn(r.inputs, key)).map(r =>
     `<button data-role="${escapeText(r.role)}">${escapeText(s.jobs[r.role])} · ${r.inputs[key]} за партию →</button>`);
   for (const [code, p] of Object.entries(s.initiatives || {})) {
-    if (p.completed) continue;
+    if (p.completed || awaitingDecision(p)) continue;
     const remaining = p.stages.slice(Math.ceil(p.progress / p.work));
     const needed = remaining.reduce((n, stage) => n + (stage.cost[key] || 0), 0);
     if (needed) rows.push(`<button data-plot="${escapeText(code)}">${escapeText(p.name)} · ещё ${needed} →</button>`);

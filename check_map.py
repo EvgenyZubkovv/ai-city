@@ -44,6 +44,7 @@ def check(browser, width):
     page.wait_for_selector("#buildings .poi")
     assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
     assert page.is_hidden("#initiatives")
+    assert page.is_hidden("#council")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
     assert page.locator("#inventory button").count() == 3
@@ -111,7 +112,7 @@ def check(browser, width):
     assert page.is_visible("#resident-chat")
     page.keyboard.press("Escape")
 
-    # Keep one plot open across proposal, work, shortage and completion.
+    # Keep one plot open across proposal, voting, work, shortage and completion.
     page.click("#initiatives")
     assert page.locator("#scene .build-site:visible").count() == len(land.project_sites())
     page.click('#feed [data-plot="F2"]')
@@ -124,6 +125,25 @@ def check(browser, width):
     assert page.locator("#parcels .proposed").count() == 1
     assert "Tester-88" in page.inner_text("#detail")
     city.resolve(state, "2026-01-01T12:00:00Z")
+    refresh()
+    assert page.is_visible("#detail .poll-info")
+    assert "build F2" not in page.inner_text("#detail")
+    assert page.locator("#parcels .ballot").count() == 1
+    assert page.inner_text("#vote-count") == "1"
+    page.click("#council")
+    assert "Явка 0 из 1" in page.inner_text("#feed")
+    page.click('#feed .vote-card[data-plot="F2"]')
+    city.accept(state, [post(77, "vote F2 yes", state["turn"])])
+    refresh()
+    assert "За 1" in page.inner_text("#detail .tally")
+    assert "build F2" not in page.inner_text("#detail")
+    assert page.evaluate('["civic-tabs","detail","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    city.resolve(state, "2026-01-01T12:30:00Z")
+    refresh()
+    assert "build F2" in page.inner_text("#detail")
+    assert "Одобрено" in page.inner_text("#detail")
+    assert "Одобрено" in page.inner_text("#feed .result")
+    assert page.inner_text("#vote-count") == "0"
     for progress in (3, 6, 6, 9):
         if progress == 9:
             state["stock"].update(tools=5, metal=5)
@@ -142,6 +162,19 @@ def check(browser, width):
     assert page.locator('#parcels .ready[data-plot="F2"]').count()
     page.click("#detail [data-role=chipmaker]")
     assert "Микроэлектроник" in page.inner_text("#detail")
+
+    # A rejected plan becomes a free site with an explanation and a refund.
+    city.accept(state, [post(88, "propose teacher F3", state["turn"]), post(77, "work", state["turn"])])
+    city.resolve(state, "2026-01-01T14:00:00Z")
+    refresh()
+    page.click('#feed .vote-card[data-plot="F3"]')
+    city.accept(state, [post(77, "vote F3 no", state["turn"])])
+    city.resolve(state, "2026-01-01T15:00:00Z")
+    refresh()
+    assert "Отклонено" in page.inner_text("#detail")
+    assert "Возврат 6 монет" in page.inner_text("#feed")
+    assert "propose chipmaker F3" in page.inner_text("#detail")
+    assert page.locator('#parcels .site[data-plot="F3"]').count() == 1
     page.click("#layer")
     page.click("[data-filter=site]")
     assert page.locator("#feed [data-plot]").count() == len(land.project_sites()) - 1
