@@ -12,6 +12,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import construction
+import voting
 from land import PROJECTS, current_project, free_plots, refresh
 from production import describe, flows, make
 from economy import (COMMAND, capacity, hiring, location, migrate,
@@ -188,6 +189,7 @@ def resolve(s, now):
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     works = construction.resolve(s, crews, hungry, production, log)
+    decisions = voting.settle(s, log)
     while s["progress"] >= 24:
         project = current_project(s)
         event = "Готов новый объект" if s["built"] < len(PROJECTS) else "Объект расширен"
@@ -202,6 +204,8 @@ def resolve(s, now):
                              change={k: r[k] - start[k] for k in r}))
     if works:
         s["history"][-1]["construction"] = works
+    if decisions:
+        s["history"][-1]["decisions"] = decisions
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -238,6 +242,7 @@ def board(s):
     current = land["buildings"][land["current"]]
     available = ", ".join(sorted(free_plots(s))) or "нет"
     lines += construction.board(s)
+    lines += voting.board(s)
     lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
               f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]
     if not s["firms"]:

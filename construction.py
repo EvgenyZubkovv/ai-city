@@ -3,6 +3,7 @@ from copy import deepcopy
 import re
 
 import land
+import voting
 from production import CODE, describe
 
 # No markup, links, mentions or multiline titles in public commands.
@@ -33,7 +34,7 @@ def design(role, name):
 def configure(s):
     s.setdefault("initiatives", {})
     plans = {k: design(k, v) for k, v in s["jobs"].items()}
-    s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK,
+    s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK, voting=voting.RULES.copy(),
                              sites=land.project_sites(), plans=plans)
 
 
@@ -43,7 +44,7 @@ def contribution(p):
 
 def remaining(s, code):
     project = s["initiatives"][code]
-    if project.get("completed"):
+    if project.get("completed") or voting.pending(project):
         return 0
     pending = sum(contribution(p) for p in s["people"].values()
                   if p["action"].lower() == "build " + code.lower())
@@ -62,6 +63,8 @@ def order(s, uid, p, cmd):
             return f"Заявка на стройку {code}"
         return
 
+    if "voting" not in rules:
+        return
     role, address, *words = params
     code = address.upper()
     plan = rules["plans"].get(role)
@@ -79,7 +82,7 @@ def order(s, uid, p, cmd):
     # Freeze the budget and terms so catalog additions cannot change a running job.
     projects[code] = dict(deepcopy(plan), name=title, role=role, author=uid, login=p["name"],
                           opened=s["turn"], last=s["turn"], progress=0, work=rules["work"],
-                          idle=rules["idle"], contributors={})
+                          idle=rules["idle"], contributors={}, ballot=voting.schedule(s["turn"], rules))
     p["coins"] -= rules["fee"]
     land.refresh(s)
     return f"Предложен проект «{title}» на {code}"
@@ -131,7 +134,8 @@ def resolve(s, crews, hungry, production, log):
         log(s, p["name"] + " · " + p["detail"], uid, "builder", code)
 
     for code, project in list(s["initiatives"].items()):
-        if not project.get("completed") and s["turn"] - project["last"] >= project["idle"]:
+        if (not project.get("completed") and not voting.pending(project)
+                and s["turn"] - project["last"] >= project["idle"]):
             del s["initiatives"][code]
             report.setdefault(code, {})["expired"] = True
             log(s, f'«{project["name"]}» · срок без работ истёк, участок {code} освобождён.', plot=code)
@@ -147,7 +151,9 @@ def board(s):
              'Помощь на стройке · `build УЧАСТОК`.', ""]
     for code, b in s["initiatives"].items():
         status = "готово · +1 место"
-        if not b.get("completed"):
+        if voting.pending(b):
+            status = "на рассмотрении · строить пока нельзя"
+        elif not b.get("completed"):
             i, partial = divmod(b["progress"], b["work"])
             stage = b["stages"][i]
             materials = "оплачено" if partial else describe(s, stage["cost"], "−")

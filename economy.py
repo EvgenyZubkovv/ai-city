@@ -4,6 +4,7 @@ import re
 
 import construction
 import land
+import voting
 from land import EXPANSION
 from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
 
@@ -11,7 +12,7 @@ CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
-    rf"|{construction.COMMANDS})"
+    rf"|{construction.COMMANDS}|{voting.COMMAND})"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = 6
@@ -67,6 +68,7 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    voting.forfeit(s, uid)
     key = owned(s, uid)
     if key:
         close_firm(s, key)
@@ -87,6 +89,8 @@ def order(s, uid, p, cmd):
     owner = owned(s, uid)
     if verb == "work":
         return "Работа" if role else None
+    if verb == "vote":
+        return voting.cast(s, uid, cmd)
     if verb in ("propose", "build"):
         return construction.order(s, uid, p, cmd)
     if verb == "close" and owner:
