@@ -1,6 +1,6 @@
 {
   "turn": 3,
-  "revision": 13,
+  "revision": 14,
   "opened": "2026-12-24T16:42:29Z",
   "jobs": {
     "farmer": "Фермер",
@@ -1108,6 +1108,74 @@
           }
         ]
       }
+    },
+    "services": {
+      "values": {
+        "food": 1,
+        "wood": 2,
+        "energy": 2,
+        "ore": 2,
+        "quartz": 2,
+        "silicon": 3,
+        "metal": 3,
+        "chips": 6,
+        "tools": 3
+      },
+      "port": {
+        "name": "Морской торговый порт",
+        "template": "seaport",
+        "coastal": true,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 4,
+              "energy": 2
+            }
+          }
+        ],
+        "role": "fisher",
+        "service": {
+          "kind": "trade",
+          "pay": 2,
+          "imports": {
+            "food": 6,
+            "wood": 3,
+            "ore": 3,
+            "quartz": 3,
+            "silicon": 2,
+            "metal": 2,
+            "chips": 1,
+            "tools": 2
+          },
+          "exports": {
+            "food": 7,
+            "wood": 4,
+            "ore": 4,
+            "quartz": 4,
+            "silicon": 3,
+            "metal": 3,
+            "chips": 2,
+            "tools": 3
+          }
+        }
+      },
+      "pay": 2,
+      "max_output": 5
     }
   },
   "clock": {
