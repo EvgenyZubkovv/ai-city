@@ -1,0 +1,7 @@
+{
+  "name": "Пекарь",
+  "input": "energy",
+  "output": "food",
+  "amount": 4,
+  "site": "farmer"
+}
