@@ -10,9 +10,11 @@
     />
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css?v=7" />
+    <link rel="stylesheet" href="production.css?v=1" />
     <script defer src="map.js?v=2"></script>
     <script defer src="land.js?v=1"></script>
-    <script defer src="app.js?v=8"></script>
+    <script defer src="production.js?v=1"></script>
+    <script defer src="app.js?v=9"></script>
   </head>
   <body>
     <header>
@@ -45,6 +47,13 @@
               <span class="sun">☀</span> Смена <span id="turn">—</span>
             </div>
             <div id="stock"></div>
+            <button type="button" id="warehouse" disabled aria-haspopup="dialog">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 8l10-6 10 6v13H2zm4 13V10h12v11M6 14h12M6 18h12"/>
+              </svg>
+              Склад
+            </button>
           </div>
           <div id="controls">
             <button id="minus" aria-label="Уменьшить">−</button
@@ -92,6 +101,17 @@
         </footer>
       </aside>
     </main>
+    <dialog id="industry" aria-labelledby="industry-title">
+      <div class="industry-head">
+        <h2 id="industry-title">Склад и производство</h2>
+        <span id="stock-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="industry-grid">
+        <nav id="inventory" aria-label="Запасы ресурсов"></nav>
+        <section id="chain" aria-live="polite"></section>
+      </div>
+    </dialog>
     <dialog id="dialog">
       <button class="close" aria-label="Закрыть">×</button>
       <div id="modal"></div>

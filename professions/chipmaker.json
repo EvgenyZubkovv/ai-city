@@ -1,0 +1,7 @@
+{
+  "name": "Микроэлектроник",
+  "site": "engineer",
+  "inputs": {"silicon": 2, "metal": 1, "energy": 1},
+  "outputs": {"chips": 2},
+  "resources": {"chips": "Микрочипы"}
+}

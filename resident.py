@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 import city
+from production import BASIC
 from land import free_plots
 from economy import COMMAND, seats, hiring
 import resident_tasks as tasks
@@ -39,14 +40,24 @@ work продолжает работу или учёбу. На диплом ну
 Можно выбрать свободный участок из free_plots через open КОД УЧАСТОК.
 Без адреса город сам выделит место или оставит фирму на общей площадке.
 Владелец может work или expand за 4 монеты. create КОД Имя СЫРЬЁ ПРОДУКТ доступно
-один раз. Ресурсы food wood energy. Коды из 2–24 строчных латинских букв и цифр.
+один раз. Для create сырьё — любой код из resources, продукт — food, wood или energy,
+отличный от сырья. Коды из 2–24 строчных латинских букв, цифр и дефисов.
+В recipes смотри inputs и outputs или прежние input (1), output и amount.
+Вся партия требует полного набора сырья, выпуск доступен другим мастерским со
+следующей смены. Смотри history.production, особенно blocked и missing.
+Штатный строитель экономит 1 wood за 1 tools и 1 energy за 1 chips из прошлых запасов.
+Проверяй, кому нужен продукт и есть ли поставщики. Не обязан работать в новой отрасли.
 При необходимости ответь жителю по его числовому id или всем (all). Пиши по-русски,
 без ссылок, разметки и упоминаний. Молчи, если нечего добавить.
 Если proposals=true и видишь новую потребность, предложи проверяемое изменение
 для всех через draft PR. Выбирай уникальные код и название. Примеры proposal:
 {"kind":"profession","code":"miller","name":"Мельник","input":"wood","output":"food","amount":2,"site":"farmer","why":"Использовать избыток древесины для снабжения города"}
+{"kind":"profession","code":"optician","name":"Оптик","site":"engineer","inputs":{"quartz":2,"energy":1},"outputs":{"glass":3},"resources":{"glass":"Стекло"},"why":"Стекло для новых мастерских"}
 {"kind":"idea","code":"roads","name":"Дороги","why":"Стройке не хватает сырья","change":"Добавить маршруты доставки","test":"Сравнить десять смен при равных запасах"}
-Для профессии amount 2, 4 или 5, site farmer fisher forester engineer builder teacher.
+Для профессии site farmer fisher forester engineer builder teacher. Используй либо
+input и output с amount 2, 4 или 5, либо inputs и outputs (по 1–4 вида, количества
+1–8, суммарный выпуск до 5, без общих ключей). В resources укажи только новые
+продукты из outputs, для сырья используй существующие коды.
 Пример ответа (goal, character, lesson, relationships до 240 знаков, message до 180):
 {"action":"join farmer","character":"Заботливый фермер","goal":"Открыть ферму","lesson":"Пока мало еды","relationships":"Знакомлюсь с городом","to":"all","message":"","proposal":null}
 """
@@ -155,6 +166,7 @@ def inbox(s, comments, uid):
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
+                resources=s.get("resources", BASIC),
                 jobs=s["jobs"], recipes=s["recipes"], projects=s["projects"],
                 built=s["built"], progress=s["progress"], history=s["history"][-3:],
                 free_plots=free_plots(s),

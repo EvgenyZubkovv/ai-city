@@ -12,7 +12,8 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from land import PROJECTS, current_project, free_plots, refresh
-from economy import (COMMAND, RESOURCES, capacity, hiring, location, migrate,
+from production import describe, flows, make
+from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
 
@@ -136,36 +137,42 @@ def resolve(s, now):
 
     # Do not let one workshop spend another workshop's output within this turn.
     available = r.copy()
+    production = {}
     for uid, p in makers:
-        spec = s["recipes"][p["role"]]
-        src, out = spec["input"], spec["output"]
-        if available[src] > 0:
-            available[src] -= 1
-            r[src] -= 1
-            amount = spec["amount"] if p["staff"] else spec["amount"] // 2
-            r[out] += amount
+        success, text = make(s, p, available, production)
+        if success:
             pay(s, p)
-            text = f"{RESOURCES[src]} −1, {RESOURCES[out]} +{amount}"
-        else:
-            text = "Нет сырья · " + RESOURCES[src]
         p["detail"] = text
-        log(s, f'{p["name"]} · {text}', uid, spec["site"])
+        log(s, f'{p["name"]} · {text}', uid, location(s, p["role"]))
     required = len(active)
     hungry = r["food"] < required
     r["food"] = max(0, r["food"] - required)
     r["energy"] = max(0, r["energy"] - (required + 3) // 4)
     if hungry:
         log(s, "Пайков не хватило. Стройка в эту смену остановлена.", site="farmer")
+    spent = {}
     for uid, p in sorted(builders, key=lambda pair: not pair[1]["staff"]):
         cost = 3 if p["staff"] else 1
-        if hungry or r["energy"] < cost or r["wood"] < cost:
+        # Only full crews use equipment, and only from the previous shift.
+        equipment = []
+        if p["staff"]:
+            equipment = [k for k in ("tools", "chips") if available.get(k, 0)]
+        wood = cost - int("tools" in equipment)
+        energy = cost - int("chips" in equipment)
+        if hungry or r["energy"] < energy or r["wood"] < wood:
             text = "Стройка ждёт припасов"
         else:
-            r["energy"] -= cost
-            r["wood"] -= cost
+            r["energy"] -= energy
+            r["wood"] -= wood
+            for key in equipment:
+                available[key] -= 1
+                r[key] -= 1
+                spent[key] = spent.get(key, 0) + 1
             s["progress"] += cost
             pay(s, p)
             text = f"Строительство +{cost}"
+            if equipment:
+                text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     while s["progress"] >= 24:
@@ -178,6 +185,7 @@ def resolve(s, now):
     refresh(s)
     actions = {uid: p["action"] for uid, p in active if not p["local"]}
     s["history"].append(dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
+                             production=production, equipment=spent,
                              change={k: r[k] - start[k] for k in r}))
     del s["history"][:-28]
     for p in people.values():
@@ -195,9 +203,22 @@ def board(s):
              "| Профессия | Код | Свободно |", "|---|---|---|"]
     for role, name in s["jobs"].items():
         lines.append(f"| {name} | `{role}` | {seats(s, role)} |")
+    last = s["history"][-1] if s["history"] else {}
+    lines += ["", "## Склад", "", "| Ресурс | Код | Запас | Изменение за смену |", "|---|---|---|---|"]
+    for key, name in s["resources"].items():
+        delta = last.get("change", {}).get(key)
+        change = "—" if delta is None else f"{delta:+d}"
+        lines.append(f'| {name} | `{key}` | {s["stock"][key]} | {change} |')
+    if last.get("equipment"):
+        lines += ["", "На стройку израсходовано · " + describe(s, last["equipment"], "−")]
     lines += ["", "## Мастерские и ремёсла", ""]
     for code, rec in s["recipes"].items():
-        lines.append(f'- `{code}` · {rec["name"]} · −1 {RESOURCES[rec["input"]]} → +{rec["amount"]} {RESOURCES[rec["output"]]}')
+        inputs, outputs = flows(rec)
+        stats = last.get("production", {}).get(code)
+        result = f' · выполнено {stats["completed"]}, простоев {stats["blocked"]}' if stats else ""
+        if stats and stats["missing"]:
+            result += " · не хватило " + describe(s, stats["missing"], "")
+        lines.append(f'- `{code}` · {rec["name"]} · {describe(s, inputs, "−")} → {describe(s, outputs, "+")}{result}')
     land = s["land"]
     current = land["buildings"][land["current"]]
     available = ", ".join(sorted(free_plots(s))) or "нет"

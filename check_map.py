@@ -5,6 +5,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 import city
+from production import BASIC, install
 from test_city import post
 
 DOCS = Path(__file__).parent / "docs"
@@ -13,6 +14,10 @@ DOCS = Path(__file__).parent / "docs"
 def check(browser, width):
     state = city.new_city()
     del state["land"]  # Pages can deploy before the initial sync.
+    del state["resources"]
+    state["stock"] = {k: state["stock"][k] for k in BASIC}
+    for role in set(state["recipes"]) - {"baker"}:
+        del state["jobs"][role], state["recipes"][role], state["limits"][role]
     page = browser.new_page(viewport={"width": width, "height": 830}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -37,6 +42,10 @@ def check(browser, width):
     page.wait_for_selector("#buildings .poi")
     assert page.locator("#parcels .parcel").count() == 21
     assert not page.locator("#scene .beacon").count()
+    page.click("#warehouse")
+    assert page.locator("#inventory button").count() == 3
+    assert "Пекарь" in page.inner_text("#chain")
+    page.keyboard.press("Escape")
     page.click("#project")
     assert "Приморский маяк" in page.inner_text("#detail")
     city.migrate(state)
@@ -53,7 +62,7 @@ def check(browser, width):
     page.keyboard.press("Enter")
     assert "Свободный участок" in page.inner_text("#detail")
 
-    state["people"]["77"] = city.person("Tester-77", "teacher")
+    state["people"]["77"] = city.person("Tester-77", "chipmaker")
     state["people"]["77"]["coins"] = 10
     city.accept(state, [post(77, "open office C4", state["turn"])])
     refresh()
@@ -62,6 +71,32 @@ def check(browser, width):
     page.click("[data-tab=firms]")
     page.click("#feed [data-firm=office]")
     assert "C4" in page.inner_text("#detail")
+    page.click("#detail [data-material=chips]")
+    assert page.locator("#chain .stage").count() >= 3
+    assert page.locator("#chain .recipe").count() >= 4
+    assert page.locator("#chain .good.short").count()
+    assert page.evaluate('["industry","chain","inventory"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click("#chain .formula [data-material=metal]")
+    assert "Кузнец" in page.inner_text("#chain .uses")
+    page.click("#chain [data-role=chipmaker]")
+    assert page.is_hidden("#industry")
+    assert "Кремний" in page.inner_text("#detail")
+    page.click("#detail [data-material=chips]")
+
+    # A new recipe and a shortage arrive with the dialog still open.
+    install(state, {"test-glazier": dict(name="Стекольщик-тест", site="engineer", inputs={"quartz": 1},
+                                         outputs={"test-pane": 2}, resources={"test-pane": "Пробное стекло"})})
+    city.resolve(state, "2026-01-01T11:00:00Z")
+    state["revision"] += 1
+    page.evaluate("load()")
+    assert "Микрочипы" in page.inner_text("#chain h3")
+    assert "простоев 1" in page.inner_text("#chain")
+    page.click("#inventory [data-material=test-pane]")
+    assert page.locator("#chain .selected-good svg").count()
+    assert "Стекольщик" in page.inner_text("#chain")
+    assert "undefined" not in page.inner_text("#industry")
+    page.click("#industry .close")
+    page.click("#detail [data-firm=office]")
     page.click("#detail [data-id]")
     page.click("#detail [data-site]")
     assert "Вакансии" in page.inner_text("#detail")
