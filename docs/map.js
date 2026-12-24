@@ -1,5 +1,4 @@
-// SVG sprites, paths and terrain are drawn here. Positions are illustrative.
-const sites={farmer:[266,286,"Ферма"],teacher:[504,214,"Академия"],engineer:[742,293,"Энергостанция"],forester:[242,463,"Лесопилка"],square:[486,382,"Ратуша"],builder:[678,473,"Мастерская"],fisher:[453,568,"Порт"]};
+// Terrain and reusable SVG sprites. Addresses come from the city snapshot.
 const colors={farmer:"#e9ac32",teacher:"#9769c3",engineer:"#417dab",forester:"#3c945c",square:"#4eb29c",builder:"#de6a40",fisher:"#2a9fa9"};
 const T=(x,y,s,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${s}</g>`;
 const P=(d,c,more="")=>`<path d="${d}" fill="${c}" ${more}/>`;
@@ -59,24 +58,102 @@ function island(){
  out+=`<defs><clipPath id="inland">${P(land,"#fff")}</clipPath></defs><g clip-path="url(#inland)">`+
  many(470,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c2e87a":"#84be59"))+
  many(160,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#75ad4f",1.5)));
- const path="M160 384L264 324 504 229 742 323 839 403 683 502 449 582 233 483 160 384M264 324L486 407 742 323M233 483L486 407 683 502M504 229L486 407 449 582M146 329L264 324M683 502L778 527";
- out+=L(path,"#9fba58",28)+L(path,"#edc184",23)+L(path,"#ffe2a5",18)+P(path,"none",'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"')+"</g>";
+ out+='<g id="roads"></g></g>';
  out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
  for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
   out+=many(n,i=>(rand()>.3?pine:bush)(x+rand()*65-32,y+i*7-20,.45+rand()*.45))
  }
- out+=house(372,312,.54,"blue")+house(618,291,.56)+house(805,388,.5,"red")+house(187,373,.5)+house(377,540,.54,"red")+house(561,495,.52,"green");
- for(const [id,[x,y,name]] of Object.entries(sites)){
-   out+=T(x,y,`<g class="poi" data-site="${id}" tabindex="0" role="button" aria-label="${name}">${siteArt(id)}</g>`)
- }
- out+=T(820,495,E(1,2,29,10,"#c7af77")+P("M-17 0L-9-53H9L17 0Q0 8-17 0","#fbf1d2")+P("M-13-34H13L15-20H-15Z","#e9513c")+R(-13,-66,26,17,ink)+R(-9,-63,18,10,"#ffe794")+P("M-17-66L0-80 17-66Z","#e55d43")+'<circle id="beacon" cy="-58" r="20" fill="#ffffa6" opacity="0"/>');
  return out;
 }
-const anchors={teacher:[524,93],farmer:[253,186],engineer:[750,150],forester:[223,368],square:[488,271],builder:[674,381],fisher:[432,486]};
-function labels(){return Object.entries(anchors).map(([id,[x,y]])=>{
- const title=sites[id][2],w=title.length*8.6+36;
- return T(x,y,`<g class="poi" data-site="${id}"><g class="label"><g class="badge">`+R(-w/2,-15,w,30,"#fffff8",12)+P("M-6 13L0 20 6 13Z","#fffff8")+"</g>"+E(-w/2+14,0,4.7,4.7,colors[id])+`<text x="7" y="5" font-size="15" font-weight="680" text-anchor="middle" fill="#203e40">${title}</text></g></g>`)
-}).join("")}
+// All templates draw around the plot centre, normalized to 100 map units.
+// Unknown kinds still get a clickable building, never custom SVG from state.
+function buildingArt(template, level = 1) {
+  const municipal = siteArt(template);
+  if (municipal) return T(0, 0, municipal, template === "fisher" ? .69 : .49);
+  const slab = P("M-49 1L0-21 49 1 0 24Z", "#3c764950") +
+    P("M-47-3L0-24 47-3 0 18Z", "#ffe4ae");
+  switch (template) {
+    case "lighthouse":
+      return slab + E(2, 1, 26, 10, "#e5aa66") +
+        P("M-17 0L-9-53H9L17 0Q0 9-17 0", "#fffbe1") +
+        P("M-13-34H13L15-20H-15Z", "#e9513c") +
+        P("M3-53H9L17 0 5 4Z", "#8d452844") +
+        R(-6, -13, 9, 16, wood, 3) + R(-14, -66, 28, 17, ink, 2) +
+        R(-10, -63, 20, 10, "#ffe794") + P("M-18-66L0-81 18-66Z", "#e55d43") +
+        L("M-18-49H18", ink, 4) + '<circle class="beacon" cy="-58" r="20" fill="#ffffa6" opacity=".6"/>';
+    case "market":
+      return slab + house(5, -6, .54, "green") +
+        T(-20, -3, L("M-19 0V-22M19 11V-12", wood, 3) +
+          many(6, i => T(-21 + i * 7, -25 + i * 2.5,
+            P("M0 0L9-13 16-10 7 3V7L0 4Z", i % 2 ? "#fc5c40" : "#fff3c9"))) +
+          L("M-18-5L18 8", wood, 8) +
+          many(8, i => E(-18 + i * 5, -10 + i * 1.8, 3, 3, i % 2 ? "#ffc43b" : "#84c146")));
+    case "library":
+      return slab + house(0, -6, .61, "blue", "#fff9db", 2) +
+        P("M-38-31L-18-44 4-15Z", cream) +
+        many(4, i => T(-35 + i * 12, -30 + i * 5, R(-2, 0, 5, 28, "#fffde6"))) +
+        L("M-38-1L4 16", "#b07849", 4);
+    case "pier":
+      return many(10, i => T(-i * 3, i * 4, P("M0 0L40 15 37 19-3 4Z", "#bb7847") +
+        L("M0 0L39 15", "#f7ba71", 2))) +
+        house(1, -8, .48, "blue") + boat(17, 47, .66);
+    case "garden":
+      return slab + E(0, 1, 39, 15, "#449767") +
+        many(5, i => E(-24 + i * 12, -9 - (i % 2) * 9, 10, 15, i % 2 ? "#52b66a" : "#92cd48")) +
+        P("M-38 0A38 47 0 0 1 38 0Q0 24-38 0", "#9dfff899", 'stroke="#247379" stroke-width="3"') +
+        L("M-19 7Q-19-47 0-47Q19-47 19 7M0-47V12M-34-22Q0-5 34-22", "#f2fff3", 3);
+    case "observatory":
+      return slab + R(-32, -31, 64, 32, "#eac58b") + E(0, 0, 32, 11, "#eac58b") +
+        P("M-36-30A36 34 0 0 1 36-30Q0-9-36-30", "#397499") +
+        L("M-29-38Q-23-60-6-59", "#6db3cb", 4) +
+        L("M8-43L39-72", ink, 13) + L("M33-74L43-64", "#ffba43", 6) +
+        many(4, i => R(-25 + 15*i, -14, 6, 11, ink, 2));
+    case "workshop":
+      return slab + R(13, -65, 12, 45, "#9d5645") + R(10, -67, 18, 7, "#db7252") +
+        house(0, -4, .57, "green", "#ffcf7e", level > 1 ? 2 : 1) +
+        R(-31, -8, 14, 12, wood) + L("M-29-6L-19 2M-19-6L-29 2", cream, 1.6);
+    case "office":
+      return slab + house(0, -3, .61, "blue", "#faf1dc", 2);
+    case "construction":
+      return slab + L("M-33 0L-2 12 33-4 0-16Z", "#b4977a", 5) +
+        L("M-28-1V-36M-3 9V-26M21-5V-50M-30-28L-3-18 20-30", wood, 4) +
+        L("M-28-42H41M23-47V-5", "#f49823", 7) +
+        L("M-28-44L22-58 43-44M-23-41V-24", ink, 2) +
+        R(-32, -24, 17, 10, "#ae6137") + flag(22, -55);
+    default:
+      return house(0, 0, .6, "red");
+  }
+}
+
+function diamond(width) {
+  const x = width / 2, y = width / 4;
+  return `M0 -${y}L${x} 0 0 ${y} -${x} 0Z`;
+}
+
+function entrance(plot) {
+  return [plot.x, plot.y + plot.width * .2];
+}
+
+// Roads and walking routes share the same entrances.
+function roads(land) {
+  const path = ids => ids.map(id => entrance(land.plots[land.buildings[id].plot]).join(" ")).join("L");
+  const ring = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
+  const d = "M" + path(ring) + "Z" + ring.map(id => "M" + path([id, "square"])).join("");
+  return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
+    P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');
+}
+
+function marker(y, name, color) {
+  const w = name.length * 8.6 + 36;
+  return T(0, y, '<g class="label"><g class="badge">' + R(-w/2,-15,w,30,"#fffff8",12) +
+    P("M-6 13L0 20 6 13Z","#fffff8") + "</g>" + E(-w/2+14,0,4.7,4.7,color) +
+    `<text x="7" y="5" font-size="15" font-weight="680" text-anchor="middle" fill="#203e40">${escapeText(name)}</text></g>`);
+}
+
+function escapeText(text) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
 function sprite(role,idx,student){
  const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=colors[role];
  return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))

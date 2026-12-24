@@ -1,0 +1,44 @@
+{
+  "plots": {
+    "A1": {"x": 369, "y": 223, "width": 78, "zone": "public"},
+    "A2": {"x": 504, "y": 222, "width": 172, "zone": "public"},
+    "A3": {"x": 630, "y": 222, "width": 70, "zone": "business"},
+    "B1": {"x": 251, "y": 294, "width": 164, "zone": "public"},
+    "B2": {"x": 378, "y": 309, "width": 82, "zone": "housing"},
+    "B3": {"x": 618, "y": 306, "width": 90, "zone": "public"},
+    "B4": {"x": 742, "y": 298, "width": 168, "zone": "public"},
+    "C1": {"x": 192, "y": 375, "width": 74, "zone": "housing"},
+    "C2": {"x": 333, "y": 380, "width": 96, "zone": "public"},
+    "C3": {"x": 486, "y": 378, "width": 176, "zone": "public"},
+    "C4": {"x": 640, "y": 376, "width": 86, "zone": "business"},
+    "C5": {"x": 806, "y": 381, "width": 86, "zone": "business"},
+    "D1": {"x": 237, "y": 464, "width": 126, "zone": "public"},
+    "D2": {"x": 371, "y": 479, "width": 82, "zone": "business"},
+    "D3": {"x": 557, "y": 477, "width": 82, "zone": "public"},
+    "D4": {"x": 680, "y": 472, "width": 142, "zone": "public"},
+    "D5": {"x": 812, "y": 457, "width": 78, "zone": "public"},
+    "E1": {"x": 345, "y": 530, "width": 74, "zone": "business"},
+    "E2": {"x": 453, "y": 551, "width": 128, "zone": "public"},
+    "E3": {"x": 562, "y": 565, "width": 92, "zone": "public"},
+    "E4": {"x": 676, "y": 528, "width": 76, "zone": "business"}
+  },
+  "buildings": {
+    "farmer": {"plot": "B1", "name": "Ферма", "template": "farmer"},
+    "teacher": {"plot": "A2", "name": "Академия", "template": "teacher"},
+    "engineer": {"plot": "B4", "name": "Энергостанция", "template": "engineer"},
+    "forester": {"plot": "D1", "name": "Лесопилка", "template": "forester"},
+    "square": {"plot": "C3", "name": "Ратуша", "template": "square"},
+    "builder": {"plot": "D4", "name": "Мастерская", "template": "builder"},
+    "fisher": {"plot": "E2", "name": "Порт", "template": "fisher"},
+    "north-house": {"plot": "B2", "name": "Северный дом", "template": "house"},
+    "west-house": {"plot": "C1", "name": "Западный дом", "template": "house"}
+  },
+  "projects": [
+    {"id": "lighthouse", "plot": "D5", "name": "Приморский маяк", "template": "lighthouse", "service": "fisher"},
+    {"id": "market", "plot": "C2", "name": "Крытый рынок", "template": "market", "service": "farmer"},
+    {"id": "library", "plot": "B3", "name": "Библиотека", "template": "library", "service": "teacher"},
+    {"id": "pier", "plot": "E3", "name": "Новая пристань", "template": "pier", "service": "builder"},
+    {"id": "garden", "plot": "D3", "name": "Зимний сад", "template": "garden", "service": "forester"},
+    {"id": "observatory", "plot": "A1", "name": "Обсерватория", "template": "observatory", "service": "engineer"}
+  ]
+}
