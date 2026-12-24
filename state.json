@@ -1,6 +1,6 @@
 {
   "turn": 2,
-  "revision": 4,
+  "revision": 5,
   "opened": "2026-12-24T09:22:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -169,9 +169,31 @@
       "skills": [
         "builder"
       ]
+    },
+    "112909265": {
+      "name": "Igaresha",
+      "role": "baker",
+      "level": 2,
+      "staff": true,
+      "local": false,
+      "last": 2,
+      "action": "join baker",
+      "coins": 0,
+      "detail": "Специалист",
+      "firm": "",
+      "auto": "",
+      "skills": [
+        "baker"
+      ]
     }
   },
   "news": [
+    {
+      "turn": 2,
+      "text": "Igaresha · Специалист · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 2,
       "text": "EvgenyZubkovv · Специалист · Строитель",
@@ -252,7 +274,8 @@
     }
   ],
   "claimed": {
-    "116307698": 8028888405
+    "116307698": 8028888405,
+    "112909265": 8029892805
   },
   "history": [
     {
