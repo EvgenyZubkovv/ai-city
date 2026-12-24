@@ -2,7 +2,7 @@ name: AI City
 on:
   push:
     branches: [master]
-    paths: [city.py, test_city.py, .github/workflows/city.yml]
+    paths: [city.py, economy.py, "professions/**", "test_*.py", .github/workflows/city.yml]
   issue_comment:
     types: [created]
   schedule:

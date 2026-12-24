@@ -9,8 +9,10 @@ STATE = Path("docs/state.json")
 JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 PROJECTS = ["Приморский маяк", "Крытый рынок", "Библиотека", "Новая пристань", "Зимний сад", "Обсерватория"]
-COMMAND = re.compile(r"/city ([1-9][0-9]{0,8}) (work|leave|(?:join|study) (?:" + "|".join(JOBS) + r"))")
-LIMIT = 2
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from economy import (COMMAND, RESOURCES, capacity, choose, hiring, location, migrate,
+                     order, pay, qualify, release, seats)
 
 
 def log(s, text, uid="", site="square"):
@@ -20,11 +22,12 @@ def log(s, text, uid="", site="square"):
 
 def person(name, role, local=False, level=2, staff=True):
     return dict(name=name, role=role, level=level, staff=staff, local=local,
-                last=0, action="", coins=0, detail="На месте")
+                last=0, action="", coins=0, detail="На месте", firm="", auto="",
+                skills=[role] if role and level == 2 else [])
 
 
 def new_city():
-    s = dict(turn=1, revision=1, opened="", jobs=JOBS, capacity=LIMIT, projects=PROJECTS,
+    s = dict(turn=1, revision=1, opened="", jobs=JOBS.copy(), projects=PROJECTS,
              stock=dict(food=21, wood=14, energy=16), built=0, progress=0,
              people={}, news=[], claimed={}, history=[])
     for i, (name, role) in enumerate(zip(["Мира", "Лев", "Ян", "Ия", "Тим", "Ася"], JOBS)):
@@ -35,11 +38,32 @@ def new_city():
     log(s, "Марк проходит практику по энергетике.", "n7", "teacher")
     log(s, "Соня начала учиться строительству.", "n6", "teacher")
     log(s, "Тим открыл стройку приморского маяка.", "n4", "builder")
+    migrate(s)
     return s
 
 
-def seats(s, role):
-    return LIMIT - sum(p["staff"] and p["role"] == role for p in s["people"].values())
+def process(s, uid, name, cmd):
+    p = s["people"].get(uid)
+    if cmd == "leave":
+        if not p:
+            return False
+        key = release(s, uid)
+        log(s, name + " покидает город." + (f" Закрыто предприятие {key}." if key else ""))
+        return True
+    if not p:
+        p = person(name, "", level=0, staff=False)
+    policy = cmd.split()[1] if cmd.startswith("auto ") else ""
+    if policy:
+        p["auto"] = policy
+        cmd = choose(s, uid, p)
+    text = order(s, uid, p, cmd)
+    if not text:
+        return False
+    p.update(name=name, action=cmd, last=s["turn"], detail=text, auto=policy)
+    s["people"][uid] = p
+    site = location(s, p["role"]) if p["level"] == 2 else "teacher"
+    log(s, f'{name} · {text} · {s["jobs"][p["role"]]}', uid, site)
+    return True
 
 
 def accept(s, comments):
@@ -49,57 +73,46 @@ def accept(s, comments):
             continue
         if not re.fullmatch(r"[a-zA-Z0-9-]{1,39}", u.get("login", "")):
             continue
-        if c.get("updated_at") != c.get("created_at") or c.get("created_at", "") < s["opened"]:
+        if not c.get("created_at") or c.get("updated_at") != c["created_at"] or c["created_at"] < s["opened"]:
             continue
         m = COMMAND.fullmatch((c.get("body") or "").strip())
         uid, name = str(u["id"]), u["login"]
         if not m or int(m[1]) != s["turn"] or uid in s["claimed"]:
             continue
-        p = s["people"].get(uid)
-        cmd = m[2]
-        if cmd in ("work", "leave"):
-            if not p:
-                continue
-            if cmd == "leave":
-                del s["people"][uid]
-                s["claimed"][uid] = c["id"]
-                log(s, name + " покидает город.", site=p["role"])
-                continue
+        if c["id"] <= s.get("rejected", {}).get(uid, 0):
+            continue
+        if process(s, uid, name, m[2]):
+            s["claimed"][uid] = c["id"]
+            s.get("rejected", {}).pop(uid, None)
         else:
-            verb, role = cmd.split()
-            if p and p["staff"]:
-                continue
-            trained = p and p["role"] == role and p["level"] == 2
-            job = verb == "join" and seats(s, role) > 0 and (not p or trained)
-            if not p:
-                p = s["people"][uid] = person(name, role, level=0, staff=False)
-            if p["role"] != role:
-                p["level"] = 0
-            p.update(role=role, staff=job)
-            if job:
-                p["level"] = 2
-        p.update(name=name, action=cmd, last=s["turn"])
-        site = p["role"] if p["level"] == 2 else "teacher"
-        p["detail"] = ("На смене" if p["staff"] else
-                       "Помогает мастеру" if p["level"] == 2 else "На занятии")
-        s["claimed"][uid] = c["id"]
-        log(s, f'{name} · {p["detail"].lower()} · {JOBS[p["role"]].lower()}', uid, site)
+            s.setdefault("rejected", {})[uid] = c["id"]
+            log(s, f"{name} · заявка #{c['id']} отклонена. Проверьте условия и подайте другую.")
 
 
 def resolve(s, now):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
     start = r.copy()
+    for uid, p in people.items():
+        if p["auto"] and not p["action"]:
+            process(s, uid, p["name"], "auto " + p["auto"])
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in active)
-    builders = []
+    builders, makers = [], []
     for uid, p in active:
         role = p["role"]
+        if p["action"] == "close":
+            continue
         if p["level"] < 2:
             p["level"] += 1
-            text = "Занятие 1 из 2" if p["level"] == 1 else "Диплом · " + JOBS[role].lower()
+            if p["level"] == 2:
+                qualify(p, role)
+            text = "Занятие 1 из 2" if p["level"] == 1 else "Диплом · " + s["jobs"][role].lower()
             p["coins"] += int(mentoring)
             site = "teacher"
+        elif role in s["recipes"]:
+            makers.append((uid, p))
+            continue
         elif role == "builder":
             builders.append((uid, p))
             continue
@@ -117,10 +130,26 @@ def resolve(s, now):
                     amount //= 2
                 r[key] += amount
                 text = f"{title} +{amount}"
-            p["coins"] += 3 if p["staff"] else 1
+            pay(s, p)
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, site)
 
+    # Do not let one workshop spend another workshop's output within this turn.
+    available = r.copy()
+    for uid, p in makers:
+        spec = s["recipes"][p["role"]]
+        src, out = spec["input"], spec["output"]
+        if available[src] > 0:
+            available[src] -= 1
+            r[src] -= 1
+            amount = spec["amount"] if p["staff"] else spec["amount"] // 2
+            r[out] += amount
+            pay(s, p)
+            text = f"{RESOURCES[src]} −1, {RESOURCES[out]} +{amount}"
+        else:
+            text = "Нет сырья · " + RESOURCES[src]
+        p["detail"] = text
+        log(s, f'{p["name"]} · {text}', uid, spec["site"])
     required = len(people)
     hungry = r["food"] < required
     r["food"] = max(0, r["food"] - required)
@@ -135,7 +164,7 @@ def resolve(s, now):
             r["energy"] -= cost
             r["wood"] -= cost
             s["progress"] += cost
-            p["coins"] += cost
+            pay(s, p)
             text = f"Строительство +{cost}"
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
@@ -144,17 +173,19 @@ def resolve(s, now):
         log(s, "Готов новый объект · " + project, site="builder")
         s["progress"] -= 24
         s["built"] += 1
-    s["history"].append(dict(turn=turn, at=now, moves=s["claimed"],
+    capacity(s)
+    actions = {uid: p["action"] for uid, p in active if not p["local"]}
+    s["history"].append(dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                              change={k: r[k] - start[k] for k in r}))
     del s["history"][:-28]
     for uid, p in list(people.items()):
         if not p["local"] and turn - p["last"] >= 8:
-            del people[uid]
+            release(s, uid)
             log(s, f'{p["name"]} уезжает после восьми пропусков.')
         elif not p["local"] and not p["action"]:
             p["detail"] = "Отдыхает"
         p["action"] = ""
-    s.update(turn=turn+1, opened=now, claimed={})
+    s.update(turn=turn+1, opened=now, claimed={}, rejected={})
 
 
 def board(s):
@@ -163,12 +194,21 @@ def board(s):
              "Еда {food} · Древесина {wood} · Энергия {energy}".format(**s["stock"]),
              f'Проект «{PROJECTS[s["built"] % len(PROJECTS)]}» · {s["progress"]}/24', "",
              "| Профессия | Код | Свободно |", "|---|---|---|"]
-    for role, name in JOBS.items():
+    for role, name in s["jobs"].items():
         lines.append(f"| {name} | `{role}` | {seats(s, role)} |")
-    lines += ["", "## Жители", "", "| Имя | Профессия | Статус | Команда |", "|---|---|---|"]
+    lines += ["", "## Мастерские и ремёсла", ""]
+    for code, rec in s["recipes"].items():
+        lines.append(f'- `{code}` · {rec["name"]} · −1 {RESOURCES[rec["input"]]} → +{rec["amount"]} {RESOURCES[rec["output"]]}')
+    lines += ["", "## Частные предприятия", ""]
+    if not s["firms"]:
+        lines.append("Пока нет предприятий. Открытие стоит 6 монет.")
+    for key, firm in s["firms"].items():
+        owner = s["people"][firm["owner"]]["name"]
+        lines.append(f'- `{key}` · {owner} · {firm["role"]} · свободно {hiring(s,key)}/{firm["size"]} · оборот {firm["revenue"]}')
+    lines += ["", "## Жители", "", "| Имя | Профессия | Статус | Монеты | Компания | Авто | Ход |", "|---|---|---|---|---|---|---|"]
     for p in s["people"].values():
         status = "Специалист" if p["staff"] else "Выпускник" if p["level"] == 2 else f'Ученик {p["level"]}/2'
-        lines.append(f'| {p["name"]} | {JOBS[p["role"]]} | {status} | {p["action"] or "—"} |')
+        lines.append(f'| {p["name"]} | {s["jobs"][p["role"]]} | {status} | {p["coins"]} | {p["firm"] or "—"} | {p["auto"] or "—"} | {p["action"] or "—"} |')
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     return "\n".join(lines) + "\n"
 
@@ -180,7 +220,8 @@ def save(s):
 
 if __name__ == "__main__":
     s = json.loads(STATE.read_text(encoding="utf-8"))
-    before = len(s["claimed"])
+    before = json.dumps(s)
+    migrate(s)
     accept(s, [item for page in json.load(sys.stdin) for item in page])
     if sys.argv[1] == "close":
         now = dt.datetime.now(dt.timezone.utc)
@@ -189,7 +230,7 @@ if __name__ == "__main__":
         resolve(s, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
     elif sys.argv[1] != "sync":
         sys.exit("Use sync or close")
-    elif before == len(s["claimed"]):
+    elif before == json.dumps(s):
         sys.exit(0)
     s["revision"] += 1
     save(s)

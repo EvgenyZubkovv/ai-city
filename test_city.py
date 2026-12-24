@@ -47,7 +47,7 @@ class CityTest(unittest.TestCase):
         edit = post(6, "join fisher")
         edit["updated_at"] = "changed"
         accept(self.s, [edit, post(1, "join teacher; fail"), post(2, "join teacher", 2),
-                        post(3, "join fisher", kind="Bot"), post(4, "work"),
+                        post(3, "join fisher", kind="Bot"), post(4, "unknown"),
                         post(5, "join teacher\n/city 1 leave"), post(7, "join <script>")])
         self.assertFalse(self.s["claimed"])
 
@@ -69,7 +69,7 @@ class CityTest(unittest.TestCase):
             self.close()
             self.assertGreaterEqual(min(self.s["stock"].values()), 0)
             for role in JOBS:
-                self.assertEqual(seats(self.s, role), 1)
+                self.assertEqual(seats(self.s, role), self.s["limits"][role] - 1)
         self.assertGreater(self.s["built"], 60)
         self.assertEqual(len(self.s["history"]), 28)
         self.assertEqual(len(self.s["news"]), 60)

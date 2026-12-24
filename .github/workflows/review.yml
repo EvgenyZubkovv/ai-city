@@ -1,0 +1,21 @@
+name: Review city changes
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Keep live city state out of proposals
+        run: git diff --exit-code HEAD^1 HEAD -- docs/state.json CITY.md
+      - name: Check the economy and migration
+        run: python3 -m unittest -v
+      - name: Check client scripts
+        run: |
+          node --check docs/app.js
+          node --check docs/map.js
