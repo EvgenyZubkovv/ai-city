@@ -1,4 +1,5 @@
 """Optional end-to-end check with Playwright and Chromium. No live requests."""
+from datetime import datetime
 from pathlib import Path
 import shutil
 
@@ -20,7 +21,8 @@ def check(browser, width):
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
         del state["jobs"][role], state["recipes"][role], state["limits"][role]
-    page = browser.new_page(viewport={"width": width, "height": 830}, reduced_motion="reduce")
+    page = browser.new_page(viewport={"width": width, "height": 830}, reduced_motion="reduce",
+                            timezone_id="Asia/Tbilisi")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -45,6 +47,7 @@ def check(browser, width):
     assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
     assert page.is_hidden("#initiatives")
     assert page.is_hidden("#council")
+    assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
     assert page.locator("#inventory button").count() == 3
@@ -188,6 +191,27 @@ def check(browser, width):
     assert '<img src="bad">' in page.inner_text("#detail")
     assert "X 382" in page.inner_text("#detail")
     assert not page.locator("#detail img").count()
+    page.keyboard.press("Escape")
+
+    # A cached snapshot must show a delay, not silently roll the deadline forward.
+    state["opened"] = "2026-12-24T09:22:49Z"
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:16:59Z"))
+    refresh()
+    assert "16:17" in page.inner_text("#clock-label")
+    assert "12:17 UTC" in page.inner_text("#next")
+    assert page.inner_text("#countdown") == "00:00:01"
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:32:00Z"))
+    page.wait_for_selector("#shift-clock.late")
+    assert "Задержка" in page.inner_text("#clock-label")
+    assert page.inner_text("#countdown") == "00:15:00"
+    assert "12:17 UTC" in page.inner_text("#next")
+    city.advance(state, [], "tick", "2026-12-24T12:32:00Z")
+    refresh()
+    assert page.inner_text("#turn") == str(state["turn"])
+    assert "22:17" in page.inner_text("#clock-label")
+    assert "18:17 UTC" in page.inner_text("#next")
+    assert page.inner_text("#countdown") == "05:45:00"
+    assert not page.locator("#shift-clock.late").count()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     page.close()

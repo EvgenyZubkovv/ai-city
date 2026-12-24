@@ -56,17 +56,51 @@ const tasks = {
     "Ведёт практику и даёт ученикам стипендию. Обучение занимает две смены.",
   square: "Здесь ведут учёт жителей и принимают заявки на городские профессии.",
 };
-const clock = () => {
-  let date = new Date(),
-    now = date.getTime();
-  date.setUTCMinutes(17, 0, 0);
-  date.setUTCHours(Math.floor(date.getUTCHours() / 6) * 6);
-  if (date.getTime() <= now) date.setUTCHours(date.getUTCHours() + 6);
-  $("next").textContent =
-    "Расчёт смены ≈ " +
-    date.toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" }) +
-    " по местному времени";
-};
+// Keep the published deadline until a new snapshot arrives, even after midnight.
+function deadline(data) {
+  if (data.clock) return Date.parse(data.clock.next_boundary);
+  // Pages can deploy before the first migration. Anchor old saves to opening time.
+  const opened = Date.parse(data.opened);
+  const hour = 3600000, offset = 17 * 60000;
+  const next = (Math.floor((opened - offset) / (6 * hour)) + 1) * 6 * hour + offset;
+  return next - opened < hour ? next + 6 * hour : next;
+}
+
+let dueAt = NaN, clockLabel = "";
+function clock(now = Date.now()) {
+  if (!Number.isFinite(dueAt)) return;
+  const seconds = Math.ceil((dueAt - now) / 1000);
+  const duration = Math.abs(seconds);
+  const digits = [Math.floor(duration / 3600), Math.floor(duration / 60) % 60, duration % 60];
+  $("countdown").textContent = digits.map(n => String(n).padStart(2, "0")).join(":");
+  const late = seconds <= 0;
+  const label = late ? "Задержка расчёта" : clockLabel;
+  if ($("clock-label").textContent === label) return;
+  $("shift-clock").classList.toggle("late", late);
+  $("next").closest("footer").classList.toggle("late", late);
+  $("clock-label").textContent = label;
+  $("clock-status").textContent = late ? "Ожидаем обновления смены" : "Плановый расчёт смены";
+}
+
+function renderClock() {
+  dueAt = deadline(s);
+  const valid = Number.isFinite(dueAt);
+  $("shift-clock").hidden = !valid;
+  if (!valid) {
+    $("clock-label").textContent = "";
+    $("clock-status").textContent = "Нет данных о времени расчёта";
+    $("deadline").textContent = "";
+    $("next").closest("footer").classList.remove("late");
+    return;
+  }
+  const date = new Date(dueAt);
+  const local = date.toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" });
+  const day = date.toLocaleDateString("ru", { day: "numeric", month: "short" });
+  const utc = date.toISOString().slice(11, 16);
+  clockLabel = "Расчёт в " + local;
+  $("deadline").textContent = day + " · " + local + " по местному времени · " + utc + " UTC";
+  clock();
+}
 function render() {
   $("turn").textContent = s.turn;
   renderStock();
@@ -110,7 +144,7 @@ function render() {
   syncLayer();
   draw();
   list();
-  clock();
+  renderClock();
   if (display) detail(...display);
 }
 function row(uid) {
@@ -488,10 +522,15 @@ async function load(fresh = true) {
 let polls = 0;
 $("refresh").onclick = () => load(true);
 load();
-clock();
 setInterval(() => {
+  if (!document.hidden) clock();
+}, 1000);
+document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
-    load(++polls % 5 === 0);
     clock();
+    load(false);
   }
+});
+setInterval(() => {
+  if (!document.hidden) load(++polls % 5 === 0);
 }, 60000);
