@@ -3,3 +3,8 @@ __pycache__/
 .DS_Store
 .env
 .venv/
+
+.world/
+/docs/state.json
+/CITY.md
+/state.json
