@@ -38,10 +38,35 @@ class CityTest(unittest.TestCase):
 
     def test_inactive(self):
         accept(self.s, [post(1, "join teacher")])
-        for _ in range(9):
+        self.close()
+        p = self.s["people"]["1"]
+        before = p.copy()
+        control = copy.deepcopy(self.s)
+        del control["people"]["1"]
+        for _ in range(30):
             self.close()
-        self.assertNotIn("1", self.s["people"])
-        self.assertEqual(seats(self.s,"teacher"), 1)
+            resolve(control, "2026-01-01T10:00:00Z")
+            self.assertEqual(self.s["stock"], control["stock"])
+        self.assertEqual(p, dict(before, detail="Смена пропущена"))
+        self.assertIn("временно неактивен", board(self.s))
+        self.assertEqual(seats(self.s, "teacher"), self.s["limits"]["teacher"] - 2)
+        accept(self.s, [post(1, "work", self.s["turn"])])
+        self.assertEqual(p["action"], "work")
+        self.assertNotIn("временно неактивен", board(self.s))
+        self.close()
+        self.assertGreater(p["coins"], before["coins"])
+
+    def test_absence_pauses_lessons(self):
+        accept(self.s, [post(1, "study teacher")])
+        self.close()
+        p = self.s["people"]["1"]
+        for _ in range(10):
+            self.close()
+        self.assertEqual(p["level"], 1)
+        self.assertEqual(p["coins"], 1)
+        accept(self.s, [post(1, "work", self.s["turn"])])
+        self.close()
+        self.assertIn("teacher", p["skills"])
 
     def test_filter(self):
         edit = post(6, "join fisher")

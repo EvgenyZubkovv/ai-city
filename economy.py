@@ -8,7 +8,7 @@ CODE = r"[a-z][a-z0-9-]{1,23}"
 NAME = r"[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z-]{1,25}"
 RES = r"(?:energy|wood|food)"
 COMMAND = re.compile(
-    rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand|auto (?:city|income|founder)"
+    rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
     rf"|(?:join|study|open|apply) {CODE}|create {CODE} {NAME} {RES} {RES})"
 )
 RESOURCES = dict(food="еда", wood="древесина", energy="энергия")
@@ -49,7 +49,7 @@ def migrate(s, catalog=CATALOG):
     s.setdefault("firms", {})
     for p in s["people"].values():
         p.setdefault("firm", "")
-        p.setdefault("auto", "")
+        p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
     for path in sorted(catalog.glob("*.json")):
         key = path.stem
@@ -102,45 +102,6 @@ def release(s, uid):
 def qualify(p, role):
     if role not in p["skills"]:
         p["skills"].append(role)
-
-
-def choose(s, uid, p):
-    """Opt-in local policy. An external model may always override it with one order."""
-    policy = p["auto"]
-    role = p["role"]
-    if owned(s, uid):
-        return "work"
-    if policy == "founder" and p["level"] == 2 and p["coins"] >= PRICE:
-        key = "shop-" + uid
-        if key not in s["firms"]:
-            return "open " + key
-    if p["level"] == 1:
-        return "work"
-    jobs = list(s["jobs"])
-    r = s["stock"]
-    need = min(r, key=lambda k: r[k] / {"food": max(1, len(s["people"])), "wood": 3, "energy": 6}[k])
-
-    def score(job, firm):
-        output = s["recipes"].get(job, {}).get("output",
-                {"farmer": "food", "fisher": "food", "forester": "wood", "engineer": "energy"}.get(job))
-        recipe = s["recipes"].get(job)
-        if recipe and not r[recipe["input"]]:
-            return -10
-        value = (6 if policy == "city" else 2) * (output == need)
-        value += (5 if policy == "income" else 1) * bool(firm)
-        value += 3 * (job in p["skills"]) + (role == job) + (p["firm"] == firm and job == role)
-        return value
-
-    choices = [(score(role, p["firm"]), "work")] if p["staff"] else []
-    for job in jobs:
-        if seats(s, job) > 0 and not (p["staff"] and role == job and not p["firm"]):
-            choices.append((score(job, ""), "join " + job))
-    for k, b in s["firms"].items():
-        if hiring(s, k) and p["firm"] != k and (not role or b["role"] in p["skills"]):
-            choices.append((score(b["role"], k), "apply " + k))
-    if choices:
-        return max(choices, key=lambda pair: pair[0])[1]
-    return "work" if role else "study " + LOCATIONS[need]
 
 
 def order(s, uid, p, cmd):

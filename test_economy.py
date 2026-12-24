@@ -29,7 +29,7 @@ class EconomyTest(unittest.TestCase):
             del live[key]
         live["jobs"] = JOBS.copy()
         for resident in live["people"].values():
-            for key in ("skills", "auto", "firm"):
+            for key in ("skills", "firm"):
                 del resident[key]
         old = copy.deepcopy(live)
         migrate(live)
@@ -123,9 +123,10 @@ class EconomyTest(unittest.TestCase):
         for _ in range(8):
             self.send(2, "work")
             self.close()
-        self.assertNotIn("1", self.s["people"])
-        self.assertFalse(self.s["firms"])
-        self.assertFalse(self.s["people"]["2"]["staff"])
+        self.assertEqual(self.s["firms"]["green"]["owner"], "1")
+        self.assertTrue(self.s["people"]["2"]["staff"])
+        self.assertEqual(self.s["people"]["1"]["firm"], "green")
+        self.send(1, "expand")
 
     def test_no_recipe_salary_without_inputs(self):
         self.s["stock"]["energy"] = 0
@@ -134,24 +135,19 @@ class EconomyTest(unittest.TestCase):
         self.close()
         self.assertEqual(self.s["people"]["1"]["coins"], 0)
 
-    def test_auto_and_override(self):
-        self.send(1, "auto founder")
-        for _ in range(3):
-            self.close()
-        self.assertIn("shop-1", self.s["firms"])
-        self.send(2, "auto income")
-        self.assertEqual(self.s["people"]["2"]["firm"], "shop-1")
-        self.send(1, "work")
+    def test_retired_commands_do_not_claim_turn(self):
+        for policy in ("city", "founder", "income"):
+            self.send(1, "auto " + policy, False)
+        self.send(1, "join farmer")
+        p = self.s["people"]["1"]
+        p["auto"] = "founder"
+        migrate(self.s)
+        self.assertNotIn("auto", p)
+        self.assertEqual(p["action"], "join farmer")
         self.close()
-        self.assertFalse(self.s["people"]["1"]["auto"])
-        self.assertEqual(self.s["people"]["2"]["auto"], "income")
-
-    def test_auto_city_chooses_scarce_resource(self):
-        for res, role in [("food","farmer"), ("energy","engineer"), ("wood","forester")]:
-            self.s = new_city()
-            self.s["stock"][res] = 0
-            self.send(1, "auto city")
-            self.assertEqual(self.s["people"]["1"]["role"], role)
+        self.close()
+        self.assertEqual(self.s["history"][-1]["actions"], {})
+        self.assertEqual(p["coins"], 3)
 
     def test_infrastructure_increases_capacity(self):
         self.s["progress"] = 23

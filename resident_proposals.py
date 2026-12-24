@@ -49,10 +49,11 @@ def proposal_file(s, spec):
         variant["stock"][rec["input"]] = available
         for key, p in variant["people"].items():
             if key != uid:
-                p.update(local=False, action="", auto="")
+                p.update(local=False, action="")
         variant["people"][uid]["action"] = "work"
         baseline = copy.deepcopy(variant)
-        baseline["people"][uid]["action"] = ""
+        # Keep the same food and energy demand without producing goods.
+        baseline["people"][uid]["role"] = "teacher"
         for snapshot in (variant, baseline):
             city.resolve(snapshot, "2099-01-01T00:00:00Z")
         if (variant["people"][uid]["coins"] != 3 * available or

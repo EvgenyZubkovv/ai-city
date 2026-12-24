@@ -624,10 +624,6 @@ label {
 .biz p {
   margin: 6px 0 12px;
 }
-.biz .primary {
-  padding: 10px 14px;
-  width: 100%;
-}
 .row b,
 #detail b,
 code {
@@ -643,13 +639,6 @@ code {
   color: inherit;
   font: inherit;
   font-weight: 450;
-}
-.pair {
-  display: flex;
-  gap: 12px;
-}
-.pair label {
-  flex: 1;
 }
 #modal .hint {
   border-radius: 11px;
