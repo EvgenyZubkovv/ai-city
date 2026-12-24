@@ -32,7 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      MODE: ${{ inputs.action || 'tick' }}
+      # Re-running a dispatch must not force a different shift to close early.
+      MODE: ${{ inputs.action == 'close' && github.run_attempt != '1' && 'tick' || inputs.action || 'tick' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -58,8 +59,9 @@ jobs:
           set -euo pipefail
           # Never close a shift using a list fetched before its deadline.
           checked_at=$(date -u +%FT%TZ)
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/1/comments?per_page=100" > "$RUNNER_TEMP/turn.json"
           echo "event=$GITHUB_EVENT_NAME mode=$MODE checked_at=$checked_at"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/1/comments?per_page=100" |
+            jq -es 'select(length > 0 and all(.[]; type == "array"))' > "$RUNNER_TEMP/turn.json"
           python3 -I city.py "$MODE" "$checked_at" < "$RUNNER_TEMP/turn.json"
       - name: Publish only to world-state
         working-directory: .world

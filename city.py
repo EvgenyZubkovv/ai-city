@@ -255,7 +255,7 @@ def advance(s, comments, mode, checked_at):
     last = utc(clock["last_boundary"])
     due = utc(clock["next_boundary"])
     if (last != boundary(last) or clock != shift_clock(last, opened)
-            or (opened and last < boundary(opened))):
+            or (opened and not boundary(opened) <= last <= boundary(opened) + PERIOD)):
         raise ValueError("Inconsistent shift clock. Check world-state before settling.")
 
     migrate(s)
