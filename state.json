@@ -1,6 +1,6 @@
 {
   "turn": 3,
-  "revision": 12,
+  "revision": 13,
   "opened": "2026-12-24T16:42:29Z",
   "jobs": {
     "farmer": "Фермер",
@@ -180,10 +180,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 2,
-      "action": "",
+      "last": 3,
+      "action": "work",
       "coins": 3,
-      "detail": "энергия −1, еда +4",
+      "detail": "Работа",
       "firm": "",
       "skills": [
         "baker"
@@ -191,6 +191,12 @@
     }
   },
   "news": [
+    {
+      "turn": 3,
+      "text": "Igaresha · Работа · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 2,
       "text": "EvgenyZubkovv · строительство +3",
@@ -336,7 +342,9 @@
       "site": "square"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8040337813
+  },
   "history": [
     {
       "turn": 1,
