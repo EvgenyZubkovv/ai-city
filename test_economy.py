@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from city import STATE, accept, board, new_city, resolve
+from city import JOBS, accept, board, new_city, resolve
 from economy import hiring, migrate, seats
 from test_city import post
 
@@ -23,7 +23,14 @@ class EconomyTest(unittest.TestCase):
         resolve(self.s, "2026-01-01T10:00:00Z")
 
     def test_existing_city_and_catalog(self):
-        live = json.loads(STATE.read_text(encoding="utf-8"))
+        self.send(1, "join builder")
+        live = self.s
+        for key in ("recipes", "creators", "firms"):
+            del live[key]
+        live["jobs"] = JOBS.copy()
+        for resident in live["people"].values():
+            for key in ("skills", "auto", "firm"):
+                del resident[key]
         old = copy.deepcopy(live)
         migrate(live)
         for key in ["turn", "progress", "history", "claimed", "stock"]:

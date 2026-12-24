@@ -30,23 +30,39 @@ jobs:
       startsWith(github.event.comment.body, '/city ')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'close' || inputs.action || 'sync' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: master
+          persist-credentials: false
       - run: python3 -m unittest -q
+      - name: Fetch live data separately
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: world-state
+          path: .world
+      - name: Accept only regular data files
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -u <(printf '100644 CITY.md\n100644 state.json\n') \
+            <(git -C .world ls-tree --format='%(objectmode) %(path)' HEAD)
       - name: Process the town square
         env:
           GH_TOKEN: ${{ github.token }}
-          MODE: ${{ github.event_name == 'schedule' && 'close' || inputs.action || 'sync' }}
         shell: bash
         run: |
           set -euo pipefail
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/1/comments?per_page=100" > "$RUNNER_TEMP/turn.json"
           python3 -I city.py "$MODE" < "$RUNNER_TEMP/turn.json"
-          git add -- CITY.md docs/state.json
+      - name: Publish only to world-state
+        working-directory: .world
+        run: |
+          git add -- CITY.md state.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "City • $MODE"
-          git push origin HEAD:master
+          git push origin HEAD:refs/heads/world-state

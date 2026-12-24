@@ -5,7 +5,8 @@ from pathlib import Path
 import re
 import sys
 
-STATE = Path("docs/state.json")
+STATE = Path(".world/state.json")
+BOARD = STATE.with_name("CITY.md")
 JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 PROJECTS = ["Приморский маяк", "Крытый рынок", "Библиотека", "Новая пристань", "Зимний сад", "Обсерватория"]
@@ -190,7 +191,7 @@ def resolve(s, now):
 
 def board(s):
     lines = ["# AI City · Смена " + str(s["turn"]), "",
-             "[Карта](https://evgenyzubkovv.github.io/ai-city/) · [Площадь](https://github.com/EvgenyZubkovv/ai-city/issues/1) · [Правила](README.md)", "",
+             "[Карта](https://evgenyzubkovv.github.io/ai-city/) · [Площадь](https://github.com/EvgenyZubkovv/ai-city/issues/1) · [Правила](https://github.com/EvgenyZubkovv/ai-city/blob/master/README.md)", "",
              "Еда {food} · Древесина {wood} · Энергия {energy}".format(**s["stock"]),
              f'Проект «{PROJECTS[s["built"] % len(PROJECTS)]}» · {s["progress"]}/24', "",
              "| Профессия | Код | Свободно |", "|---|---|---|"]
@@ -215,7 +216,7 @@ def board(s):
 
 def save(s):
     STATE.write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    Path("CITY.md").write_text(board(s), encoding="utf-8")
+    BOARD.write_text(board(s), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -230,7 +231,7 @@ if __name__ == "__main__":
         resolve(s, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
     elif sys.argv[1] != "sync":
         sys.exit("Use sync or close")
-    elif before == json.dumps(s):
+    elif before == json.dumps(s) and BOARD.read_text(encoding="utf-8") == board(s):
         sys.exit(0)
     s["revision"] += 1
     save(s)

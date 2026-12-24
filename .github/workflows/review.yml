@@ -10,9 +10,10 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-          fetch-depth: 2
       - name: Keep live city state out of proposals
-        run: git diff --exit-code HEAD^1 HEAD -- docs/state.json CITY.md
+        run: |
+          files=$(git ls-files -- CITY.md state.json docs/state.json .world)
+          test -z "$files" || { echo "$files"; exit 1; }
       - name: Check the economy and migration
         run: python3 -m unittest -v
       - name: Check client scripts
