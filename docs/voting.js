@@ -30,6 +30,7 @@ function voteCard(code, p) {
     <div class="vote-heading">${previewArt(p)}<div>
       <span>${code} · ${date}</span><b>${escapeText(p.name)}</b>
       <small>@${escapeText(p.login)} · ${escapeText(s.jobs[p.role])}</small>
+      ${serviceSummary(p)}
     </div><span class="arrow">›</span></div>
     ${open ? voteBar(b) : ""}</button>`;
 }
@@ -72,7 +73,7 @@ function councilList() {
     </details></div>`;
 }
 
-function voteDetails(p) {
+function voteDetails(code, p) {
   const b = p.ballot;
   const info = `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
     <p>+1 место · ${escapeText(s.jobs[p.role])}<br>Залог · ${b.deposit} монет</p></div></div>`;
@@ -80,7 +81,7 @@ function voteDetails(p) {
     `<b>Решение со смены ${b.opens}</b><p>В конце смены город определит круг участников. Автор не голосует.</p>` :
     `<b>До конца смены ${b.closes}</b>${voteBar(b)}
       <p>Кворум · ${b.quorum} из ${b.electorate.length}. Для одобрения нужно больше голосов «за», чем «против».</p>`;
-  return `${info}<div class="poll-info">${status}</div>
+  return `${info}${serviceDetails(code, p)}<div class="poll-info">${status}</div>
     <p>Стройка начнётся после одобрения и первого рабочего хода. Материалы пока не списываются.</p>
     <div class="eyebrow">Смета проекта</div>`;
 }

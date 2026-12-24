@@ -125,6 +125,13 @@ function consumption(key, recipes, last) {
   const rows = recipes.filter(r => Object.hasOwn(r.inputs, key)).map(r =>
     `<button data-role="${escapeText(r.role)}">${escapeText(s.jobs[r.role])} · ${r.inputs[key]} за партию →</button>`);
   for (const [code, p] of Object.entries(s.initiatives || {})) {
+    if (p.completed && p.service) {
+      const spent = (p.service.inputs || p.service.exports)[key];
+      const use = p.service.kind === "trade" ? "вывоз" : "расход";
+      if (spent) rows.push(`<button data-plot="${escapeText(code)}">${escapeText(p.name)} · ${use} ${spent} →</button>`);
+      const n = last?.services?.[code]?.used[key];
+      if (n) rows.push(`<p>Смена ${last.turn} · ${escapeText(code)} · ${resourceName(key)} −${n}</p>`);
+    }
     if (p.completed || awaitingDecision(p)) continue;
     const remaining = p.stages.slice(Math.ceil(p.progress / p.work));
     const needed = remaining.reduce((n, stage) => n + (stage.cost[key] || 0), 0);
@@ -161,6 +168,7 @@ function renderInventory() {
     ${sources ? `<h4>Добыча и сбор</h4><div class="uses">${sources}</div>` : ""}
     ${steps.map(([n, rows]) => `<section class="stage"><h4>Этап ${n}</h4>
         ${[...rows].map(r => recipeCard(r, last)).join("")}</section>`).join("")}
+    ${facilityLinks(key, last)}
     <h4>Куда расходуется</h4>${consumption(key, recipes, last)}
     <p class="supply-note">Запас сырья общий. Число партий рассчитано для каждой мастерской отдельно. Новую продукцию другие мастерские получат со следующей смены.</p>`;
 }

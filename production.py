@@ -115,6 +115,15 @@ def describe(s, items, sign):
     return ", ".join(f'{s["resources"][k].lower()} {sign}{n}' for k, n in items.items())
 
 
+def unallocated(stock, production):
+    """Exclude this shift's workshop output from construction and facility inputs."""
+    available = stock.copy()
+    for stats in production.values():
+        for key, n in stats["made"].items():
+            available[key] = max(0, available[key] - n)
+    return available
+
+
 def make(s, worker, available, report):
     """Reserve every input before charging. Goods go to stock, never to available."""
     role = worker["role"]
