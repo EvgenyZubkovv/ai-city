@@ -183,7 +183,9 @@ class FutureTest(unittest.TestCase):
     def test_production_then_crossing_then_building_on_new_land(self):
         a = self.approve(SHIP)
         self.send(3, action="join u-shipwright")
-        self.assertEqual(self.close()["change"]["u-ship"], 1)
+        produced = self.close()
+        self.assertEqual(produced["change"]["u-ship"], 1)
+        self.assertEqual(produced["mastery"]["1"]["sources"]["initiative"], 3)
         self.assertEqual(self.ideas[a]["state"], "complete")
         code = self.approve("island u-ship Ветровой")
         self.send(1, action="develop " + code)
@@ -193,12 +195,17 @@ class FutureTest(unittest.TestCase):
         self.assertEqual(frozen, self.s)
         row = self.close()
         self.assertEqual(row["future"]["works"][code]["spent"], {"wood": 8, "energy": 5, "u-ship": 1})
+        for uid in ("1", "2"):
+            self.assertEqual(row["mastery"][uid]["sources"]["develop"], 2)
         self.assertEqual(self.s["stock"], forecast["end"])
         self.assertEqual(self.s["stock"]["u-ship"], 0)
         self.assertEqual(self.ideas[code]["goal"]["progress"], 2)
         for _ in range(3):
             self.send(1, action="develop " + code)
-            self.assertFalse(self.close()["future"]["works"][code]["spent"])
+            crossing = self.close()
+            self.assertFalse(crossing["future"]["works"][code]["spent"])
+        for uid in ("1", "2"):
+            self.assertEqual(crossing["mastery"][uid]["sources"]["initiative"], 3)
         self.assertFalse(future.can_develop(self.s, code))
         self.assertIn("J3", land.free_plots(self.s))
         self.assertEqual(self.s["construction"]["sites"]["J1"], "coast")
@@ -219,6 +226,7 @@ class FutureTest(unittest.TestCase):
         self.assertIn("wood", view["risks"])
         row = self.close()["future"]["works"][code]
         self.assertEqual((row["work"], row["spent"], row["missing"]), (0, {}, {"wood": 1}))
+        self.assertNotIn("1", self.s["history"][-1].get("mastery", {}))
         self.assertEqual(self.s["people"]["1"]["coins"], balance)
         self.assertEqual(self.s["stock"]["wood"], 5)
 

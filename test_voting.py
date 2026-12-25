@@ -218,7 +218,15 @@ class VotingTest(unittest.TestCase):
         self.close()
         city.resolve(control, NOW)
         for key in ("people", "firms", "stock", "progress", "limits"):
-            self.assertEqual(self.s[key], control[key], key)
+            if key == "people":
+                mastery_fields = ("xp", "mastery_level", "talent_points", "talents", "xp_once", "streak")
+                actual = {uid: {k: v for k, v in p.items() if k not in mastery_fields}
+                          for uid, p in self.s[key].items()}
+                expected = {uid: {k: v for k, v in p.items() if k not in mastery_fields}
+                            for uid, p in control[key].items()}
+                self.assertEqual(actual, expected, key)
+            else:
+                self.assertEqual(self.s[key], control[key], key)
         self.assertEqual(self.s["people"]["4"]["level"], 2)
         self.assertEqual(self.s["history"][-1]["production"], control["history"][-1]["production"])
 

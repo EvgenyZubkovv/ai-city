@@ -8,10 +8,42 @@ from playwright.sync_api import sync_playwright
 import city
 import check_future
 import land
+import mastery
 from production import BASIC, install
 from test_city import post
 
 DOCS = Path(__file__).parent / "docs"
+
+
+def map_page(browser, width, current):
+    page = browser.new_page(viewport={"width": width, "height": 830}, reduced_motion="reduce",
+                            timezone_id="Asia/Tbilisi")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def serve(route):
+        name = route.request.url.partition("?")[0].split("/")[-1] or "index.html"
+        if name == "state.json":
+            route.fulfill(json=current())
+        elif (DOCS / name).is_file():
+            route.fulfill(path=DOCS / name)
+        else:
+            route.abort()
+
+    def refresh():
+        state = current()
+        state["revision"] += 1
+        if page.is_visible("dialog[open]"):
+            page.evaluate("load()")  # Periodic refresh while the modal covers the controls.
+        else:
+            page.click("#refresh")
+        page.wait_for_function("n => s.revision === n", arg=state["revision"])
+
+    page.route("**/*", serve)
+    page.set_default_timeout(6000)
+    page.goto("http://localhost/")
+    page.wait_for_selector("#buildings .poi")
+    return page, errors, refresh
 
 
 def check(browser, width):
@@ -30,32 +62,7 @@ def check(browser, width):
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
         del state["jobs"][role], state["recipes"][role], state["limits"][role]
-    page = browser.new_page(viewport={"width": width, "height": 830}, reduced_motion="reduce",
-                            timezone_id="Asia/Tbilisi")
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
-
-    def serve(route):
-        name = route.request.url.partition("?")[0].split("/")[-1] or "index.html"
-        if name == "state.json":
-            route.fulfill(json=state)
-        elif (DOCS / name).is_file():
-            route.fulfill(path=DOCS / name)
-        else:
-            route.abort()
-
-    def refresh():
-        state["revision"] += 1
-        if page.is_visible("dialog[open]"):
-            page.evaluate("load()")  # Periodic refresh while the modal covers the controls.
-        else:
-            page.click("#refresh")
-        page.wait_for_function("n => s.revision === n", arg=state["revision"])
-
-    page.route("**/*", serve)
-    page.set_default_timeout(6000)
-    page.goto("http://localhost/")
-    page.wait_for_selector("#buildings .poi")
+    page, errors, refresh = map_page(browser, width, lambda: state)
     assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
     assert page.is_hidden("#initiatives")
     assert page.is_hidden("#market")
@@ -127,6 +134,7 @@ def check(browser, width):
     page.click("#industry .close")
     page.click("#detail [data-firm=office]")
     page.click("#detail [data-id]")
+    assert "Уровень мастера 1" in page.inner_text("#detail")
     page.click("#detail [data-site]")
     assert "Вакансии" in page.inner_text("#detail")
     page.keyboard.press("Escape")
@@ -134,6 +142,10 @@ def check(browser, width):
     page.click("#plus")
     page.click("#reset")
     page.click("#join")
+    assert " --mastery" in page.evaluate("residentPrompt('')")
+    assert "mastery.py" in page.evaluate("residentPrompt('')")
+    page.uncheck("#resident-mastery")
+    assert " --mastery" not in page.evaluate("residentPrompt('')")
     assert " --future" in page.evaluate("residentPrompt('')")
     page.uncheck("#resident-future")
     assert " --future" not in page.evaluate("residentPrompt('')")
@@ -657,10 +669,93 @@ def check(browser, width):
     page.close()
 
 
+def check_mastery(browser, width, screenshots=None):
+    state = city.new_city()
+    state["turn"] = 741
+    page, errors, refresh = map_page(browser, width, lambda: state)
+    if width == 1280:
+        page.set_viewport_size(dict(width=width, height=940))
+    page.click("#ranking")
+    assert "пока никого нет" in page.inner_text("#feed")
+    people = state["people"]
+    for i, (name, role, level) in enumerate((
+            ("Marin", "baker", 34), ("Luna", "teacher", 23),
+            ("Kai", "builder", 23), ("Terra", "builder", 35)), 1):
+        people[str(i)] = dict(city.person(name, role), last=740, mastery_level=level,
+                              xp=mastery.total_for_level(level) + 10, talent_points=level - 1)
+    people["4"]["ranked"] = False
+    p = people["1"]
+    p.update(xp=mastery.total_for_level(34) + 123, streak=12, talent_points=1, coins=96,
+             skills=["baker", "farmer", "fisher"], detail="Выпечка хлеба",
+             talents=dict(hands=20, coin=4, learn=3, back=2, xp=2, teach=1),
+             talent_meter=dict(coin=620, learn=350, back=91, xp=118, teach=130))
+    state["mastery_firsts"] = {
+        "diploma:baker": dict(uid="1", title="Первый мастер · Пекарь", turn=10),
+        "level:34": dict(uid="1", title="Покоритель уровня 34", turn=715),
+        "object": dict(uid="3", title="Первый строитель", turn=70),
+    }
+    mastery.publish(state)
+    refresh()
+    assert page.locator(".master-place").all_text_contents() == ["1", "2", "2"]
+    assert page.locator("#feed .master-crown").count() == 1
+    assert "Первый строитель" in page.inner_text("#feed")
+    assert "Terra" not in page.inner_text("#feed")
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
+          [...document.querySelectorAll('#feed, .tabs, #detail, .master-profile')].every(
+            el => el.scrollWidth <= el.clientWidth)""")
+        if screenshots:
+            page.locator(".tabs" if name == "ranking" else "#detail").evaluate(
+                "el => el.scrollIntoView({block: 'center'})")
+            page.screenshot(path=screenshots / f"{name}-{width}.jpg", quality=91)
+
+    capture("ranking")
+    page.click('#feed [data-id="1"]')
+    assert "Свободные баллы · 1" in page.inner_text("#detail")
+    assert f"До уровня 35 · {mastery.need(34) - 123} XP" in page.inner_text("#detail")
+    assert page.locator("#detail .master-crown").count() == 1
+    assert page.evaluate("""() => document.querySelector('#detail [data-site]').getBoundingClientRect().bottom
+                           <= Math.min(innerHeight, $('detail').getBoundingClientRect().bottom)""")
+    capture("profile")
+    page.click('[data-mastery="talents"] summary')
+    assert page.locator(".talent-card").count() == 6
+    assert "+1 к выпуску" in page.inner_text(".master-profile")
+    assert "до прибавки" in page.inner_text(".master-profile")
+    page.click('[data-mastery="titles"] summary')
+    refresh()
+    assert page.locator("#detail details[open]").count() == 2
+    assert "Первый мастер · Пекарь" in page.inner_text("#detail")
+    people["1"]["name"] = "LongUsername" * 3 + "123"
+    refresh()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("['feed', 'detail'].every(k => $(k).scrollWidth <= $(k).clientWidth)")
+    plot = page.evaluate('s.land.buildings[document.querySelector("#detail [data-site]").dataset.site].plot')
+    page.click("#detail [data-site]")
+    assert page.evaluate("display") == ["plot", plot]
+    page.keyboard.press("Escape")
+    p["ranked"] = False
+    mastery.publish(state)
+    refresh()
+    assert page.locator(".master-place").all_text_contents() == ["1", "1"]
+    assert "Корона свободна" in page.inner_text("#feed")
+    del state["mastery"]
+    del p["mastery_level"]
+    refresh()
+    assert page.is_hidden("#ranking")
+    page.click('#feed [data-id="1"]')
+    assert "Уровень мастера" not in page.inner_text("#detail")
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         for width in (1280, 390):
             check(browser, width)
             print(f"{width}px OK")
+        for width in (1280, 390, 320):
+            check_mastery(browser, width)
+            print(f"Mastery {width}px OK")
         browser.close()

@@ -67,6 +67,7 @@ class GovernmentTest(unittest.TestCase):
         self.send(1, "mayor reserve 3", False)
         result = self.close()["election"]
         self.assertEqual(result["counts"], {"1": 1, "none": 0})
+        self.assertEqual(self.s["history"][-1]["mastery"]["1"]["sources"]["elected"], 3)
         m = self.g["mayor"]
         self.assertEqual((m["uid"], m["starts"], m["ends"]), ("1", 4, 45))
         self.send(2, "mayor reserve 3", False, login="Tester-1")

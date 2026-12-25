@@ -324,3 +324,26 @@ class FacilityTest(unittest.TestCase):
         self.assertEqual(ctx["initiatives"]["F2"]["service"]["outputs"], {"tools": 2})
         self.assertEqual(ctx["reserve"], {"food": 2, "energy": 1})
         self.assertIn("trade F1", resident.GUIDE)
+
+    def test_facility_work_uses_same_verified_mastery_sources(self):
+        self.build("design F1 port", WORKSHOP)
+        self.s["stock"].update(wood=20, metal=10, energy=20, food=100)
+        self.send(2, "operate F2")
+        event = self.close()
+        self.assertEqual(event["services"]["F2"]["pay"], 2)
+        self.assertEqual(event["mastery"]["2"]["sources"]["production"], 3)
+        self.assertEqual(self.s["initiatives"]["F2"].get("booking"), None)
+        self.send(2, "trade F1 food ore")
+        event = self.close()
+        self.assertEqual(event["mastery"]["2"]["sources"]["trade"], 1)
+        self.assertEqual(event["services"]["F1"]["pay"], 2)
+
+    def test_blocked_facility_gives_no_experience(self):
+        self.build("design F1 port", WORKSHOP)
+        self.s["stock"]["wood"] = 0
+        self.s["stock"]["metal"] = 0
+        before = self.s["people"]["2"]["xp"]
+        self.send(2, "operate F2")
+        event = self.close()
+        self.assertEqual(self.s["people"]["2"]["xp"], before)
+        self.assertNotIn("2", event.get("mastery", {}))

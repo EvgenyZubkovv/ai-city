@@ -1,7 +1,7 @@
 {
   "version": 1,
   "guide": "RESIDENT.md",
-  "commands": ["work", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop"],
+  "commands": ["work", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking"],
   "format": "/city T действие [ /plan намерение] [ /idea участие]",
   "participation": [
     "new Текст идеи",

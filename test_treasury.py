@@ -256,6 +256,24 @@ class TreasuryTest(unittest.TestCase):
         self.assertEqual(self.t["spent"], 9)
         self.assertEqual(self.t["earned"]["2"], 8)
 
+    def test_mastery_releases_saved_payroll_and_never_charges_wage_bonus_to_project(self):
+        self.approve()
+        self.add(3, "builder")
+        self.other.update(talents={"back": 20, "coin": 20}, talent_meter={"coin": 750})
+        for stage in range(3):
+            self.send(2, "build F1")  # One base point and one bonus point.
+            self.send(1, "build F1")  # Only one point left in the stage.
+            self.send(3, "build F1", False)
+            row = self.close()
+            self.assertEqual(self.projects["F1"]["progress"], (stage + 1) * 3)
+            self.assertEqual(row["construction"]["F1"]["payroll"], 2)
+            self.assertEqual(row["treasury"]["spent"], 2)
+            if stage == 0:
+                self.assertEqual(row["mastery"]["2"]["coins_from_coin_talent"], 1)
+        self.assertEqual(row["treasury"]["projects"]["F1"]["released"], 3)
+        self.assertEqual((self.t["available"], self.t["spent"], self.t["reserved"]), (5, 6, 0))
+        self.assertEqual((self.other["coins"], self.author["coins"]), (16, 3))
+
     def test_rejection_releases_budget_and_refunds_deposit_without_income(self):
         self.ballot()
         self.send(2, "vote F1 no")

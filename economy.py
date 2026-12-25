@@ -13,6 +13,7 @@ import treasury
 import construction
 import facilities
 import land
+import mastery
 import voting
 from land import EXPANSION
 from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
@@ -26,6 +27,7 @@ COMMAND = re.compile(
     rf"|{science.COMMANDS}"
     rf"|{future.DEVELOP}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
+    rf"|talent (?:{mastery.TALENT_PATTERN})|ranking (?:on|off)"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
     rf"(?: /idea ([^\r\n]*))?"
@@ -53,6 +55,7 @@ def migrate(s, catalog=CATALOG):
         p.setdefault("firm", "")
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
+    mastery.migrate(s)
     capacity(s)
     land.refresh(s)
 
@@ -101,6 +104,7 @@ def release(s, uid):
     if key:
         close_firm(s, key)
     del s["people"][uid]
+    mastery.update_crown(s)
     return key
 
 
@@ -122,6 +126,11 @@ def order(s, uid, p, cmd):
         return
     if verb == "work":
         return "Работа" if role else None
+    if verb == "ranking" and role and not p["local"]:
+        p["ranked"] = params[0] == "on"
+        return "В рейтинге" if p["ranked"] else "Вне рейтинга"
+    if verb == "talent":
+        return mastery.choose(s, p, params[0]) if len(params) == 1 else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
     if verb in ("invent", "pledge", "research") or cmd.startswith("fund invent "):
@@ -143,6 +152,7 @@ def order(s, uid, p, cmd):
         close_firm(s, owner)
         return f"Закрыто предприятие {owner}"
     if verb == "expand" and owner and p["coins"] >= UPGRADE:
+        firms[owner].setdefault("staff_record", firms[owner]["size"])
         firms[owner]["size"] += 1
         land.refresh(s)
         p["coins"] -= UPGRADE
@@ -203,7 +213,7 @@ def order(s, uid, p, cmd):
     return "Специалист" if staff else "Свободная практика" if level == 2 else "Учёба"
 
 
-def pay(s, p):
+def pay(s, p, uid=None):
     """Public contracts pay for successful production only."""
     if not p["firm"]:
         p["coins"] += 3 if p["staff"] else 1
@@ -213,3 +223,5 @@ def pay(s, p):
     b["dividends"] += 1
     p["coins"] += 4
     s["people"][b["owner"]]["coins"] += 1
+    if uid is not None:
+        mastery.note_order(s, uid, p)

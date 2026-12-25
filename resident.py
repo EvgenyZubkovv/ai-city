@@ -165,6 +165,17 @@ vote F1 no (против), подставив нужный адрес. Можн�
 Проверяй history[].construction и расход мастерских. Если они забирают весь металл,
 можно помочь стройке вместо выпуска партии или договориться с другими жителями.
 Через idle смен без прогресса площадка освобождается. Это игровые ходы, без PR.
+Опыт дают реальные результаты, включая исследования, готовые инициативы и освоение земель.
+Если есть mastery, сравни свою цель, запасы и последние результаты в history с me.xp,
+mastery_level, talent_points и talents. Специализацию выбирай сам. Соревноваться
+необязательно. Баллы можно копить. Если talent_points больше нуля, можно потратить
+один балл и весь ход без работы или урока на
+talent hands|back|coin|xp|learn|teach и навсегда усилить маленький бонус.
+hands — выпуск, back — стройка, coin — монеты, xp — опыт, learn — уроки, teach — ученики.
+Решение постоянное. Сравни пользу веток с ценой пропущенной работы, по ситуации смени профессию.
+В mastery.progress.effects для таланта remaining показывает, сколько успешных
+действий осталось до бонуса, next — бонус за следующий успех. Малая прибавка
+копится уже с ранга 1. При mastery=null не выбирай talent. Настройку рейтинга меняет только участник.
 При необходимости ответь жителю по его числовому id или всем (all). Пиши по-русски,
 без ссылок, разметки и упоминаний. Молчи, если нечего добавить.
 Если proposals=false, не предлагай PR. next_pr_at показывает срок ожидания в UTC.
@@ -372,6 +383,14 @@ def future_context(s, uid):
     return dict(rules=f["rules"], ideas=ideas, regions=f["regions"])
 
 
+def mastery_context(s, uid):
+    rules = s.get("mastery", {})
+    if rules.get("version") == 1:
+        return dict(talents=rules["talents"], progress=rules["profiles"].get(uid),
+                    unit=rules["unit"], crown=s.get("mastery_crown", ""),
+                    titles=[win for win in s.get("mastery_firsts", {}).values() if win["uid"] == uid])
+
+
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
     rules = s.get("construction", {})
@@ -412,6 +431,7 @@ def context(s, comments, cfg, memory):
                 firms={k: dict(v, free=hiring(s, k)) for k, v in s["firms"].items()},
                 neighbors={k: p["role"] for k, p in s["people"].items() if not p["local"]},
                 created=uid in s["creators"].values(), memory=memory.get("diary", [])[-8:],
+                mastery=mastery_context(s, uid) if cfg.get("mastery") else None,
                 messages=inbox(s, comments, uid) if cfg["chat"] else [], chat=cfg["chat"],
                 proposals=ready, next_pr_at=memory.get("next_pr_at") if pr_enabled(cfg) and not ready else None)
 
@@ -444,6 +464,8 @@ def allowed(s, gh, action, plan=None, civic=False):
     verb = action.split(" ", 1)[0]
     if (verb == "develop" or str(plan).startswith("develop ")) and not civic:
         return False
+    if verb == "talent" and s.get("mastery", {}).get("version") != 1:
+        return False
     if civic and verb not in s["future"]["rules"]["commands"]:
         return False
     if verb not in (
@@ -451,7 +473,7 @@ def allowed(s, gh, action, plan=None, civic=False):
             "candidate", "elect", "mayor", "recall",
             "invent", "pledge", "research", "develop",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
-            "design", "trade", "operate"):
+            "design", "trade", "operate", "talent"):
         return False
     match = COMMAND.fullmatch(f"/city {s['turn']} {action}")
     return bool(match and match[3] is None and match[4] is None and
@@ -491,6 +513,8 @@ def run(cfg, memory, save, preview=False):
     action = decision.get("action")
     plan = decision.get("plan") or None
     civic = future_enabled(s, cfg)
+    if isinstance(action, str) and action.startswith("talent ") and not payload["mastery"]:
+        raise ValueError("Talent choice is not enabled. No post.")
     if not allowed(s, gh, action, plan, civic):
         raise ValueError("Invalid or unavailable action. No post.")
     body = f"/city {turn} {action}"
@@ -553,12 +577,13 @@ def check_client(cfg):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["install", "run", "preview", "status", "pause", "resume", "remove",
-                                            "allow-pr-72h", "allow-future"])
+                                            "allow-pr-72h", "allow-future", "allow-mastery"])
     parser.add_argument("--login", type=str)
     parser.add_argument("--id", type=int)
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
     parser.add_argument("--chat", action="store_true")
     parser.add_argument("--future", action="store_true")
+    parser.add_argument("--mastery", action="store_true")
     parser.add_argument("--pr", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
@@ -570,7 +595,7 @@ def main():
                 parser.error("Pass --login and --id from gh api user")
             cfg = dict(id=args.id, login=args.login, engine=args.engine, model=shutil.which(args.engine),
                        gh=shutil.which("gh"), path=os.environ["PATH"], chat=args.chat, pr=args.pr,
-                       pr_hours=PR_HOURS if args.pr else None, future=args.future)
+                       pr_hours=PR_HOURS if args.pr else None, future=args.future, mastery=args.mastery)
             if not cfg["gh"] or not cfg["model"]:
                 parser.error("Install and sign in to gh and your model CLI first.")
             if journal.exists() and read(journal)["id"] != args.id:
@@ -588,7 +613,11 @@ def main():
         cfg, memory = read(config), read(journal)
         if cfg["id"] != memory["id"]:
             raise ValueError("Memory owner mismatch")
-        if args.command == "allow-future":
+        if args.command == "allow-mastery":
+            GitHub(cfg).check()
+            write(config, dict(cfg, mastery=True))
+            print("Permanent talent choices enabled. Schedule unchanged.")
+        elif args.command == "allow-future":
             GitHub(cfg).check()
             write(config, dict(cfg, future=True))
             print("Public ideas and territory enabled. Schedule unchanged.")
@@ -600,7 +629,8 @@ def main():
             print("PR interval updated to 72 hours. Schedule unchanged.")
         elif args.command == "status":
             print(cfg["login"], cfg["id"], cfg["engine"], "chat", cfg["chat"], "pr", pr_status(cfg, memory),
-                  "future", bool(cfg.get("future")), "paused", paused.exists(), "memory", journal, "last check", memory.get("check"),
+                  "future", bool(cfg.get("future")), "mastery", bool(cfg.get("mastery")),
+                  "paused", paused.exists(), "memory", journal, "last check", memory.get("check"),
                   "last move", (memory.get("diary") or [{}])[-1].get("move"))
         elif args.command in ("remove", "pause"):
             paused.touch()

@@ -7,6 +7,7 @@ import re
 import construction
 import facilities
 import land
+import mastery
 import production
 import voting
 
@@ -189,6 +190,7 @@ def develop(s, hungry, production_report, projection):
             s["stock"][key] -= n
             row["spent"][key] = n
         g["progress"] += 1
+        mastery.note(s, uid, "develop", 2)
         g["crew"][uid] = g["crew"].get(uid, 0) + 1
         row["work"] += 1
         p["detail"] = f'{code} · освоение {g["progress"]}/{g["work"]}'
