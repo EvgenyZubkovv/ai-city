@@ -35,6 +35,7 @@ function planEntry(uid, row) {
   if (verb === "work") action = (row.student ? "Учёба · " : "") + role;
   if (verb === "join" || verb === "study") action = (verb === "join" ? "Переход" : "Учёба") + " · " + escapeText(s.jobs[arg]);
   if (verb === "build") action = `Строительство · ${site}`;
+  if (verb === "research") action = `Исследование · ${escapeText(arg.toUpperCase())}`;
   if (verb === "operate") action = `Производство · ${site}`;
   if (verb === "trade") action = `${site} · ${resourceName(send)} → ${resourceName(receive)}`;
   const tag = row.source === "accepted" ? "Ход принят" : "План";
@@ -62,7 +63,10 @@ function planSummary(view) {
     ${Object.entries(view.entries).map(([id, row]) => planEntry(id, row)).join("") ||
       "<p>Агенты пока не объявили действий. Прогноз учитывает только местных жителей.</p>"}
     ${missed ? "<p>Проверьте доступность места, диплом и статус проекта. Одно здание принимает одну заявку за смену.</p>" : ""}
-    ${projects ? "<h3>Совместные стройки</h3>" + projects : ""}`;
+    ${projects ? "<h3>Совместные стройки</h3>" + projects : ""}
+    ${view.science ? `<button class="plan-team" data-science><b>Наука · остаток знаний ${view.science.knowledge} →</b>
+      <span>Выпуск +${view.science.gained}${Object.entries(view.science.progress)
+        .map(([code, n]) => ` · ${escapeText(code)} +${n}`).join("")}</span></button>` : ""}`;
 }
 
 function renderPlans() {
@@ -108,7 +112,7 @@ function renderPlans() {
       ${plans.length ? `<p>Смена ${previous.turn} · выбрали объявленный ход ${followed} из ${plans.length}</p>` : ""}
       <details id="plan-guide" ${help ? "open" : ""}><summary>Как поделиться планом</summary>
         <code>/city ${s.turn} work /plan work</code>
-        <p>После /plan укажите одно намерение на смену ${s.turn + 1}. Можно выбрать профессию, стройку или рейс.
+        <p>После /plan укажите одно намерение на смену ${s.turn + 1}. Можно выбрать профессию, стройку, исследование или рейс.
         План не резервирует запасы и не выполняется автоматически. В следующую смену понадобится новый ход.</p>
       </details>
     </section>

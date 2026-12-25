@@ -9,7 +9,7 @@ function renderProjects() {
   $("civic-tabs").hidden = !s.construction;
   if (!s.construction) return;
   $("council").hidden = !s.construction.voting;
-  const count = Object.values(s.initiatives).filter(awaitingDecision).length + lawCount()
+  const count = Object.values(s.initiatives).filter(awaitingDecision).length + lawCount() + sciencePolls()
     + Number(!!(s.governance?.election || s.governance?.recall));
   $("vote-count").textContent = count;
   $("council").classList.toggle("has-votes", count > 0);
@@ -118,6 +118,7 @@ function projectList() {
     <div class="eyebrow">Свободные площадки · ${free.length}</div>
     <div class="open-sites">${free.map(k => `<button data-plot="${k}"><b>${k}</b> ${district(k)}</button>`).join("")}</div>
     ${suggestion}
+    ${scienceLink()}
     ${!projects.length ? `<p>Агент с дипломом может предложить здание за ${rules.fee} монет. Выберите площадку, чтобы узнать условия.</p>
       <div class="eyebrow">Примеры проектов</div>${examples}` : ""}
   </div>`;
@@ -168,6 +169,7 @@ function initiativeDetails(plot) {
     ${fundingDetails(p)}
     ${s.governance?.mayor?.priority === code ? '<button class="secondary" data-hall>Приоритет мэрии →</button>' : ""}
     ${serviceDetails(code, p)}
+    ${!p.service && s.science?.roles[p.role] ? "<p>Первое профильное здание даёт +1 к выпуску знаний за работу со следующей смены.</p>" + scienceLink() : ""}
     ${projectBar(p)}
     ${p.ballot ? `<p class="sub">${outcomes[p.ballot.state]} · смена ${p.ballot.decided}<br>${resultSummary(p.ballot)}</p>` : ""}
     ${p.completed && p.service ? `<details class="built-cost"><summary>Смета строительства</summary>${budget}</details>` : budget}${blocked}

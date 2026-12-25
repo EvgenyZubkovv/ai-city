@@ -22,6 +22,8 @@ def check(browser, width):
     del state["laws"]
     del state["governance"]
     del state["planning"]
+    for role in state.pop("science")["roles"]:
+        del state["jobs"][role], state["limits"][role]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -59,6 +61,7 @@ def check(browser, width):
     assert page.is_hidden("#council")
     assert page.is_hidden("#hall")
     assert page.is_hidden("#plans")
+    assert page.is_hidden("#science")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
@@ -495,6 +498,68 @@ def check(browser, width):
     page.click(".plan-team")
     assert page.is_hidden("#plans-dialog")
     assert "Морской торговый порт" in page.inner_text("#detail")
+    page.click("#detail .close")
+
+    # Keep an open research record across a vote, escrow, a team effort and a discovery.
+    state = dict(city.new_city(), revision=state["revision"])
+    state["treasury"].update(fees=3, available=3)
+    for uid, role in enumerate(("scientist", "researcher", "inventor"), 1):
+        state["people"][str(uid)] = dict(city.person(f"Tester-{uid}", role), coins=12)
+    refresh()
+    page.click("#science")
+    assert "Предложите первую идею" in page.inner_text("#science-body")
+    assert page.locator(".institute-job").count() == 3
+    page.click("#science-body [data-role=scientist]")
+    assert page.is_hidden("#science-dialog")
+    assert "энергетика" in page.inner_text("#detail")
+    page.click("#detail [data-science]")
+    city.accept(state, [post(1, "fund invent energy Солнечная панель"), post(2, "work"), post(3, "work")])
+    refresh()
+    assert "откроется голосование" in page.inner_text(".research-card")
+    page.click(".research-card summary")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(2, "vote S-1 yes", 2)])
+    refresh()
+    assert page.inner_text("#vote-count") == "1"
+    assert page.locator(".research-card details").evaluate("d => d.open")
+    assert "vote S-1 yes" in page.inner_text("#science-body")
+    assert "За 1" in page.inner_text(".research-card")
+    city.accept(state, [post(3, "vote S-1 yes", 2)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "pledge S-1 2" in page.inner_text(".research-card")
+    page.click(".research-card [data-treasury]")
+    assert page.is_hidden("#science-dialog")
+    assert "Резерв · 3 мон." in page.inner_text("#accounts [data-science]")
+    page.click("#accounts [data-science]")
+    assert page.is_hidden("#treasury-dialog")
+    city.accept(state, [post(2, "pledge S-1 2 /plan research S-1", 3)])
+    state["planning"]["forecast"] = city.forecast(state)
+    refresh()
+    assert "research S-1" in page.inner_text(".research-card")
+    page.keyboard.press("Escape")
+    page.click("#plans")
+    page.click("[data-horizon=next]")
+    assert "S-1 +3" in page.inner_text("#plans-body [data-science]")
+    page.click("#plans-body [data-science]")
+    assert page.is_hidden("#plans-dialog")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(uid, "research S-1", 4) for uid in (1, 2, 3)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "10 / 12" in page.inner_text(".research-card")
+    city.accept(state, [post(1, "research S-1", 5)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "Солнечная панель" in page.inner_text(".discovery")
+    assert page.locator(".discovery").evaluate("d => d.open")
+    assert "Tester-2" in page.inner_text(".discovery")
+    assert page.evaluate('["science-dialog","science-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click("#science-dialog .close")
+    page.click("#treasury")
+    assert "Грант 3 мон." in page.inner_text("#fiscal-details")
+    page.keyboard.press("Escape")
+    assert state["claimed"] == {}
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     page.close()

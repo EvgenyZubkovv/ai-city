@@ -6,8 +6,9 @@ import re
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
+from science import RESEARCH
 
-ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}"
+ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}"
 
 
 def valid(s, plan):
@@ -19,6 +20,8 @@ def valid(s, plan):
         return True
     if verb in ("join", "study"):
         return args[0] in s["jobs"]
+    if verb == "research":
+        return args[0].upper() in s.get("science", {}).get("projects", {})
     project = s["initiatives"].get(args[0].upper())
     if not project:
         return False
@@ -83,8 +86,14 @@ class Projection:
         made = {k: end[k] + self.used[k] - n for k, n in self.start.items()}
         projects = {code: dict(work=row["work"], spent=row["spent"])
                     for code, row in s["history"][-1].get("construction", {}).items() if "work" in row}
-        return dict(turn=s["turn"] - 1, start=self.start, demand=dict(self.demand), projects=projects,
+        view = dict(turn=s["turn"] - 1, start=self.start, demand=dict(self.demand), projects=projects,
                     used=dict(self.used), made=made, end=end, risks=sorted(self.risks), entries=self.rows)
+        report = s["history"][-1].get("science")
+        if report:
+            view["science"] = dict(knowledge=report["knowledge"], gained=report["gained"],
+                                   progress={code: row["points"] for code, row in report["projects"].items()
+                                             if "points" in row})
+        return view
 
 
 def forecast(s, order, resolve):
@@ -139,6 +148,11 @@ def board(s, forecast):
             lines.append("Пока учтены только местные жители.")
         for code, project in view["projects"].items():
             lines.append(f'- Стройка {code} · прогноз работы +{project["work"]}')
+        if "science" in view:
+            research = view["science"]
+            lines.append(f'- Знания · выпуск +{research["gained"]}, остаток {research["knowledge"]}')
+            for code, points in research["progress"].items():
+                lines.append(f'- Исследование {code} · прогноз работы +{points}')
         lines += ["", "| Ресурс | В начале | Нужно | Выпуск | Расход | Остаток |",
                   "|---|---:|---:|---:|---:|---:|"]
         for k, n in view["start"].items():

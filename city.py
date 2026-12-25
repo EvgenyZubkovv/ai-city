@@ -17,6 +17,7 @@ if __name__ == "__main__":
 import governance
 import laws
 import planning
+import science
 import market
 import treasury
 import construction
@@ -27,7 +28,7 @@ from production import GATHERING, describe, flows, make, record_delivery
 from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
-PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ")
+PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ", "invent ", "research ")
 
 
 def log(s, text, uid="", site="square", plot=None):
@@ -83,7 +84,9 @@ def process(s, uid, name, cmd, plan=None):
     if plan is not None:
         s["planning"]["next"][uid] = plan
     site = location(s, p["role"]) if p["level"] == 2 else "teacher"
-    if cmd.startswith(PROJECT_ACTIONS):
+    if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
+        log(s, f"{name} · {text}", uid, "teacher")
+    elif cmd.startswith(PROJECT_ACTIONS):
         words = cmd.removeprefix("fund ").split()
         code = words[2 if words[0] == "propose" else 1].upper()
         if words[0] in ("propose", "design"):
@@ -123,6 +126,7 @@ def resolve(s, now, *, projection=None):
     people, r, turn = s["people"], s["stock"], s["turn"]
     start = r.copy()
     ledger = treasury.Ledger(s)
+    initial_knowledge = s["science"]["knowledge"]
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2
@@ -147,6 +151,11 @@ def resolve(s, now, *, projection=None):
         elif role == "builder":
             builders.append((uid, p))
             continue
+        elif role in s["science"]["roles"]:
+            text = science.work(s, p)
+            worked[uid] = True
+            site = "teacher"
+            pay(s, p)
         else:
             site = role
             worked[uid] = True
@@ -251,7 +260,11 @@ def resolve(s, now, *, projection=None):
     policy = laws.settle(s, worked, log)
     if policy:
         s["history"][-1]["laws"] = policy
-    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries)
+    research = science.settle(s, initial_knowledge, log)
+    if research:
+        s["history"][-1]["science"] = research
+    grants = sum(event.get("grant", 0) for event in research.get("projects", {}).values())
+    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries, grants)
     civic = governance.settle(s, log)
     if civic:
         s["history"][-1]["governance"] = civic
@@ -377,6 +390,7 @@ def board(s):
         lines += planning.board(s, s["planning"].get("forecast") or forecast(s))
     lines += construction.board(s)
     lines += voting.board(s)
+    lines += science.board(s)
     lines += governance.board(s)
     lines += laws.board(s)
     lines += market.board(s)
