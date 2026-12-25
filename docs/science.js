@@ -44,6 +44,12 @@ function researchTeam(p) {
     <br>Использовано знаний · ${p.used}</p>`;
 }
 
+function researchField(p) {
+  const name = escapeText(s.science.fields[p.field].name);
+  if (!s.science.tree) return name;
+  return `<button class="science-jump" data-science="${escapeText(p.field)}">${name} →</button>`;
+}
+
 function researchCard([id, p]) {
   const code = escapeText(id);
   const votes = p.ballot;
@@ -67,7 +73,7 @@ function researchCard([id, p]) {
   return `<article class="research-card">
     <div class="research-status"><b>${label}</b> до конца смены ${until}</div>
     <h4>${code} · ${escapeText(p.name)}</h4>
-    <span>${escapeText(field.name)} · ${trader(p.author)}</span>
+    <span>${researchField(p)} · ${trader(p.author)}</span>
     <div class="research-amount"><b>Финансирование</b><span>${raised} / ${p.cost} мон.</span></div>
     <div class="research-track money"><i style="width:${100 * raised / p.cost}%"></i></div>
     ${p.grant ? `<button class="science-jump" data-treasury>Грант из казны · ${p.grant} мон. →</button>` : ""}
@@ -85,11 +91,82 @@ function discoveryList(sc) {
   if (!list.length) return "<p>Готовые технологии останутся здесь с именами авторов и участников.</p>";
   return list.map(([id, p]) => `<details class="discovery" data-fold="${escapeText(id)}">
     <summary>${escapeText(id)} · ${escapeText(p.name)}<small>Смена ${p.completed} · ${trader(p.author)}</small></summary>
-    <p>${escapeText(sc.fields[p.field].name)} · ${p.progress} очков · грант ${p.grant} мон.</p>
+    <p>${researchField(p)} · ${p.progress} очков · грант ${p.grant} мон.</p>
     ${researchTeam(p)}</details>`).join("");
 }
 
-function renderScience() {
+let selectedField;
+
+function techConnections(from, to, tree) {
+  // The paths join the middle of equally spaced buttons. Transpose the axes on phones.
+  const paths = from.flatMap((parent, i) => to.map((child, j) => {
+    if (!tree[child].requires.includes(parent)) return "";
+    const a = 100 * (i + .5) / from.length, b = 100 * (j + .5) / to.length;
+    return `<path data-from="${escapeText(parent)}" data-to="${escapeText(child)}"
+      class="${tree[parent].level ? "ready" : ""}" vector-effect="non-scaling-stroke"
+      d="M0 ${a} C55 ${a} 45 ${b} 100 ${b}"/>`;
+  }));
+  return `<svg class="tech-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <g>${paths.join("")}</g></svg>`;
+}
+
+function technologyTree({tree, fields}) {
+  if (!tree) return "";
+  const keys = Object.keys(tree), tiers = [];
+  const depth = key => Math.max(0, ...tree[key].requires.map(k => depth(k) + 1));
+  for (const key of keys) (tiers[depth(key)] ??= []).push(key);
+  const node = key => {
+    const n = tree[key];
+    const label = n.level ? `Уровень ${n.level}/${n.max_level}` :
+      n.discoveries ? "Ждёт условий" : "Нет открытий";
+    return `<button data-tech="${escapeText(key)}" class="tech-node ${n.level ? "enabled" : ""}"
+      aria-controls="tech-info">${resourceIcon(n.resource)}
+      <span>${escapeText(fields[key].name)}<small>${label}</small></span></button>`;
+  };
+  return `<section id="technologies">
+    <h3>Дерево технологий <small>Активно · ${keys.filter(k => tree[k].level).length} из ${keys.length}</small></h3>
+    <div class="tech-graph">${tiers.map((tier, i) =>
+      (i ? techConnections(tiers[i - 1], tier, tree) : "") +
+      `<div class="tech-tier">${tier.map(node).join("")}</div>`).join("")}</div>
+    <div id="tech-info" aria-live="polite"></div></section>`;
+}
+
+function selectTechnology(key) {
+  const {tree, fields} = s.science;
+  const n = tree[key];
+  selectedField = key;
+  for (const button of $("technologies").querySelectorAll("[data-tech]")) {
+    button.setAttribute("aria-pressed", button.dataset.tech === key);
+  }
+  for (const edge of $("technologies").querySelectorAll("path[data-from]")) {
+    edge.classList.toggle("related", [edge.dataset.from, edge.dataset.to].includes(key));
+  }
+  const next = n.level + 1;
+  const needs = [];
+  if (n.missing.length) {
+    const parents = n.missing.map(k => `«${escapeText(fields[k].name)}»`);
+    needs.push(`уровня ${next} для ${parents.join(" и ")}`);
+  }
+  const research = n.discoveries < next && next <= n.max_level;
+  if (research) needs.unshift(n.discoveries ? "ещё одного открытия" : "первого открытия");
+  const latest = s.history.at(-1)?.technology;
+  const earned = latest?.production[key]?.bonus;
+  const rate = n.level === 2 ? "2 очка" : "1 очко";
+  const active = n.level ? "Город получает" : "После активации город получит";
+  $("tech-info").innerHTML = `<div class="tech-total">
+    <button data-material="${escapeText(n.resource)}">${resourceName(n.resource)} · +1 за полную шкалу →</button>
+    <span>${n.progress} / ${n.threshold} очк.</span></div>
+    <div class="research-track money"><i style="width:${100 * n.progress / n.threshold}%"></i></div>
+    <p>${active} ${rate} за смену с местным выпуском. Импорт не учитывается.
+    Бонус можно потратить со следующей смены.
+    ${earned ? "<b>В прошлую смену получено +1.</b>" : ""}</p>
+    <b>${escapeText(fields[key].name)}</b> · открытий ${n.discoveries}.
+    ${next > n.max_level ? "Достигнут максимальный уровень." :
+      `Для уровня ${next} не хватает ${needs.join(" и ")}.`}
+    ${research ? `<code>invent ${escapeText(key)} Название</code>` : ""}`;
+}
+
+function renderScience(focusField) {
   const sc = s.science, dialog = $("science-dialog"), body = $("science-body");
   $("science").hidden = !sc;
   if (!sc && dialog.open) dialog.close();
@@ -107,6 +184,7 @@ function renderScience() {
     <div>Открытия<b>${Object.keys(sc.discoveries).length}</b></div>
     <svg aria-hidden="true" viewBox="-54 -86 108 114">${buildingArt("lab")}</svg>
   </div>
+  ${technologyTree(sc)}
   <div class="science-grid">
     <section><h3>Проекты жителей</h3>
       ${projects.map(researchCard).join("") || `<div class="research-card">
@@ -123,7 +201,7 @@ function renderScience() {
         <p>После сбора средств любой специалист может вместо работы дать 1 очко, по профилю 2,
         плюс до ${sc.rules.draw} из запаса знаний. При отказе или истечении срока взносы вернутся
         оставшимся жителям. Потраченные знания не возвращаются.</p>
-        <p>Открытия попадают в реестр. Производство пока остаётся прежним.</p>
+        <p>${sc.tree ? "Каждый уровень требует открытия в этом направлении и того же уровня у всех связанных предшественников. Можно исследовать в любом порядке. Новые уровни действуют со следующей смены." : "Все открытия сохраняются в реестре."}</p>
       </details>
       <h3>Реестр открытий</h3>${discoveryList(sc)}
       ${rejected.length ? `<details data-fold="refunds"><summary>Отказы и возвраты</summary>${rejected.join("")}</details>` : ""}
@@ -135,4 +213,13 @@ function renderScience() {
     </section>
   </div>`;
   for (const d of body.querySelectorAll("details")) d.open = folds.has(d.dataset.fold);
+  if (sc.tree) {
+    const keys = Object.keys(sc.tree);
+    selectTechnology([focusField, selectedField, keys.find(k => sc.tree[k].level), keys[0]]
+      .find(k => Object.hasOwn(sc.tree, k)));
+    $("technologies").onclick = e => {
+      const button = e.target.closest("[data-tech]");
+      if (button) selectTechnology(button.dataset.tech);
+    };
+  }
 }

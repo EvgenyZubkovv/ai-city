@@ -161,11 +161,14 @@ function renderInventory() {
     materials.map(k => `<button data-material="${escapeText(k)}" aria-pressed="${key === k}">
       ${resourceIcon(k)}<span>${resourceName(k)}</span><b>${s.stock[k]}</b><small>${delta(k)}</small></button>`).join("") +
     '<p>Δ — изменение за прошлую смену</p>';
+  const tech = Object.entries(s.science?.tree || {}).find(([, node]) => node.resource === key);
   const sources = (basicSources[key] || []).map(role =>
     `<button data-role="${role}">${escapeText(s.jobs[role])} →</button>`).join("");
   $("chain").innerHTML = `<div class="selected-good">${resourceIcon(key)}
     <div><h3>${resourceName(key)}</h3><span>Запас · ${s.stock[key]} &nbsp; За смену · ${delta(key)}</span></div></div>
     ${stockForecast(key)}
+    ${tech ? `<button class="secondary" data-science="${escapeText(tech[0])}">
+      ${escapeText(s.science.fields[tech[0]].name)} · ${tech[1].level ? `до бонуса ${tech[1].threshold - tech[1].progress} очк.` : "условия бонуса"} →</button>` : ""}
     ${s.market ? `<button class="secondary" data-market="${escapeText(key)}">Заказы на поставку →</button>` : ""}
     ${sources ? `<h4>Добыча и сбор</h4><div class="uses">${sources}</div>` : ""}
     ${steps.map(([n, rows]) => `<section class="stage"><h4>Этап ${n}</h4>

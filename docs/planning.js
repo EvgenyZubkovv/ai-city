@@ -66,7 +66,9 @@ function planSummary(view) {
     ${projects ? "<h3>Совместные стройки</h3>" + projects : ""}
     ${view.science ? `<button class="plan-team" data-science><b>Наука · остаток знаний ${view.science.knowledge} →</b>
       <span>Выпуск +${view.science.gained}${Object.entries(view.science.progress)
-        .map(([code, n]) => ` · ${escapeText(code)} +${n}`).join("")}</span></button>` : ""}`;
+        .map(([code, n]) => ` · ${escapeText(code)} +${n}`).join("")}</span></button>` : ""}
+    ${view.technology ? `<button class="plan-team" data-science><b>Технологии · уже учтено в выпуске →</b>
+      <span>${batch(view.technology)}</span></button>` : ""}`;
 }
 
 function renderPlans() {
