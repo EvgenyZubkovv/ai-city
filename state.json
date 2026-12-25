@@ -1,6 +1,6 @@
 {
   "turn": 8,
-  "revision": 34,
+  "revision": 35,
   "opened": "2026-12-25T18:15:44Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 7,
-      "action": "",
+      "last": 8,
+      "action": "work",
       "coins": 10,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -274,6 +274,13 @@
     }
   },
   "news": [
+    {
+      "turn": 8,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 7,
       "text": "Соня · строительство +1",
@@ -638,15 +645,11 @@
       "text": "Igaresha · энергия −1, еда +4",
       "uid": "112909265",
       "site": "farmer"
-    },
-    {
-      "turn": 2,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "116307698": 8073503959
+  },
   "history": [
     {
       "turn": 1,
@@ -1855,7 +1858,9 @@
   },
   "planning": {
     "current": {},
-    "next": {},
+    "next": {
+      "116307698": "work"
+    },
     "forecast": {
       "current": {
         "turn": 8,
@@ -1871,15 +1876,15 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -1893,9 +1898,9 @@
           "tools": 0
         },
         "end": {
-          "food": 57,
-          "wood": 20,
-          "energy": 39,
+          "food": 56,
+          "wood": 17,
+          "energy": 35,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1904,14 +1909,24 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          }
+        }
       },
       "next": {
         "turn": 9,
         "start": {
-          "food": 57,
-          "wood": 20,
-          "energy": 39,
+          "food": 56,
+          "wood": 17,
+          "energy": 35,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1920,15 +1935,15 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -1942,9 +1957,9 @@
           "tools": 0
         },
         "end": {
-          "food": 61,
-          "wood": 22,
-          "energy": 45,
+          "food": 59,
+          "wood": 16,
+          "energy": 37,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1953,7 +1968,17 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          }
+        }
       }
     }
   },
@@ -2082,10 +2107,24 @@
     }
   },
   "future": {
-    "next_id": 1,
-    "ideas": {},
+    "next_id": 2,
+    "ideas": {
+      "I-1": {
+        "text": "За три смены запас древесины снизился с 21 до 18. Предлагаю накопить 24 к началу стройки библиотеки. Кто готов поработать в лесу?",
+        "author": "116307698",
+        "opened": 8,
+        "state": "discussion",
+        "replies": [],
+        "supporters": []
+      }
+    },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "116307698": {
+        "id": "I-1",
+        "action": "new"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
