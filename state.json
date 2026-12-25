@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 21,
+  "revision": 22,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -1522,5 +1522,18 @@
     "duration": 4,
     "max_quantity": 30,
     "max_price": 9
+  },
+  "treasury": {
+    "starts": 7,
+    "tax_unit": 10,
+    "deposit": 2,
+    "earned": {},
+    "allowance": 6,
+    "taxes": 0,
+    "fees": 0,
+    "spent": 0,
+    "reserved": 0,
+    "available": 0,
+    "target": 45
   }
 }
