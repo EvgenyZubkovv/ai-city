@@ -2,13 +2,14 @@
 from collections import Counter
 from copy import deepcopy
 import re
+import future
 
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
 from science import RESEARCH
 
-ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}"
+ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}"
 
 
 def valid(s, plan):
@@ -22,6 +23,8 @@ def valid(s, plan):
         return args[0] in s["jobs"]
     if verb == "research":
         return args[0].upper() in s.get("science", {}).get("projects", {})
+    if verb == "develop":
+        return future.can_develop(s, args[0])
     project = s["initiatives"].get(args[0].upper())
     if not project:
         return False

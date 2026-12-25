@@ -79,10 +79,32 @@ def free_plots(s):
     return {k: p for k, p in plots.items() if p["zone"] == "business" and k not in taken}
 
 
-def project_sites():
+def region(kind, name, regions):
+    """Assign immutable addresses and plot geometry, never player-supplied SVG."""
+    i = sum(r["kind"] == kind for r in regions.values())
+    if kind == "coast":
+        x, y = [(500, 94), (102, 392), (470, 683)][i]
+        prefix = "GHI"[i]
+    else:
+        x, y = 1100 + 300 * (i // 3), 148 + 234 * (i % 3)
+        prefix = "JKLMNO"[i]
+    plots = {}
+    for j, dx in enumerate((-75, 0, 75), 1):
+        key = prefix + str(j)
+        plots[key] = dict(x=x + dx, y=y + (14 if j == 2 else -5), width=72,
+                          zone="business" if j == 3 else "public")
+    return dict(name=name, kind=kind, x=x, y=y, plots=plots)
+
+
+def project_sites(s=None):
     reserved = {b["plot"] for b in chain(CATALOG["buildings"].values(), CATALOG["projects"])}
-    return {k: "coast" if k in CATALOG.get("waterfront", []) else "inland"
-            for k, p in CATALOG["plots"].items() if p["zone"] == "public" and k not in reserved}
+    sites = {k: "coast" if k in CATALOG.get("waterfront", []) else "inland"
+             for k, p in CATALOG["plots"].items() if p["zone"] == "public" and k not in reserved}
+    for region in (s or {}).get("future", {}).get("regions", {}).values():
+        for key, plot in region["plots"].items():
+            if plot["zone"] == "public":
+                sites[key] = "coast" if key.endswith("1") else "inland"
+    return sites
 
 
 def refresh(s):
@@ -96,7 +118,11 @@ def refresh(s):
         buildings[key] = dict(b, level=cycles + (i < current))
 
     plots = deepcopy(CATALOG["plots"])
-    sites = project_sites()
+    sites = project_sites(s)
+    for area in s.get("future", {}).get("regions", {}).values():
+        if plots.keys() & area["plots"].keys():
+            raise ValueError("Overlapping addresses")
+        plots.update(deepcopy(area["plots"]))
     for code, project in s.get("initiatives", {}).items():
         if code not in sites or (project["coastal"] and sites[code] != "coast"):
             raise ValueError(f"Unavailable project plot {code}")
