@@ -53,11 +53,16 @@ def check(initial, delays, turns=500):
 
         marker = watched["clock"]["last_boundary"]
         assert marker not in slots and city.utc(marker) == city.boundary(at)
+        assert city.utc(marker).minute == 0
+        if due.minute == 17:
+            assert watched["history"][-1]["published_boundary"] == city.stamp(due)
+        else:
+            assert "published_boundary" not in watched["history"][-1]
         slots.add(marker)
         assert city.utc(watched["clock"]["next_boundary"]) - at >= city.MIN_SHIFT
         actual = {k: v for k, v in watched.items() if k != "clock"}
         actual["history"] = [h if h["turn"] < original_turn else
-                             {k: v for k, v in h.items() if k not in ("boundary", "mode")}
+                             {k: v for k, v in h.items() if k not in ("boundary", "mode", "published_boundary")}
                              for h in watched["history"]]
         assert actual == reference, f"Difference after shift {shift + 1}"
         assert min(watched["stock"].values()) >= 0

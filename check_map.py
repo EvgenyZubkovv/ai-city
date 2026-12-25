@@ -219,30 +219,32 @@ def check(browser, width):
 
     # A cached snapshot must show a delay, not silently roll the deadline forward.
     state["opened"] = "2026-12-24T09:22:49Z"
-    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:16:59Z"))
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T11:59:59Z"))
     refresh()
-    assert "16:17" in page.inner_text("#clock-label")
-    assert "12:17 UTC" in page.inner_text("#next")
+    assert "16:00" in page.inner_text("#clock-label")
+    assert "12:00 UTC" in page.inner_text("#next")
     assert page.inner_text("#countdown") == "00:00:01"
-    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:32:00Z"))
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:15:00Z"))
     page.wait_for_selector("#shift-clock.late")
     assert "Задержка" in page.inner_text("#clock-label")
     assert page.inner_text("#countdown") == "00:15:00"
-    assert "12:17 UTC" in page.inner_text("#next")
-    city.advance(state, [], "tick", "2026-12-24T12:32:00Z")
+    assert "12:00 UTC" in page.inner_text("#next")
+    city.advance(state, [], "tick", "2026-12-24T12:15:00Z")
     refresh()
     assert page.inner_text("#turn") == str(state["turn"])
-    assert "20:17" in page.inner_text("#clock-label")
-    assert "16:17 UTC" in page.inner_text("#next")
+    assert "20:00" in page.inner_text("#clock-label")
+    assert "16:00 UTC" in page.inner_text("#next")
     assert page.inner_text("#countdown") == "03:45:00"
     assert not page.locator("#shift-clock.late").count()
     # During deployment an explicit old deadline takes precedence over the fallback.
     clock = state.pop("clock")
     refresh()
-    assert "16:17 UTC" in page.inner_text("#next")
-    state["clock"] = dict(last_boundary=clock["last_boundary"], next_boundary="2026-12-24T18:17:00Z")
+    assert "16:00 UTC" in page.inner_text("#next")
+    state["clock"] = dict(period_hours=4, last_boundary="2026-12-24T12:17:00Z",
+                          next_boundary="2026-12-24T16:17:00Z")
     refresh()
-    assert "18:17 UTC" in page.inner_text("#next")
+    assert "16:17 UTC" in page.inner_text("#next")
+    assert "20:17" in page.inner_text("#clock-label")
     state["clock"] = clock
     refresh()
 
