@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 19,
+  "revision": 20,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -180,10 +180,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 5,
-      "action": "",
+      "last": 6,
+      "action": "work",
       "coins": 10,
-      "detail": "энергия −1, еда +4",
+      "detail": "Работа",
       "firm": "iga-bakery",
       "skills": [
         "baker"
@@ -191,6 +191,13 @@
     }
   },
   "news": [
+    {
+      "turn": 6,
+      "text": "Igaresha · Работа · Пекарь",
+      "uid": "112909265",
+      "site": "farmer",
+      "plot": "A3"
+    },
     {
       "turn": 5,
       "text": "Готов новый объект · Приморский маяк",
@@ -539,7 +546,9 @@
       "site": "square"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8059760504
+  },
   "history": [
     {
       "turn": 1,
