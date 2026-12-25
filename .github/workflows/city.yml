@@ -7,7 +7,9 @@ on:
     types: [created]
   schedule:
     # UTC watchdog. Only the engine decides whether a shift is due.
-    - cron: '2,17,32,47 * * * *'
+    - cron: '*/15 * * * *'
+    # One more chance after an inherited :17 deadline and before residents at :30.
+    - cron: '20 */4 * * *'
   workflow_dispatch:
     inputs:
       action:
