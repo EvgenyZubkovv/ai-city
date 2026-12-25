@@ -4,11 +4,13 @@ import re
 from land import PLOT_CODE
 
 LAW_ID = r"[Ll]-[1-9][0-9]{0,15}"
-COMMAND = rf"vote(?: (?:{PLOT_CODE}|{LAW_ID}) (?:yes|no)){{1,5}}"
+RECALL_ID = r"[Rr]-[1-9][0-9]{0,15}"
+COMMAND = rf"vote(?: (?:{PLOT_CODE}|{LAW_ID}|{RECALL_ID}) (?:yes|no)){{1,5}}"
 RULES = dict(active_turns=4, duration=2)
 RESULTS = {"passed": "Одобрено", "solo": "Нет других активных жителей",
            "no_voters": "Нужен голос другого жителя",
            "lapsed": "Срок действия уже истёк",
+           "minority": "Нет большинства избирателей",
            "tie": "Ничья", "rejected": "Отклонено", "no_quorum": "Нет кворума"}
 
 
@@ -24,6 +26,9 @@ def pending(project):
 
 
 def topic(s, code):
+    if code.startswith("R-"):
+        recall = s.get("governance", {}).get("recall")
+        return recall if recall and recall["id"] == code else {}
     if code.startswith("L-"):
         return s.get("laws", {}).get("proposals", {}).get(code, {})
     return s.get("initiatives", {}).get(code, {})
@@ -66,13 +71,17 @@ def counts(b):
     return yes, len(b["votes"]) - yes
 
 
-def decide(s, project, *, allow_solo=False):
+def eligible(s, window, exclude=None):
+    since = max(1, s["turn"] - window + 1)
+    return [uid for uid, p in s["people"].items()
+            if uid != exclude and not p["local"] and p["last"] >= since]
+
+
+def decide(s, project, *, allow_solo=False, majority=False):
     """Freeze the electorate once, including the full proposal turn."""
     turn, b = s["turn"], project["ballot"]
     if b["state"] == "scheduled":
-        since = max(1, turn - b["active_turns"] + 1)
-        electorate = [uid for uid, p in s["people"].items()
-                      if uid != project["author"] and not p["local"] and p["last"] >= since]
+        electorate = eligible(s, b["active_turns"], project["author"])
         b.update(state="open", electorate=electorate, quorum=(len(electorate) + 1) // 2, votes={})
     size = len(b["electorate"])
     if turn < b["closes"] and len(b["votes"]) < size:
@@ -84,6 +93,8 @@ def decide(s, project, *, allow_solo=False):
         outcome = "no_quorum"
     elif yes == no:
         outcome = "tie"
+    elif majority and no < yes <= size // 2:
+        outcome = "minority"
     else:
         outcome = "passed" if yes > no else "rejected"
     return dict(state=outcome, decided=turn, yes=yes, no=no, eligible=size, quorum=b["quorum"])

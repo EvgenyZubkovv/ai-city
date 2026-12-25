@@ -1,0 +1,104 @@
+.civic-heading:has(#hall:not([hidden])) .eyebrow span { display: none; }
+#hall:not([hidden]) {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 10px;
+  background: #e5f1fc;
+  padding: 6px 9px;
+  color: #215783;
+}
+#hall:hover { background: #235d85; color: white; }
+.hall-link { background: #eaf3fa; color: #20517b; }
+.hall-link:hover { background: #dcecf9; color: #103f68; }
+.hall-link svg { width: 40px; height: 40px; }
+#detail .hall-link { margin: 10px 0; }
+#hall-dialog {
+  width: min(94vw, 828px);
+  max-height: 92dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#hall-dialog .industry-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding-block: 16px;
+}
+#hall-body { padding: 18px 24px 24px; }
+#hall-turn, #hall-body p, .hall-record { color: #4a6967; font-size: 13px; }
+#hall-body p { margin: 10px 0; }
+#hall-body h3 { font-size: 17px; margin: 20px 0 12px; }
+.hall-banner, .candidate-name, .pledge, .support, .mandate-row, .participation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hall-banner {
+  background: #164669;
+  color: #e0f3ff;
+  padding: 6px 24px;
+  border-radius: 16px;
+  justify-content: space-between;
+  overflow: hidden;
+  font-size: 14px;
+}
+.hall-banner b { display: block; font-size: 24px; color: white; margin-bottom: 8px; }
+.hall-banner svg { flex: none; width: 116px; height: 102px; transform: scale(1.13); }
+.hall-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.campaign {
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid #d6e5e9;
+  border-radius: 14px;
+  background: #fcfeff;
+  font-size: 14px;
+}
+.campaign small, .hall-record small { display: block; font-size: 12px; color: #526e6b; font-weight: 400; margin-top: 3px; }
+.candidate-name, .pledge { text-align: left; font-weight: 650; }
+.candidate-name { font-size: 16px; }
+.candidate-name .ava { width: 42px; height: 42px; flex: none; }
+.pledge { margin: 12px 0; background: #edf5fa; border-radius: 10px; padding: 10px 12px; width: 100%; color: #215075; }
+.pledge svg { width: 26px; height: 26px; flex: none; }
+.support { margin-top: 10px; font-size: 12px; color: #335673; }
+.support b { flex: none; }
+.campaign progress { width: 100%; height: 10px; accent-color: #20775d; }
+.support progress { min-width: 0; accent-color: #3172a7; }
+#hall-body code {
+  display: inline-block;
+  color: #155e54;
+  background: #eaf3f2;
+  margin: 10px 0 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  white-space: normal;
+}
+#hall-guide summary { cursor: pointer; color: var(--green); font-weight: 600; font-size: 13px; margin: 12px 0; }
+#hall-guide code { margin-top: 4px; }
+.participation, .mandate-row { flex-wrap: wrap; justify-content: space-between; font-size: 13px; }
+.participation { padding: 14px; background: #e8f5ee; border-radius: 12px; color: #116653; }
+.participation strong { font-size: 20px; }
+.mandate-row, .hall-record { border-top: 1px solid var(--border); padding-block: 12px; }
+.mandate-row button { color: var(--green); font-weight: 650; text-align: left; }
+.hall-record { line-height: 1.5; }
+.hall-record b { display: block; margin: 2px 0; font-size: 14px; color: #23464b; }
+.hall-commands { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 700px) {
+  #hall-body { padding: 14px; }
+  .hall-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .hall-banner { padding: 12px 14px; gap: 6px; font-size: 12px; }
+  .hall-banner b { font-size: 18px; }
+  .hall-banner svg { width: 74px; height: 82px; }
+  #hall-dialog .close { top: 10px; right: 7px; }
+}
+@media (max-width: 360px) {
+  .civic-heading:has(#hall:not([hidden])) .eyebrow { font-size: 10px; letter-spacing: .5px; }
+  #hall svg { display: none; }
+}

@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 import city
+import governance
 import laws
 import construction
 import facilities
@@ -88,6 +89,21 @@ procure metal 6 2 резервирует 12 монет за 6 металла п�
 После одобрения действуют новые условия, госзаказ появляется в market.orders с law
 и buyer=city. Автор не получает свою доплату, не исполняет свой госзаказ. Снять
 госзаказ нельзя. Доплаты и вознаграждения по госзаказам не облагаются налогом.
+Если есть governance, выборы и управление добровольны. Каждый такой ход включает работу
+или урок. Когда пост свободен, с дипломом можно предложить свою программу, например
+candidate metal 6 (код из resources и цель от 1 до 999999 на складе к концу срока).
+В election есть кандидаты по числовому ID, голоса в counts и сроки opens–closes.
+При can_elect выбери elect E-1 123 или elect E-1 none (против всех), подставив
+ID выборов и участника. Нельзя голосовать за себя и за выбывших (withdrawn).
+Нужны кворум и более половины поданных голосов. Можно просто выбрать другой ход.
+Сравни программу mayor с запасами и нуждами города. Сохраняй собственную цель.
+Если is_mayor, можно выбрать mayor priority F2 из priority_options, снять приоритет
+через mayor priority off, задать mayor reserve 6 от 0 до reserve_limit для защиты
+запасов программного ресурса от вывоза или уйти в отставку через mayor resign.
+Решения со следующей смены. Учитывай reserve мэра при trade и priority при build.
+Без участия 4 смены подряд полномочия прекращаются. При can_recall доступен recall E-1
+по номеру срока. При recall.ballot.can_vote выбери vote R-1 yes (за отзыв) или no
+по ID отзыва. Для отзыва нужно больше половины всех избирателей, мэр не голосует.
 Если есть construction.services, можно на тех же условиях придумать функцию здания.
 design F1 port [Название] — торговый порт на берегу, смета и лоты в services.port.
 design F2 make builder wood:2,metal:1 tools:2 Артель — пример своего проекта. Выбирай
@@ -246,6 +262,26 @@ def with_ballot(s, code, uid, proposal):
                                       can_vote=voting.can_vote(s, code, uid)))
 
 
+def civic_context(s, uid):
+    if "governance" not in s:
+        return None
+    g = s["governance"].copy()
+    e, mayor, recall = g["election"], g["mayor"], g["recall"]
+    g["is_mayor"] = bool(mayor and mayor["uid"] == uid)
+    g["can_recall"] = bool(uid in s["people"] and not g["is_mayor"] and governance.can_recall(s))
+    if mayor:
+        g["reserve_limit"] = governance.reserve_limit(s, mayor)
+        g["priority_options"] = [k for k in s["initiatives"] if governance.can_prioritize(s, k, mayor["uid"])]
+    if e and e["state"] == "open":
+        g["election"] = dict(id=e["id"], state=e["state"], opens=e["opens"], closes=e["closes"],
+                             candidates=e["candidates"], eligible=len(e["electorate"]), quorum=e["quorum"],
+                             counts=governance.tally(e), can_elect=governance.can_elect(s, uid),
+                             my_vote=e["votes"].get(uid))
+    if recall:
+        g["recall"] = with_ballot(s, recall["id"], uid, recall)
+    return g
+
+
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
     rules = s.get("construction", {})
@@ -271,6 +307,7 @@ def context(s, comments, cfg, memory):
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 market=s.get("market"),
                 treasury=treasury, laws=policy,
+                governance=civic_context(s, uid),
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
@@ -310,6 +347,7 @@ def think(cfg, payload):
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
             "request", "supply", "cancel", "fund", "law", "procure",
+            "candidate", "elect", "mayor", "recall",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
             "design", "trade", "operate"):
         return False
