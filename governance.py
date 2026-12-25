@@ -8,7 +8,7 @@ import voting
 ELECTION_ID = r"[Ee]-[1-9][0-9]{0,15}"
 COMMANDS = (rf"candidate {CODE} [1-9][0-9]{{0,5}}|elect {ELECTION_ID} (?:[1-9][0-9]{{0,19}}|none)"
             rf"|recall {ELECTION_ID}|mayor (?:priority (?:{PLOT_CODE}|off)|reserve (?:0|[1-9][0-9]?)|resign)")
-RULES = dict(nominations=2, voting=2, active_turns=4, term=28, inactivity=4, max_reserve=30)
+RULES = dict(nominations=2, voting=voting.RULES["duration"], active_turns=4, term=42, inactivity=4, max_reserve=30)
 RESULTS = dict(elected="Избран мэр", no_candidates="Нет кандидатов", no_voters="Нет других избирателей",
                no_quorum="Нет кворума", no_majority="Нет большинства", tie="Ничья", none="Против всех")
 ENDINGS = dict(expired="Срок завершён", inactive="Четыре пропущенные смены", recalled="Отзыв жителями",
@@ -17,8 +17,9 @@ ENDINGS = dict(expired="Срок завершён", inactive="Четыре пр�
 
 def configure(s):
     # A vacant office has no effect on work, budgets or the city clock.
-    s.setdefault("governance", dict(next_election=1, next_recall=1, election=None, mayor=None, recall=None,
-                                    rules=RULES.copy()))
+    g = s.setdefault("governance", dict(next_election=1, next_recall=1, election=None, mayor=None, recall=None))
+    # Existing ballots and incumbents keep their announced closes/ends.
+    g.setdefault("rules", RULES.copy()).update(voting=RULES["voting"], term=RULES["term"])
 
 
 def depart(s, uid):

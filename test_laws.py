@@ -125,6 +125,8 @@ class LawTest(unittest.TestCase):
         self.send(4, "vote L-1 no")
         self.assertNotIn("laws", self.close())
         self.send(3, "vote L-2 no", False)
+        self.assertNotIn("laws", self.close())
+        self.assertEqual(self.t["reserved"], 12)
         row = self.close()
         self.assertEqual(row["laws"]["L-1"]["state"], "tie")
         self.assertEqual(row["laws"]["L-2"]["state"], "no_quorum")
