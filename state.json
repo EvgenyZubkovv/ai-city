@@ -1,6 +1,6 @@
 {
   "turn": 7,
-  "revision": 30,
+  "revision": 31,
   "opened": "2026-12-25T12:32:13Z",
   "jobs": {
     "farmer": "Фермер",
@@ -181,19 +181,25 @@
       "name": "Igaresha",
       "role": "baker",
       "level": 2,
-      "staff": true,
+      "staff": false,
       "local": false,
-      "last": 6,
-      "action": "",
+      "last": 7,
+      "action": "close",
       "coins": 15,
-      "detail": "энергия −1, еда +4",
-      "firm": "iga-bakery",
+      "detail": "Закрыто предприятие iga-bakery",
+      "firm": "",
       "skills": [
         "baker"
       ]
     }
   },
   "news": [
+    {
+      "turn": 7,
+      "text": "Igaresha · Закрыто предприятие iga-bakery · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 7,
       "text": "EvgenyZubkovv · Работа · Строитель",
@@ -557,16 +563,11 @@
       "text": "Тим · строительство +3",
       "uid": "n4",
       "site": "builder"
-    },
-    {
-      "turn": 1,
-      "text": "Марк · диплом · энергетик",
-      "uid": "n7",
-      "site": "teacher"
     }
   ],
   "claimed": {
-    "116307698": 8066467332
+    "116307698": 8066467332,
+    "112909265": 8066920394
   },
   "history": [
     {
@@ -865,14 +866,6 @@
   },
   "creators": {},
   "firms": {
-    "iga-bakery": {
-      "owner": "112909265",
-      "role": "baker",
-      "size": 3,
-      "revenue": 15,
-      "dividends": 3,
-      "plot": "A3"
-    },
     "mayak-stroy": {
       "owner": "116307698",
       "role": "builder",
@@ -1145,13 +1138,6 @@
         "template": "observatory",
         "service": "engineer",
         "level": 0
-      },
-      "firm-iga-bakery": {
-        "plot": "A3",
-        "firm": "iga-bakery",
-        "name": "iga-bakery",
-        "template": "workshop",
-        "level": 1
       },
       "firm-mayak-stroy": {
         "plot": "C4",
@@ -1747,13 +1733,13 @@
           "tools": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 10,
           "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 10,
           "wood": 7
         },
@@ -1769,7 +1755,7 @@
           "tools": 0
         },
         "end": {
-          "food": 54,
+          "food": 53,
           "wood": 18,
           "energy": 33,
           "ore": 0,
@@ -1789,13 +1775,18 @@
               "wood": 3,
               "energy": 3
             }
+          },
+          "112909265": {
+            "action": "close",
+            "role": "baker",
+            "source": "accepted"
           }
         }
       },
       "next": {
         "turn": 8,
         "start": {
-          "food": 54,
+          "food": 53,
           "wood": 18,
           "energy": 33,
           "ore": 0,
@@ -1828,7 +1819,7 @@
           "tools": 0
         },
         "end": {
-          "food": 58,
+          "food": 57,
           "wood": 20,
           "energy": 39,
           "ore": 0,
