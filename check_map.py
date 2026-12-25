@@ -21,6 +21,7 @@ def check(browser, width):
     del state["treasury"]
     del state["laws"]
     del state["governance"]
+    del state["planning"]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -57,6 +58,7 @@ def check(browser, width):
     assert page.is_hidden("#treasury")
     assert page.is_hidden("#council")
     assert page.is_hidden("#hall")
+    assert page.is_hidden("#plans")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
@@ -451,6 +453,48 @@ def check(browser, width):
     page.click("#feed [data-hall]")
     assert page.is_visible("#hall-dialog")
     assert state["claimed"] == {}
+    page.keyboard.press("Escape")
+
+    # A shift can turn from "next" to "current" while the board is open.
+    state = dict(city.new_city(), revision=state["revision"])
+    for uid, role in enumerate(("teacher", "baker", "smelter"), 1):
+        state["people"][str(uid)] = dict(city.person(f"Tester-{uid}", role), coins=12)
+    city.accept(state, [post(1, "design F1 port"), post(2, "work"), post(3, "work")])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(1, "work /plan build F1", 2), post(2, "vote F1 yes /plan build F1", 2),
+                        post(3, "vote F1 yes /plan work", 2)])
+    state["planning"]["forecast"] = city.forecast(state)
+    refresh()
+    page.click("#plans")
+    assert "Далее · 3" in page.inner_text(".plan-tabs [aria-pressed=true]")
+    assert "Руда" in page.inner_text(".plan-notice.warning")
+    assert "Участников 2" in page.inner_text(".plan-team")
+    assert page.locator(".plan-entry").count() == 3
+    assert page.evaluate('["plans-dialog","plans-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click(".balances [data-material=ore]")
+    assert page.is_hidden("#plans-dialog")
+    assert "Риск дефицита" in page.inner_text("#chain [data-plans]")
+    page.click("#chain [data-plans]")
+    assert page.is_hidden("#industry")
+    page.click("[data-horizon=current]")
+    assert page.locator(".plan-entry .confirmed").count() == 3
+    page.click("[data-horizon=next]")
+    page.click("#plan-guide summary")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    state["planning"]["forecast"] = city.forecast(state)
+    refresh()
+    assert "Сейчас · 3" in page.inner_text(".plan-tabs [aria-pressed=true]")
+    assert page.locator("#plan-guide").evaluate("d => d.open")
+    assert state["claimed"] == {}
+    city.accept(state, [post(3, "study miner", 3)])
+    state["planning"]["forecast"] = city.forecast(state)
+    refresh()
+    assert page.locator(".plan-entry .confirmed").count() == 1
+    assert "Учёба" in page.inner_text("#plans-body")
+    assert not page.locator(".plan-notice.warning").count()
+    page.click(".plan-team")
+    assert page.is_hidden("#plans-dialog")
+    assert "Морской торговый порт" in page.inner_text("#detail")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     page.close()

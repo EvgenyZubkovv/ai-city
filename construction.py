@@ -111,7 +111,7 @@ def order(s, uid, p, cmd):
     return f"Предложен проект «{title}» на {code}" + (f" · из казны до {budget} мон." if funded else "")
 
 
-def resolve(s, crews, hungry, production, log):
+def resolve(s, crews, hungry, production, log, *, projection=None):
     """Existing city services have priority. Charge once, before the first work on a stage."""
     if not s.get("initiatives"):
         return {}
@@ -136,6 +136,9 @@ def resolve(s, crews, hungry, production, log):
         stage = project["stages"][index]
         cost = {} if partial else stage["cost"]
         missing = {k: n - available[k] for k, n in cost.items() if available[k] < n}
+        if projection:
+            # A crew shares a single kit even when the entire stage is blocked.
+            projection.charge(uid, {} if code in report else cost, missing, hungry)
         report.setdefault(code, dict(work=0, spent={}))
         if code == priority:
             report[code]["priority"] = True
