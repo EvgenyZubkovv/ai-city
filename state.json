@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 27,
+  "revision": 28,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -1122,7 +1122,7 @@
     "work": 3,
     "voting": {
       "active_turns": 4,
-      "duration": 2
+      "duration": 3
     },
     "sites": {
       "F1": "coast",
@@ -1626,7 +1626,9 @@
   },
   "clock": {
     "last_boundary": "2026-12-25T06:17:00Z",
-    "next_boundary": "2026-12-25T12:17:00Z"
+    "next_boundary": "2026-12-25T12:17:00Z",
+    "period_hours": 4,
+    "legacy_next_boundary": "2026-12-25T12:17:00Z"
   },
   "rejected": {},
   "market": {
@@ -1662,9 +1664,9 @@
     "recall": null,
     "rules": {
       "nominations": 2,
-      "voting": 2,
+      "voting": 3,
       "active_turns": 4,
-      "term": 28,
+      "term": 42,
       "inactivity": 4,
       "max_reserve": 30
     }
