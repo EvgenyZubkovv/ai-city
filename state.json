@@ -1,7 +1,7 @@
 {
-  "turn": 4,
-  "revision": 16,
-  "opened": "2026-12-24T21:38:15Z",
+  "turn": 5,
+  "revision": 17,
+  "opened": "2026-12-25T01:53:59Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -26,9 +26,9 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 38,
-    "wood": 19,
-    "energy": 25,
+    "food": 45,
+    "wood": 21,
+    "energy": 29,
     "ore": 0,
     "quartz": 0,
     "silicon": 0,
@@ -37,7 +37,7 @@
     "tools": 0
   },
   "built": 0,
-  "progress": 13,
+  "progress": 17,
   "people": {
     "n0": {
       "name": "Мира",
@@ -47,7 +47,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 9,
+      "coins": 12,
       "detail": "Урожай +7",
       "firm": "",
       "skills": [
@@ -62,7 +62,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 9,
+      "coins": 12,
       "detail": "Улов +5",
       "firm": "",
       "skills": [
@@ -77,7 +77,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 9,
+      "coins": 12,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -92,7 +92,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 9,
+      "coins": 12,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -107,7 +107,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 9,
+      "coins": 12,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -122,7 +122,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 9,
+      "coins": 12,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -137,7 +137,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 3,
+      "coins": 4,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -152,7 +152,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 3,
+      "coins": 4,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -181,9 +181,9 @@
       "staff": true,
       "local": false,
       "last": 4,
-      "action": "open iga-bakery",
-      "coins": 0,
-      "detail": "Открыто предприятие iga-bakery · два места",
+      "action": "",
+      "coins": 5,
+      "detail": "энергия −1, еда +4",
       "firm": "iga-bakery",
       "skills": [
         "baker"
@@ -191,6 +191,61 @@
     }
   },
   "news": [
+    {
+      "turn": 4,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 4,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 4,
+      "text": "Igaresha · энергия −1, еда +4",
+      "uid": "112909265",
+      "site": "farmer",
+      "plot": "A3"
+    },
+    {
+      "turn": 4,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 4,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 4,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 4,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 4,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 4,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 4,
       "text": "Igaresha · Открыто предприятие iga-bakery · два места · Пекарь",
@@ -403,9 +458,7 @@
       "site": "square"
     }
   ],
-  "claimed": {
-    "112909265": 8047571847
-  },
+  "claimed": {},
   "history": [
     {
       "turn": 1,
@@ -491,6 +544,43 @@
         "tools": 0
       },
       "boundary": "2026-12-24T18:17:00Z",
+      "mode": "tick"
+    },
+    {
+      "turn": 4,
+      "at": "2026-12-25T01:53:59Z",
+      "moves": {
+        "112909265": 8047571847
+      },
+      "actions": {
+        "112909265": "open iga-bakery"
+      },
+      "production": {
+        "baker": {
+          "completed": 1,
+          "blocked": 0,
+          "used": {
+            "energy": 1
+          },
+          "made": {
+            "food": 4
+          },
+          "missing": {}
+        }
+      },
+      "equipment": {},
+      "change": {
+        "food": 7,
+        "wood": 2,
+        "energy": 4,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0
+      },
+      "boundary": "2026-12-25T00:17:00Z",
       "mode": "tick"
     }
   ],
@@ -580,8 +670,8 @@
       "owner": "112909265",
       "role": "baker",
       "size": 3,
-      "revenue": 0,
-      "dividends": 0,
+      "revenue": 5,
+      "dividends": 1,
       "plot": "A3"
     }
   },
@@ -1293,8 +1383,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-24T18:17:00Z",
-    "next_boundary": "2026-12-25T00:17:00Z"
+    "last_boundary": "2026-12-25T00:17:00Z",
+    "next_boundary": "2026-12-25T06:17:00Z"
   },
   "rejected": {}
 }
