@@ -1,7 +1,7 @@
 {
-  "turn": 6,
-  "revision": 28,
-  "opened": "2026-12-25T07:27:04Z",
+  "turn": 7,
+  "revision": 29,
+  "opened": "2026-12-25T12:32:13Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -29,9 +29,9 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 45,
-    "wood": 20,
-    "energy": 30,
+    "food": 51,
+    "wood": 19,
+    "energy": 31,
     "ore": 0,
     "quartz": 0,
     "silicon": 0,
@@ -40,7 +40,7 @@
     "tools": 0
   },
   "built": 1,
-  "progress": 0,
+  "progress": 7,
   "people": {
     "n0": {
       "name": "Мира",
@@ -50,8 +50,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 15,
-      "detail": "Урожай +4",
+      "coins": 18,
+      "detail": "Урожай +7",
       "firm": "",
       "skills": [
         "farmer"
@@ -65,8 +65,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 15,
-      "detail": "Улов +2",
+      "coins": 18,
+      "detail": "Улов +5",
       "firm": "",
       "skills": [
         "fisher"
@@ -80,7 +80,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 15,
+      "coins": 18,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -95,7 +95,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 15,
+      "coins": 18,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -110,7 +110,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 15,
+      "coins": 18,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -125,7 +125,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 15,
+      "coins": 18,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -140,7 +140,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 5,
+      "coins": 6,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -155,7 +155,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 5,
+      "coins": 6,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -169,9 +169,9 @@
       "staff": true,
       "local": false,
       "last": 6,
-      "action": "open mayak-stroy",
-      "coins": 0,
-      "detail": "Открыто предприятие mayak-stroy · два места",
+      "action": "",
+      "coins": 5,
+      "detail": "Строительство +3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -184,9 +184,9 @@
       "staff": true,
       "local": false,
       "last": 6,
-      "action": "work",
-      "coins": 10,
-      "detail": "Работа",
+      "action": "",
+      "coins": 15,
+      "detail": "энергия −1, еда +4",
       "firm": "iga-bakery",
       "skills": [
         "baker"
@@ -194,6 +194,68 @@
     }
   },
   "news": [
+    {
+      "turn": 6,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 6,
+      "text": "EvgenyZubkovv · строительство +3",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
+    {
+      "turn": 6,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 6,
+      "text": "Igaresha · энергия −1, еда +4",
+      "uid": "112909265",
+      "site": "farmer",
+      "plot": "A3"
+    },
+    {
+      "turn": 6,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 6,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 6,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 6,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 6,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 6,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 6,
       "text": "EvgenyZubkovv · Открыто предприятие mayak-stroy · два места · Строитель",
@@ -500,66 +562,9 @@
       "text": "Соня · занятие 1 из 2",
       "uid": "n6",
       "site": "teacher"
-    },
-    {
-      "turn": 1,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 1,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 1,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
-    },
-    {
-      "turn": 1,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
-    },
-    {
-      "turn": 1,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
-    },
-    {
-      "turn": 1,
-      "text": "Тим открыл стройку приморского маяка.",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 1,
-      "text": "Соня начала учиться строительству.",
-      "uid": "n6",
-      "site": "teacher"
-    },
-    {
-      "turn": 1,
-      "text": "Марк проходит практику по энергетике.",
-      "uid": "n7",
-      "site": "teacher"
-    },
-    {
-      "turn": 1,
-      "text": "Первые восемь жителей основали город на острове.",
-      "uid": "",
-      "site": "square"
     }
   ],
-  "claimed": {
-    "112909265": 8059760504,
-    "116307698": 8063894620
-  },
+  "claimed": {},
   "history": [
     {
       "turn": 1,
@@ -722,6 +727,57 @@
       },
       "boundary": "2026-12-25T06:17:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 6,
+      "at": "2026-12-25T12:32:13Z",
+      "moves": {
+        "112909265": 8059760504,
+        "116307698": 8063894620
+      },
+      "actions": {
+        "116307698": "open mayak-stroy",
+        "112909265": "work"
+      },
+      "production": {
+        "baker": {
+          "completed": 1,
+          "blocked": 0,
+          "used": {
+            "energy": 1
+          },
+          "made": {
+            "food": 4
+          },
+          "missing": {}
+        }
+      },
+      "equipment": {},
+      "change": {
+        "food": 6,
+        "wood": -1,
+        "energy": 1,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {},
+        "collecting": false,
+        "target": 45,
+        "fees": 0,
+        "spent": 0,
+        "available": 0,
+        "reserved": 0
+      },
+      "boundary": "2026-12-25T12:00:00Z",
+      "mode": "tick",
+      "published_boundary": "2026-12-25T12:17:00Z"
     }
   ],
   "recipes": {
@@ -810,16 +866,16 @@
       "owner": "112909265",
       "role": "baker",
       "size": 3,
-      "revenue": 10,
-      "dividends": 2,
+      "revenue": 15,
+      "dividends": 3,
       "plot": "A3"
     },
     "mayak-stroy": {
       "owner": "116307698",
       "role": "builder",
       "size": 3,
-      "revenue": 0,
-      "dividends": 0,
+      "revenue": 5,
+      "dividends": 1,
       "plot": "C4"
     }
   },
@@ -1625,10 +1681,9 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-25T06:17:00Z",
-    "next_boundary": "2026-12-25T12:17:00Z",
-    "period_hours": 4,
-    "legacy_next_boundary": "2026-12-25T12:17:00Z"
+    "last_boundary": "2026-12-25T12:00:00Z",
+    "next_boundary": "2026-12-25T16:00:00Z",
+    "period_hours": 4
   },
   "rejected": {},
   "market": {
@@ -1676,73 +1731,6 @@
     "next": {},
     "forecast": {
       "current": {
-        "turn": 6,
-        "start": {
-          "food": 45,
-          "wood": 20,
-          "energy": 30,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0
-        },
-        "demand": {
-          "energy": 11,
-          "food": 10,
-          "wood": 7
-        },
-        "projects": {},
-        "used": {
-          "energy": 11,
-          "food": 10,
-          "wood": 7
-        },
-        "made": {
-          "food": 16,
-          "wood": 6,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0
-        },
-        "end": {
-          "food": 51,
-          "wood": 19,
-          "energy": 31,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "open mayak-stroy",
-            "role": "builder",
-            "source": "accepted",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
-            }
-          },
-          "112909265": {
-            "action": "work",
-            "role": "baker",
-            "source": "accepted",
-            "inputs": {
-              "energy": 1
-            }
-          }
-        }
-      },
-      "next": {
         "turn": 7,
         "start": {
           "food": 51,
@@ -1781,6 +1769,55 @@
           "food": 55,
           "wood": 21,
           "energy": 37,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0
+        },
+        "risks": [],
+        "entries": {}
+      },
+      "next": {
+        "turn": 8,
+        "start": {
+          "food": 55,
+          "wood": 21,
+          "energy": 37,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 6,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0
+        },
+        "end": {
+          "food": 59,
+          "wood": 23,
+          "energy": 43,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1835,6 +1872,86 @@
     "next_id": 1,
     "knowledge": 0,
     "projects": {},
-    "discoveries": {}
+    "discoveries": {},
+    "tree": {
+      "energy": {
+        "resource": "energy",
+        "threshold": 4,
+        "requires": [],
+        "discoveries": 0,
+        "level": 0,
+        "max_level": 2,
+        "missing": [],
+        "progress": 0
+      },
+      "materials": {
+        "resource": "wood",
+        "threshold": 4,
+        "requires": [],
+        "discoveries": 0,
+        "level": 0,
+        "max_level": 2,
+        "missing": [],
+        "progress": 0
+      },
+      "ecology": {
+        "resource": "food",
+        "threshold": 4,
+        "requires": [],
+        "discoveries": 0,
+        "level": 0,
+        "max_level": 2,
+        "missing": [],
+        "progress": 0
+      },
+      "automation": {
+        "resource": "tools",
+        "threshold": 8,
+        "requires": [
+          "energy",
+          "materials"
+        ],
+        "discoveries": 0,
+        "level": 0,
+        "max_level": 2,
+        "missing": [
+          "energy",
+          "materials"
+        ],
+        "progress": 0
+      },
+      "logistics": {
+        "resource": "ore",
+        "threshold": 8,
+        "requires": [
+          "materials",
+          "ecology"
+        ],
+        "discoveries": 0,
+        "level": 0,
+        "max_level": 2,
+        "missing": [
+          "materials",
+          "ecology"
+        ],
+        "progress": 0
+      },
+      "electronics": {
+        "resource": "chips",
+        "threshold": 8,
+        "requires": [
+          "automation",
+          "logistics"
+        ],
+        "discoveries": 0,
+        "level": 0,
+        "max_level": 2,
+        "missing": [
+          "automation",
+          "logistics"
+        ],
+        "progress": 0
+      }
+    }
   }
 }
