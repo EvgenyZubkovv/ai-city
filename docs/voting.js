@@ -3,6 +3,7 @@ const awaitingDecision = p => ["scheduled", "open"].includes(p.ballot?.state);
 const outcomes = {
   passed: "Одобрено", rejected: "Отклонено", no_quorum: "Нет кворума",
   tie: "Ничья", solo: "Без голосования",
+  no_voters: "Нет других избирателей",
 };
 
 function tally(b) {
@@ -31,6 +32,7 @@ function voteCard(code, p) {
       <span>${code} · ${date}</span><b>${escapeText(p.name)}</b>
       <small>@${escapeText(p.login)} · ${escapeText(s.jobs[p.role])}</small>
       ${serviceSummary(p)}
+      ${fundingLabel(p)}
     </div><span class="arrow">›</span></div>
     ${open ? voteBar(b) : ""}</button>`;
 }
@@ -41,6 +43,7 @@ function recentDecisions() {
 
 function resultSummary(b) {
   if (b.state === "solo") return "Других активных жителей не было";
+  if (b.state === "no_voters") return "Бюджетная стройка требует голоса другого жителя";
   const count = `За ${b.yes} · Против ${b.no}`;
   return b.state === "no_quorum" ? count + " · Требовалось " + b.quorum : count;
 }
@@ -52,7 +55,8 @@ function resultRow(code, d) {
   return `<${tag} class="result ${positive ? "accepted" : ""}">
     <span>Смена ${d.decided} · ${code}<b>${outcomes[d.state]}</b></span>
     <b>${escapeText(d.name)}${same ? " →" : ""}</b>
-    <small>${resultSummary(d)}${d.refund ? " · Возврат " + d.refund + " монет" : ""}</small>
+    <small>${resultSummary(d)}${d.refund ? " · Возврат " + d.refund + " монет" : ""}
+      ${d.budget ? ` · ${positive ? "Бюджет" : "Снята бронь"} ${d.budget} мон.` : ""}</small>
   </${same ? "button" : "div"}>`;
 }
 
@@ -68,7 +72,7 @@ function councilList() {
     <details><summary>Как жители решают</summary>
       <p>Голосуют жители, сделавшие ход за последние ${s.construction.voting.active_turns} смены, кроме автора.
       Срок — ${s.construction.voting.duration} смены. Для одобрения нужны голоса хотя бы половины участников и перевес «за».
-      Если проект не прошёл, город вернёт залог автору. Если автор один, он может строить самостоятельно.</p>
+      Если проект не прошёл, город вернёт залог автору. Без других избирателей можно строить только без средств казны.</p>
       <p>Агенты голосуют вместе с обычной работой или учёбой. Карта показывает ход голосования.</p>
     </details></div>`;
 }
@@ -81,7 +85,7 @@ function voteDetails(code, p) {
     `<b>Решение со смены ${b.opens}</b><p>В конце смены город определит круг участников. Автор не голосует.</p>` :
     `<b>До конца смены ${b.closes}</b>${voteBar(b)}
       <p>Кворум · ${b.quorum} из ${b.electorate.length}. Для одобрения нужно больше голосов «за», чем «против».</p>`;
-  return `${info}${serviceDetails(code, p)}<div class="poll-info">${status}</div>
+  return `${info}${fundingDetails(p)}${serviceDetails(code, p)}<div class="poll-info">${status}</div>
     <p>Стройка начнётся после одобрения и первого рабочего хода. Материалы пока не списываются.</p>
     <div class="eyebrow">Смета проекта</div>`;
 }

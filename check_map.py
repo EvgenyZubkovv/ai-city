@@ -18,6 +18,7 @@ def check(browser, width):
     del state["land"]  # Pages can deploy before the initial sync.
     del state["construction"], state["initiatives"]
     del state["market"]
+    del state["treasury"]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -38,7 +39,7 @@ def check(browser, width):
 
     def refresh():
         state["revision"] += 1
-        if page.is_visible("#market-dialog"):
+        if page.is_visible("dialog[open]"):
             page.evaluate("load()")  # Periodic refresh while the modal covers the controls.
         else:
             page.click("#refresh")
@@ -51,6 +52,7 @@ def check(browser, width):
     assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
     assert page.is_hidden("#initiatives")
     assert page.is_hidden("#market")
+    assert page.is_hidden("#treasury")
     assert page.is_hidden("#council")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
@@ -305,6 +307,44 @@ def check(browser, width):
     assert "request tools 4 3" in page.inner_text("#request-preview")
     page.keyboard.press("Escape")
     assert page.is_hidden("#market-dialog")
+    # Treasury holds are immediate, payroll and taxes appear only at close.
+    page.click("#treasury")
+    assert "нет бюджетных строек" in page.inner_text("#accounts")
+    assert page.inner_text("#available") == str(state["treasury"]["available"])
+    assert state["treasury"]["available"] >= 9
+    page.keyboard.press("Escape")
+    city.accept(state, [post(3, "fund propose teacher F3 Школа", 9, 900)])
+    refresh()
+    page.click("#treasury")
+    assert "резерв 9" in page.inner_text(".grant-row")
+    assert page.evaluate('Object.keys(s.claimed).join() === "3"')
+    page.click(".grant-row")
+    assert page.is_hidden("#treasury-dialog")
+    assert "Из казны · 9" in page.inner_text("#detail .grant-info")
+    city.resolve(state, "2026-01-01T16:00:00Z")
+    refresh()
+    page.click("#council")
+    assert "Из казны · 9" in page.inner_text("#feed .vote-card")
+    city.accept(state, [post(4, "vote F3 yes", 10, 901), post(5, "vote F3 yes", 10, 902)])
+    city.resolve(state, "2026-01-01T17:00:00Z")
+    refresh()
+    page.click('#feed .result[data-plot="F3"]')
+    page.click("#detail [data-treasury]")
+    assert "Взнос 2" in page.inner_text("#fiscal-details")
+    city.accept(state, [post(3, "build F3", 11, 903)])
+    city.resolve(state, "2026-01-01T18:00:00Z")
+    refresh()
+    assert "Выплачено 3 из 9" in page.inner_text(".grant-row")
+    assert "Оплата труда 3" in page.inner_text("#fiscal-details")
+    page.click('[data-period="9"]')
+    assert "В резерв 9" in page.inner_text("#fiscal-details")
+    assert page.evaluate('["treasury-dialog","accounts","fiscal-turns"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.keyboard.press("Escape")
+    page.click("[data-tab=plots]")
+    page.click('#feed [data-plot="C3"]')
+    page.click("#detail [data-treasury]")
+    assert "Смена 11" in page.inner_text("#fiscal-details")
+    page.click("#treasury-dialog .close")
     assert page.evaluate('["detail","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
