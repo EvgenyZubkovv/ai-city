@@ -3,6 +3,7 @@ import re
 
 import technology
 import treasury
+import mastery
 import voting
 from construction import TITLE
 
@@ -136,6 +137,7 @@ def settle(s, initial, log):
                 sc["knowledge"] -= draw
                 p["used"] += draw
                 p["progress"] += points
+                mastery.note(s, uid, "research", points)
                 p["contributors"][uid] = p["contributors"].get(uid, 0) + points
                 result["points"] = result.get("points", 0) + points
                 result["draw"] = result.get("draw", 0) + draw
@@ -152,6 +154,8 @@ def settle(s, initial, log):
         if outcome == "discovered":
             text = "Открытие"
             p["completed"] = turn
+            for uid in dict.fromkeys([p["author"], *p["contributors"]]):
+                mastery.note(s, uid, "discovery", 3, active=False)
             sc["discoveries"][code] = sc["projects"].pop(code)
             result.update(grant=p["grant"], private=sum(p["pledges"].values()))
         elif outcome not in ("research", "passed"):

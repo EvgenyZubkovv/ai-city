@@ -104,6 +104,7 @@ def process(s, uid, name, cmd, plan=None):
 
 
 def accept(s, comments):
+    before = len(s["claimed"])
     for c in sorted(comments, key=lambda x: x["id"]):
         u = c.get("user") or {}
         if u.get("type") != "User" or not isinstance(u.get("id"), int):
@@ -127,6 +128,8 @@ def accept(s, comments):
         else:
             s.setdefault("rejected", {})[uid] = c["id"]
             log(s, f"{name} · заявка #{c['id']} отклонена. Проверьте условия и подайте другую.")
+    if "mastery" in s and len(s["claimed"]) != before:
+        mastery.publish(s)
 
 
 def resolve(s, now, *, projection=None):
@@ -141,16 +144,16 @@ def resolve(s, now, *, projection=None):
     gathered = set()
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
-    teachers = [(uid, p) for uid, p in active if p["role"] == "teacher" and p["level"] == 2
-                and not p["action"].startswith(PROJECT_ACTIONS)
-                and not p["action"].startswith("talent ")]
-    mentoring = bool(teachers)
+    def on_duty(p):
+        return p["action"] != "close" and not p["action"].startswith(PROJECT_ACTIONS + ("talent ",))
+
+    working = [(uid, p) for uid, p in active if on_duty(p)]
+    mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
+    mentors = mastery.mentors(s, working)
     builders, makers, crews = [], [], []
     for uid, p in active:
         role = p["role"]
-        if p["action"].startswith("talent "):
-            continue
-        if p["action"] == "close" or p["action"].startswith(PROJECT_ACTIONS):
+        if not on_duty(p):
             if p["action"].startswith("build "):
                 crews.append((uid, p))
             continue
@@ -165,13 +168,11 @@ def resolve(s, now, *, projection=None):
             site = "teacher"
             if not p["local"]:
                 mastery.note(s, uid, "lesson", 1, active=True)
+            mentor = mentors.get(uid)
             if graduated:
-                teaching_uids = [teacher_uid for teacher_uid, teacher in teachers
-                                 if not teacher["local"]]
-                mastery.award_diploma(s, uid, role, teaching_uids)
-            for teacher_uid, teacher in teachers:
-                if not teacher["local"]:
-                    mastery.note(s, teacher_uid, "teaching", 1, active=True, student=uid)
+                mastery.award_diploma(s, uid, role, (mentor,) if mentor else ())
+            if mentor:
+                mastery.note(s, mentor, "teaching", 1, student=uid)
         elif role in s["recipes"]:
             makers.append((uid, p))
             continue
@@ -182,7 +183,8 @@ def resolve(s, now, *, projection=None):
             text = science.work(s, p)
             worked[uid] = True
             site = "teacher"
-            pay(s, p)
+            pay(s, p, uid)
+            mastery.note(s, uid, "work", 1)
         else:
             site = role
             worked[uid] = True
@@ -194,7 +196,7 @@ def resolve(s, now, *, projection=None):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
-                amount += mastery.output_bonus(p)
+                amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
                 record_delivery(s, p, {key: amount})
                 if amount:
@@ -214,6 +216,7 @@ def resolve(s, now, *, projection=None):
     for uid, p in makers:
         success, text = make(s, p, available, production, mastery.output_bonus(p))
         if success:
+            mastery.bonus(p, "hands", apply=True)
             pay(s, p, uid)
             inputs, outputs = flows(s["recipes"][p["role"]])
             mastery.note_production(s, uid, 1 + len(inputs), list(outputs))
@@ -237,7 +240,6 @@ def resolve(s, now, *, projection=None):
     spent = {}
     for uid, p in sorted(builders, key=lambda pair: not pair[1]["staff"]):
         cost = 3 if p["staff"] else 1
-        bonus = mastery.construction_bonus(p)
         # Only full crews use equipment, and only from the previous shift.
         equipment = []
         if p["staff"]:
@@ -257,6 +259,7 @@ def resolve(s, now, *, projection=None):
                 available[key] -= 1
                 r[key] -= 1
                 spent[key] = spent.get(key, 0) + 1
+            bonus = mastery.bonus(p, "back", apply=True)
             s["progress"] += cost + bonus
             pay(s, p, uid)
             mastery.note(s, uid, "construction", cost + bonus, active=True)
@@ -273,6 +276,7 @@ def resolve(s, now, *, projection=None):
     if projection:
         for code, result in services.items():
             projection.charge(result["uid"], loads[code], result.get("missing", {}), hungry)
+    mastery.pay_bonuses(s)
     ledger.collect()
     deliveries = market.resolve(s, services, log)
     effects = technology.produce(s, gathered, production, services)
@@ -282,7 +286,7 @@ def resolve(s, now, *, projection=None):
         start[key] = 0
     decisions = voting.settle(s, log)
     for uid, p in active:
-        if not p["local"] and p["action"].startswith("vote "):
+        if not p["local"] and p["action"].startswith(("vote ", "elect ")):
             mastery.note(s, uid, "vote", 1, active=True)
     for code, decision in decisions.items():
         if decision["state"] in ("passed", "solo"):
@@ -295,14 +299,11 @@ def resolve(s, now, *, projection=None):
         s["progress"] -= 24
         s["built"] += 1
     actions = {uid: p["action"] for uid, p in active if not p["local"]}
-    experience = mastery.finish(s, turn, actions)
     capacity(s)
     refresh(s)
     event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                  production=production, equipment=spent,
                  change={k: r[k] - start[k] for k in r})
-    if experience:
-        event["mastery"] = experience
     s["history"].append(event)
     if works:
         s["history"][-1]["construction"] = works
@@ -327,6 +328,10 @@ def resolve(s, now, *, projection=None):
     civic = governance.settle(s, log)
     if civic:
         s["history"][-1]["governance"] = civic
+    mastery.community(s, civic_work, policy, civic)
+    experience = mastery.finish(s, turn, actions)
+    if experience:
+        event["mastery"] = experience
     planning.rollover(s)
     del s["history"][:-28]
     for p in people.values():

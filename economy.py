@@ -27,7 +27,7 @@ COMMAND = re.compile(
     rf"|{science.COMMANDS}"
     rf"|{future.DEVELOP}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
-    rf"|talent (?:{mastery.TALENT_PATTERN})"
+    rf"|talent (?:{mastery.TALENT_PATTERN})|ranking (?:on|off)"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
     rf"(?: /idea ([^\r\n]*))?"
@@ -104,6 +104,7 @@ def release(s, uid):
     if key:
         close_firm(s, key)
     del s["people"][uid]
+    mastery.update_crown(s)
     return key
 
 
@@ -125,6 +126,9 @@ def order(s, uid, p, cmd):
         return
     if verb == "work":
         return "Работа" if role else None
+    if verb == "ranking" and role and not p["local"]:
+        p["ranked"] = params[0] == "on"
+        return "В рейтинге" if p["ranked"] else "Вне рейтинга"
     if verb == "talent":
         return mastery.choose(s, p, params[0]) if len(params) == 1 else None
     if verb == "vote":
@@ -148,6 +152,7 @@ def order(s, uid, p, cmd):
         close_firm(s, owner)
         return f"Закрыто предприятие {owner}"
     if verb == "expand" and owner and p["coins"] >= UPGRADE:
+        firms[owner].setdefault("staff_record", firms[owner]["size"])
         firms[owner]["size"] += 1
         land.refresh(s)
         p["coins"] -= UPGRADE

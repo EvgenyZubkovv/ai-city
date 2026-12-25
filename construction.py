@@ -164,7 +164,8 @@ def resolve(s, crews, hungry, production, log, *, projection=None):
             if cost:
                 report[code]["spent"] = cost.copy()
             base_points = min(contribution(p), work - partial)
-            bonus = min(mastery.construction_bonus(p), work - partial - base_points)
+            room = work - partial - base_points
+            bonus = min(mastery.bonus(p, "back", apply=True), room) if room else 0
             points = base_points + bonus
             p["coins"] += base_points
             project["progress"] += points
@@ -187,7 +188,7 @@ def resolve(s, crews, hungry, production, log, *, projection=None):
                 project["completed"] = s["turn"]
                 report[code]["completed"] = True
                 p["detail"] += f' · открыт объект «{project["name"]}», +1 место · {s["jobs"][project["role"]]}'
-                for member in project["contributors"]:
+                for member in dict.fromkeys([project["author"], *project["contributors"]]):
                     mastery.note(s, member, "object_complete", 5, active=False,
                                  first=["object"] if member == uid else None)
         log(s, p["name"] + " · " + p["detail"], uid, "builder", code)

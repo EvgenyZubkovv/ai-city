@@ -45,6 +45,30 @@ class LoopTest(unittest.TestCase):
     def run_turn(self, **kwargs):
         return r.run(dict(CFG, **kwargs), self.m, self.save)
 
+    def test_talent_and_idea_can_be_same_move_with_consent(self):
+        self.s["people"]["42"] = dict(city.person("Tester-42", "builder"), xp=24,
+                                       mastery_level=2, talent_points=1)
+        city.migrate(self.s)
+        self.model.return_value = dict(action="talent back", idea="new Защита побережья")
+        self.run_turn(mastery=True, future=True)
+        self.gh.post.assert_called_once_with("/city 1 talent back /idea new Защита побережья")
+        context = self.model.call_args.args[1]["mastery"]
+        self.assertEqual(context["progress"]["target"], 52)
+        city.accept(self.s, self.comments)
+        self.assertEqual(self.s["people"]["42"]["talents"], {"back": 1})
+        self.assertEqual(self.s["future"]["submissions"]["42"]["action"], "new")
+
+    def test_no_permanent_choice_without_consent_or_current_rules(self):
+        self.s["people"]["42"] = dict(city.person("Tester-42", "builder"), talent_points=1)
+        self.model.return_value = dict(action="talent back")
+        for consent in (False, True):
+            if consent:
+                del self.s["mastery"]
+            with self.assertRaises(ValueError):
+                r.run(dict(CFG, mastery=consent), {}, self.save)
+            self.assertIsNone(self.model.call_args.args[1]["mastery"])
+        self.gh.post.assert_not_called()
+
     def test_life(self):
         for turn, action in enumerate(["join farmer", "work", "open farm", "expand"], 1):
             self.model.return_value = dict(action=action, character="Фермер", goal="Ферма",
@@ -261,6 +285,9 @@ class BoundaryTest(unittest.TestCase):
         api.return_value["id"] = 42
         r.main()
         self.assertEqual(r.read(config), CFG)
+        with patch.object(r.sys, "argv", ["resident.py", "allow-mastery"]):
+            r.main()
+        self.assertEqual(r.read(config), dict(CFG, mastery=True))
         self.assertEqual(journal.read_bytes(), before)
         schedule.assert_not_called()
 

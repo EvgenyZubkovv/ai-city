@@ -239,6 +239,11 @@ class ResearchTest(unittest.TestCase):
         self.assertEqual(self.sc["knowledge"], 1)
         self.assertEqual(self.sc["discoveries"]["S-1"], p)
         self.assertEqual(sum(p["contributors"].values()), 12)
+        self.assertEqual(row["mastery"]["1"]["sources"]["research"], 3)
+        for uid in ("1", "2"):
+            self.assertEqual(row["mastery"][uid]["sources"]["discovery"], 3)
+        self.assertEqual(sum(h.get("mastery", {}).get("1", {}).get("sources", {}).get("discovery", 0)
+                             for h in self.s["history"]), 3)
         self.assertIn("Открытие · S-1", city.board(self.s))
         self.send(1, IDEA, False)
         self.send(2, "pledge S-1 1", False)
