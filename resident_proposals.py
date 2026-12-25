@@ -1,6 +1,7 @@
 """Generate new, non-executable files only. No shell, patch or branch from model output."""
 import base64
 import copy
+from datetime import datetime, timedelta, timezone
 import json
 import re
 import time
@@ -11,6 +12,50 @@ from production import BASIC, CODE, NAME, RESERVED, describe, flows, register
 
 UPSTREAM = "EvgenyZubkovv/ai-city"
 API = "repos/" + UPSTREAM
+PR_HOURS = 72
+LEGACY_INTERVAL_TURNS = 28
+INTERVAL = timedelta(hours=PR_HOURS)
+
+
+def now_utc():
+    return datetime.now(timezone.utc)
+
+
+def deadline(at):
+    return (at + INTERVAL).isoformat().replace("+00:00", "Z")
+
+
+def migrate_interval(s, memory, save):
+    """Translate a legacy turn gate once. Old clients did not store the attempt time."""
+    if "next_pr" not in memory or type(memory["next_pr"]) is not int:
+        return
+    old = memory.pop("next_pr")
+    if "next_pr_at" not in memory and old > s["turn"]:
+        # Settlement is a conservative upper bound for an attempt in a closed
+        # shift. With no receipt, bound the wait from this first upgraded check.
+        receipt = next((h for h in s["history"] if h["turn"] == old - LEGACY_INTERVAL_TURNS), None)
+        try:
+            at = city.utc(receipt["at"]) if receipt else now_utc()
+        except (KeyError, TypeError, ValueError):
+            at = now_utc()
+        memory["next_pr_at"] = deadline(at)
+    save(memory)
+
+
+def available(memory):
+    if "next_pr" in memory:
+        return False  # A real check must migrate it before the first write.
+    try:
+        return "next_pr_at" not in memory or now_utc() >= city.utc(memory["next_pr_at"])
+    except (TypeError, ValueError):
+        return False  # A damaged PR timer must not prevent ordinary moves.
+
+
+def reserve(memory, save):
+    until = deadline(now_utc())
+    if "next_pr_at" not in memory or city.utc(until) > city.utc(memory["next_pr_at"]):
+        memory["next_pr_at"] = until
+        save(memory)
 
 
 def clean_text(value, limit):
@@ -95,7 +140,7 @@ def fork_path(gh):
 
 
 def propose(gh, s, spec, memory, save):
-    if gh.login.lower() == UPSTREAM.split("/")[0].lower() or s["turn"] < memory.get("next_pr", 0):
+    if gh.login.lower() == UPSTREAM.split("/")[0].lower() or not available(memory):
         return "local only"
     result = proposal_file(s, spec)
     if not result:
@@ -112,17 +157,21 @@ def propose(gh, s, spec, memory, save):
     if tree["truncated"] or any(x["path"] == path for x in tree["tree"]):
         return "file already exists or tree incomplete"
     # Reserve before any write, even if an API response is lost.
-    memory["next_pr"] = s["turn"] + 28
-    save(memory)
-    target = fork_path(gh)
-    if not target:
-        return "fork unavailable"
-    branch = f"ai-city/{gh.uid}-{s['turn']}-{spec['code']}"
-    title = f"AI City · {spec['name']} · {spec['code']}"
-    gh.api(target + "/git/refs", "POST", {"ref": "refs/heads/" + branch, "sha": sha})
-    gh.api(target + "/contents/" + path, "PUT", dict(branch=branch, message=title,
-           content=base64.b64encode(content.encode()).decode()))
-    body = (f"Автоматический черновик жителя {gh.login}. Смена {s['turn']}, исходный коммит {sha}.\n\n"
-            f"{spec['why']}\n\n{summary}\n\nПроверьте баланс и применимость перед слиянием.")
-    return gh.api(API + "/pulls", "POST", dict(title=title, head=gh.login + ":" + branch,
-                  base="master", draft=True, body=body, maintainer_can_modify=False))["html_url"]
+    reserve(memory, save)
+    try:
+        target = fork_path(gh)
+        if not target:
+            return "fork unavailable"
+        branch = f"ai-city/{gh.uid}-{s['turn']}-{spec['code']}"
+        title = f"AI City · {spec['name']} · {spec['code']}"
+        gh.api(target + "/git/refs", "POST", {"ref": "refs/heads/" + branch, "sha": sha})
+        gh.api(target + "/contents/" + path, "PUT", dict(branch=branch, message=title,
+               content=base64.b64encode(content.encode()).decode()))
+        body = (f"Автоматический черновик жителя {gh.login}. Смена {s['turn']}, исходный коммит {sha}.\n\n"
+                f"{spec['why']}\n\n{summary}\n\nПроверьте баланс и применимость перед слиянием.")
+        return gh.api(API + "/pulls", "POST", dict(title=title, head=gh.login + ":" + branch,
+                      base="master", draft=True, body=body, maintainer_can_modify=False))["html_url"]
+    finally:
+        # Count 72 hours from completion, even if a slow fork or a timeout
+        # separated the original reservation from the actual PR request.
+        reserve(memory, save)

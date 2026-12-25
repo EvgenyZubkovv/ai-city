@@ -27,24 +27,24 @@ def play(s, moves):
 def campaign(g, phase, a, b):
     moves = {a: "work", b: "work"}
     e = g["election"]
-    if phase in (0, 31, 37):
+    if phase in (0, 45, 51):
         moves[a] = "candidate metal 6"
-    if phase in (31, 34, 42):
+    if phase in (45, 48, 56):
         moves[b] = "candidate food 20"
-    if phase in (2, 33, 39):
+    if phase in (2, 47, 53):
         moves[b] = f'elect {e["id"]} {a}'
-    if phase in (33, 36, 44):
-        choice = "none" if phase == 36 else b
+    if phase in (47, 50, 58):
+        choice = "none" if phase == 50 else b
         moves[a] = f'elect {e["id"]} {choice}'
     if phase == 3:
         moves[a] = "mayor reserve 6"
     if phase == 5:
         moves[a] = "mayor reserve 0"
-    if phase == 40:
+    if phase == 54:
         moves[b] = f'recall {g["mayor"]["election"]}'
-    if phase == 41:
+    if phase == 55:
         moves[b] = f'vote {g["recall"]["id"]} yes'
-    if 45 <= phase <= 48:
+    if 59 <= phase <= 62:
         del moves[b]
     return moves
 
@@ -63,7 +63,8 @@ def check(initial):
     control = deepcopy(s)
     totals = Counter()
     for i in range(500):
-        phase = i % 50
+        # Ten warm-up shifts followed by seven full campaigns, including a 42-shift term.
+        phase = (i - 10) % 70 if i >= 10 else -1
         moves = campaign(s["governance"], phase, *actors)
         play(control, {k: "work" for k in moves})
         comments, due = play(s, moves)
@@ -81,14 +82,14 @@ def check(initial):
             assert mayor["uid"] in s["people"]
             assert mayor["reserve"] == (6 if phase in (3, 4) else 0)
         else:
-            assert phase not in (2, 3, 4, 5, 39, 44)
+            assert phase not in (2, 3, 4, 5, 53, 58)
         for key in ("stock", "firms", "built", "progress", "market", "treasury", "laws", "clock"):
             assert s[key] == control[key], (i, key)
         for uid, p in s["people"].items():
             for field in ("coins", "role", "level", "firm", "skills"):
                 assert p[field] == control["people"][uid][field], (i, field)
         assert min(s["stock"].values()) >= 0
-    assert totals == dict(elected=30, tie=10, none=10, expired=10, recalled=10, inactive=10)
+    assert totals == dict(elected=21, tie=7, none=7, expired=7, recalled=7, inactive=7)
     print("500 shifts and retries, work-only control matches all accounts and production", dict(totals))
 
 

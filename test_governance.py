@@ -1,5 +1,6 @@
 """City hall from public comment to settlement. No live accounts or network."""
 from copy import deepcopy
+from datetime import timedelta
 import json
 from types import SimpleNamespace
 import unittest
@@ -58,7 +59,7 @@ class GovernmentTest(unittest.TestCase):
     def test_two_residents_no_self_vote_and_login_change(self):
         self.nominations()
         e = self.g["election"]
-        self.assertEqual((e["opens"], e["closes"], e["electorate"]), (3, 4, ["2"]))
+        self.assertEqual((e["opens"], e["closes"], e["electorate"]), (3, 5, ["2"]))
         self.send(1, "elect E-1 1", False)
         self.send(2, "elect E-2 1", False)
         self.send(2, "elect E-1 8", False)
@@ -67,13 +68,43 @@ class GovernmentTest(unittest.TestCase):
         result = self.close()["election"]
         self.assertEqual(result["counts"], {"1": 1, "none": 0})
         m = self.g["mayor"]
-        self.assertEqual((m["uid"], m["starts"], m["ends"]), ("1", 4, 31))
+        self.assertEqual((m["uid"], m["starts"], m["ends"]), ("1", 4, 45))
         self.send(2, "mayor reserve 3", False, login="Tester-1")
         self.send(1, "mayor reserve 3", login="New-Login")
         self.assertEqual(m["reserve"], 0)
         self.close()
         self.assertEqual((m["login"], m["reserve"]), ("New-Login", 3))
         self.assertIn("Мэр New-Login", city.board(self.s))
+
+    def test_vote_on_third_shift_of_ballot_and_full_week_term(self):
+        self.nominations()
+        self.close()
+        self.close()
+        self.send(2, "elect E-1 1")
+        self.close()
+        m = self.g["mayor"]
+        self.assertEqual((m["starts"], m["ends"]), (6, 47))
+        self.assertEqual((m["ends"] - m["starts"] + 1) * city.PERIOD, timedelta(days=7))
+
+    def test_already_announced_election_and_term_keep_their_endpoints(self):
+        self.nominations()
+        self.g["rules"].update(voting=2, term=28)
+        self.g["election"]["closes"] = 4
+        self.s["construction"]["voting"]["duration"] = 2
+        existing = deepcopy(self.g["election"])
+        city.migrate(self.s)
+        self.assertEqual(self.g["election"], existing)
+        self.assertEqual(self.g["rules"]["voting"], 3)
+        self.assertEqual(self.s["construction"]["voting"]["duration"], 3)
+        self.send(2, "elect E-1 1")
+        self.close()
+        self.g["rules"]["term"] = 28
+        self.g["mayor"]["ends"] = 31
+        existing = deepcopy(self.g["mayor"])
+        city.migrate(self.s)
+        city.migrate(self.s)
+        self.assertEqual(self.g["rules"]["term"], 42)
+        self.assertEqual(self.g["mayor"], existing)
 
     def test_unknown_roles_invalid_limits_bots_and_no_solo(self):
         self.add(3, level=0, staff=False)
@@ -129,6 +160,7 @@ class GovernmentTest(unittest.TestCase):
     def test_no_quorum_and_against_all(self):
         self.nominations()
         self.close()
+        self.assertNotIn("election", self.close())
         self.assertEqual(self.close()["election"]["state"], "no_quorum")
         self.nominations()
         self.send(2, "elect E-1 1", False)
@@ -167,6 +199,7 @@ class GovernmentTest(unittest.TestCase):
         self.close()
         self.send(1, "join teacher")
         self.send(2, "elect E-2 1", False)
+        self.assertNotIn("election", self.close())
         self.assertIsNone(self.close()["election"]["winner"])
         self.assertIsNone(self.g["mayor"])
 
@@ -175,14 +208,14 @@ class GovernmentTest(unittest.TestCase):
         self.send(1, "mayor reserve 7", False)
         self.send(1, "mayor reserve 6")
         self.close()
-        for _ in range(26):
+        for _ in range(40):
             self.send(1, "work")
             self.close()
         self.s["stock"]["metal"] = 6
         self.send(1, "mayor reserve 0", False)
         self.send(2, "candidate food 8", False)
         m = self.close()["term"]
-        self.assertEqual((m["reason"], m["finished"], m["achieved"]), ("expired", 31, True))
+        self.assertEqual((m["reason"], m["finished"], m["achieved"]), ("expired", 45, True))
         self.assertIsNone(self.g["mayor"])
         self.send(1, "mayor reserve 3", False)
         self.send(2, "candidate food 8")
@@ -202,7 +235,7 @@ class GovernmentTest(unittest.TestCase):
     def test_recall_needs_time_to_act_before_expiry(self):
         m = self.elect("energy 9")
         self.send(1, "mayor reserve 1", False)
-        while self.s["turn"] < m["ends"] - 3:
+        while self.s["turn"] < m["ends"] - 4:
             self.send(1, "work")
             self.close()
         self.assertTrue(resident.civic_context(self.s, "2")["can_recall"])
@@ -256,6 +289,7 @@ class GovernmentTest(unittest.TestCase):
         self.close()
         self.send(2, "vote R-1 yes")
         self.close()
+        self.assertNotIn("recall", self.close())
         self.assertEqual(self.close()["recall"]["state"], "minority")
         self.assertTrue(self.g["mayor"])
         self.send(2, "recall E-1")

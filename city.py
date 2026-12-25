@@ -7,7 +7,8 @@ import sys
 
 STATE = Path(".world/state.json")
 BOARD = STATE.with_name("CITY.md")
-PERIOD = dt.timedelta(hours=6)
+PERIOD = dt.timedelta(hours=4)
+OLD_PERIOD = dt.timedelta(hours=6)
 MIN_SHIFT = dt.timedelta(hours=1)
 ANCHOR = dt.datetime(1970, 1, 1, 0, 17, tzinfo=dt.timezone.utc)
 JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
@@ -288,17 +289,56 @@ def stamp(value):
     return value.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def boundary(now):
-    """Latest 00:17, 06:17, 12:17 or 18:17 UTC, including the previous UTC day."""
-    return now - (now - ANCHOR) % PERIOD
+def boundary(now, period=PERIOD):
+    """Latest fixed UTC slot, including the previous UTC day."""
+    return now - (now - ANCHOR) % period
 
 
-def shift_clock(last, opened):
+def shift_clock(last, opened, period=PERIOD):
     # A very late recovery must leave at least an hour for the next shift.
-    due = last + PERIOD
+    due = last + period
     if opened and due - opened < MIN_SHIFT:
-        due += PERIOD
-    return dict(last_boundary=stamp(last), next_boundary=stamp(due))
+        due += period
+    clock = dict(last_boundary=stamp(last), next_boundary=stamp(due))
+    if period == PERIOD:
+        clock["period_hours"] = PERIOD // dt.timedelta(hours=1)
+    return clock
+
+
+def read_clock(s, opened, now):
+    """Validate the saved pair on its own grid before switching the open shift."""
+    if "clock" not in s:
+        return shift_clock(boundary(opened or now), opened)
+    clock = s["clock"]
+    last = utc(clock["last_boundary"])
+    legacy = "period_hours" not in clock or "legacy_next_boundary" in clock
+    period = OLD_PERIOD if legacy else PERIOD
+    expected = shift_clock(last, opened, period)
+    if last != boundary(last, period):
+        raise ValueError("Invalid shift boundary")
+    if opened:
+        slot = boundary(opened, period)
+        if last not in (slot, slot + period):
+            # An explicit early close can consume a transition deadline up to
+            # eight hours ahead. Require its matching settlement receipt.
+            receipt = s["history"][-1] if s["history"] else {}
+            if (legacy or last != slot + 2 * PERIOD or receipt.get("mode") != "close"
+                    or receipt.get("boundary") != stamp(last) or receipt.get("at") != s["opened"]):
+                raise ValueError("Inconsistent shift opening")
+    if legacy:
+        # Never shorten a published six-hour shift. Keep its actual last slot
+        # and round 06:17/18:17 up once. Drop the marker on settlement.
+        due = utc(expected["next_boundary"])
+        aligned = boundary(due)
+        if aligned < due:
+            aligned += PERIOD
+        migrated = shift_clock(last, opened)
+        migrated.update(legacy_next_boundary=stamp(due), next_boundary=stamp(aligned))
+        if clock == expected or clock == migrated:
+            return migrated
+    elif clock == expected:
+        return clock
+    raise ValueError("Inconsistent shift clock. Check world-state before settling.")
 
 
 def advance(s, comments, mode, checked_at):
@@ -308,15 +348,9 @@ def advance(s, comments, mode, checked_at):
     now = utc(checked_at)
     latest = boundary(now)
     opened = utc(s["opened"]) if s["opened"] else None
-    if "clock" not in s:
-        # Anchor legacy saves to the last real close, not the time of this migration.
-        s["clock"] = shift_clock(boundary(opened or now), opened)
-    clock = s["clock"]
+    clock = s["clock"] = read_clock(s, opened, now)
     last = utc(clock["last_boundary"])
     due = utc(clock["next_boundary"])
-    if (last != boundary(last) or clock != shift_clock(last, opened)
-            or (opened and not boundary(opened) <= last <= boundary(opened) + PERIOD)):
-        raise ValueError("Inconsistent shift clock. Check world-state before settling.")
 
     migrate(s)
     turn = s["turn"]
@@ -344,6 +378,7 @@ def advance(s, comments, mode, checked_at):
         s["clock"] = shift_clock(target, now)
     current = s["clock"]
     return (f'utc={stamp(now)} mode={mode} turn={turn} claims={claims} '
+            f'period_hours={current["period_hours"]} legacy_due={clock.get("legacy_next_boundary", "-")} '
             f'previous={stamp(last)} due={stamp(due)} '
             f'decision={"close" if target is not None else "skip"} reason={reason} '
             f'late_seconds={max(0, int((now - due).total_seconds()))} '

@@ -7,7 +7,7 @@ LAW_ID = r"[Ll]-[1-9][0-9]{0,15}"
 RECALL_ID = r"[Rr]-[1-9][0-9]{0,15}"
 SCIENCE_ID = r"[Ss]-[1-9][0-9]{0,15}"
 COMMAND = rf"vote(?: (?:{PLOT_CODE}|{LAW_ID}|{RECALL_ID}|{SCIENCE_ID}) (?:yes|no)){{1,5}}"
-RULES = dict(active_turns=4, duration=2)
+RULES = dict(active_turns=4, duration=3)
 RESULTS = {"passed": "Одобрено", "solo": "Нет других активных жителей",
            "no_voters": "Нужен голос другого жителя",
            "lapsed": "Срок действия уже истёк",

@@ -132,6 +132,11 @@ def check(browser, width):
     page.click("#reset")
     page.click("#join")
     assert page.is_visible("#resident-chat")
+    assert "1 черновика PR за 72 часа" in page.inner_text("#modal")
+    assert "смена длится 4 часа" in page.inner_text("#modal")
+    assert "за 72 часа" in page.evaluate("residentPrompt('')")
+    page.uncheck("#resident-pr")
+    assert "за 72 часа" not in page.evaluate("residentPrompt('')")
     page.keyboard.press("Escape")
 
     # Keep one plot open across proposal, voting, work, shortage and completion.
@@ -227,10 +232,19 @@ def check(browser, width):
     city.advance(state, [], "tick", "2026-12-24T12:32:00Z")
     refresh()
     assert page.inner_text("#turn") == str(state["turn"])
-    assert "22:17" in page.inner_text("#clock-label")
-    assert "18:17 UTC" in page.inner_text("#next")
-    assert page.inner_text("#countdown") == "05:45:00"
+    assert "20:17" in page.inner_text("#clock-label")
+    assert "16:17 UTC" in page.inner_text("#next")
+    assert page.inner_text("#countdown") == "03:45:00"
     assert not page.locator("#shift-clock.late").count()
+    # During deployment an explicit old deadline takes precedence over the fallback.
+    clock = state.pop("clock")
+    refresh()
+    assert "16:17 UTC" in page.inner_text("#next")
+    state["clock"] = dict(last_boundary=clock["last_boundary"], next_boundary="2026-12-24T18:17:00Z")
+    refresh()
+    assert "18:17 UTC" in page.inner_text("#next")
+    state["clock"] = clock
+    refresh()
 
     # Only the synthetic city advances. Exploring routes on the map is read-only.
     revision = state["revision"]
@@ -420,6 +434,8 @@ def check(browser, width):
     page.click("#hall")
     assert "Пост мэра свободен" in page.inner_text(".hall-banner")
     page.click("#hall-guide summary")
+    assert "Выдвижение · 2 смены. Голосование · 3 смены." in page.inner_text("#hall-body")
+    assert "Срок нового мэра в сменах · 42" in page.inner_text("#hall-body")
     city.accept(state, [post(1, "candidate metal 6"), post(2, "propose teacher F2"), post(3, "work")])
     city.resolve(state, "2026-01-01T10:00:00Z")
     refresh()
@@ -436,6 +452,7 @@ def check(browser, width):
     city.resolve(state, "2026-01-01T10:00:00Z")
     refresh()
     assert "Мэр @Tester-1" in page.inner_text(".hall-banner")
+    assert "Срок в сменах · 42" in page.inner_text("#hall-body")
     assert page.inner_text("#vote-count") == "0"
     city.accept(state, [post(1, "mayor priority F2", 4), post(2, "recall E-1", 4)])
     city.resolve(state, "2026-01-01T10:00:00Z")

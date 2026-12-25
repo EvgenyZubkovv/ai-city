@@ -11,7 +11,7 @@ from test_clock import legacy
 POLL = timedelta(minutes=15)
 
 
-def check(initial, delays):
+def check(initial, delays, turns=500):
     reference, watched = deepcopy(initial), deepcopy(initial)
     reference.pop("clock", None)
     start = watched["opened"]
@@ -23,7 +23,7 @@ def check(initial, delays):
     at = city.utc(watched["clock"]["next_boundary"]) - POLL
     slots = set()
     checks = 0
-    for shift in range(500):
+    for shift in range(turns):
         due = city.utc(watched["clock"]["next_boundary"])
         comments = []
         if shift:
@@ -69,7 +69,11 @@ def check(initial, delays):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path, nargs="?", help="local copy of pre-migration state.json")
-    path = parser.parse_args().snapshot
+    parser.add_argument("--turns", type=int, default=500, help="settlements per scenario")
+    args = parser.parse_args()
+    if args.turns < 1:
+        parser.error("--turns must be positive")
+    path = args.snapshot
     state = json.loads(path.read_text(encoding="utf-8")) if path else legacy()
-    check(state, [0])
-    check(state, [0, 15, 30, 60, 180, 355, 2970])
+    check(state, [0], args.turns)
+    check(state, [0, 15, 30, 60, 180, 235, 355, 2970], args.turns)

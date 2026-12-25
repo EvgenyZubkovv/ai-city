@@ -273,6 +273,8 @@ class TreasuryTest(unittest.TestCase):
         self.send(1, "leave")
         self.close()
         self.send(1, "join teacher")
+        self.assertNotIn("decisions", self.close())
+        self.assertEqual(self.t["reserved"], 9)
         row = self.close()
         self.assertEqual(row["decisions"]["F1"]["state"], "no_quorum")
         self.assertEqual(row["decisions"]["F1"]["refund"], 0)

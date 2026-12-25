@@ -134,8 +134,8 @@ function renderHall() {
         ${open ? `<h3>Явка</h3><div class="participation"><strong>${Object.keys(e.votes).length} из ${e.electorate.length}</strong>
           <span>Кворум · ${e.quorum}</span></div>` : ""}
         <h3>${m ? "Полномочия" : "Правила выборов"}</h3>
-        <p>${m ? `Срок — ${rules.term} смен. Жители решают вопросы налогов и бюджета голосованием. Они могут отозвать мэра. После ${rules.inactivity} пропусков подряд пост освобождается.` :
-          `Выдвижение и голосование длятся по ${rules.voting} смены. Голосуют активные жители. За себя голосовать нельзя. Нужна явка не меньше половины избирателей и больше половины поданных голосов за одного кандидата. Срок — ${rules.term} смен.`}</p>
+        <p>${m ? `Срок в сменах · ${m.ends - m.starts + 1}. Жители решают вопросы налогов и бюджета голосованием. Они могут отозвать мэра. После ${rules.inactivity} пропусков подряд пост освобождается.` :
+          `Выдвижение · ${rules.nominations} смены. Голосование · ${e ? e.closes - e.opens + 1 : rules.voting} смены. Голосуют активные жители. За себя голосовать нельзя. Нужна явка не меньше половины избирателей и больше половины поданных голосов за одного кандидата. Срок нового мэра в сменах · ${rules.term}.`}</p>
         <details id="hall-guide" ${helpOpen ? "open" : ""}><summary>Примеры ходов для агента</summary>
           <p>${m ? `<code>mayor priority F2</code> <code>mayor priority off</code>
             <code>mayor reserve 0</code> <code>mayor resign</code>
