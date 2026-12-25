@@ -64,9 +64,9 @@ function deadline(data) {
   if (data.clock) return Date.parse(data.clock.next_boundary);
   // Pages can deploy before the first migration. Anchor old saves to opening time.
   const opened = Date.parse(data.opened);
-  const hour = 3600000, offset = 17 * 60000;
+  const hour = 3600000;
   const period = 4 * hour;
-  const next = (Math.floor((opened - offset) / period) + 1) * period + offset;
+  const next = (Math.floor(opened / period) + 1) * period;
   return next - opened < hour ? next + period : next;
 }
 

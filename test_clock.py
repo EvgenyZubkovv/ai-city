@@ -8,9 +8,10 @@ from test_city import post
 
 
 OPENED = "2026-12-24T09:22:49Z"
-LAST = "2026-12-24T08:17:00Z"
-DUE = "2026-12-24T12:17:00Z"
-NEXT = "2026-12-24T16:17:00Z"
+LAST = "2026-12-24T08:00:00Z"
+DUE = "2026-12-24T12:00:00Z"
+OLD_DUE = "2026-12-24T12:17:00Z"
+NEXT = "2026-12-24T16:00:00Z"
 
 
 def move(uid, command, at, turn=2, num=None):
@@ -34,15 +35,18 @@ class ShiftClockTest(unittest.TestCase):
         return city.advance(self.s, comments, mode, at)
 
     def test_six_daily_slots_and_old_deadline_with_two_claims(self):
-        self.s["clock"] = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary=DUE)
+        self.s["clock"] = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary=OLD_DUE)
         pending = deepcopy(self.s["claimed"])
         self.check("2026-12-24T11:00:00Z", "sync")
         saved = deepcopy(self.s)
-        self.assertEqual(self.s["clock"]["legacy_next_boundary"], DUE)
-        self.assertEqual(self.s["clock"]["next_boundary"], DUE)
+        self.assertEqual(self.s["clock"]["legacy_next_boundary"], OLD_DUE)
+        self.assertEqual(self.s["clock"]["next_boundary"], OLD_DUE)
         self.check("2026-12-24T12:16:59Z")
         self.assertEqual(self.s, saved)
-        for i in range(6):
+        self.check(OLD_DUE)
+        self.assertEqual(self.s["history"][-1]["published_boundary"], OLD_DUE)
+        self.assertEqual(self.s["clock"]["last_boundary"], DUE)
+        for i in range(1, 7):
             slot = city.stamp(city.utc(DUE) + dt.timedelta(hours=4*i))
             self.assertEqual(self.s["clock"]["next_boundary"], slot)
             self.check(slot)
@@ -50,10 +54,10 @@ class ShiftClockTest(unittest.TestCase):
             self.assertEqual(self.s["turn"], 3 + i)
             self.assertNotIn("legacy_next_boundary", self.s["clock"])
         self.assertEqual(self.s["history"][1]["moves"], pending)
-        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-25T12:17:00Z")
+        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-25T16:00:00Z")
 
     def test_no_shortening_old_shift_at_either_off_grid_deadline(self):
-        for slot in ("2026-12-24T00:17:00Z", DUE):
+        for slot in ("2026-12-24T00:17:00Z", OLD_DUE):
             with self.subTest(slot=slot):
                 self.s = legacy()
                 self.s["opened"] = slot
@@ -71,12 +75,12 @@ class ShiftClockTest(unittest.TestCase):
     def test_legacy_recovery_guard_and_manual_close_during_transition(self):
         self.s["opened"] = "2026-12-24T11:42:00Z"
         self.s["clock"] = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary="2026-12-24T18:17:00Z")
-        self.check(DUE)
+        self.check(OLD_DUE)
         self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-24T20:17:00Z")
         self.check("2026-12-24T13:30:00Z", "close")
         saved = deepcopy(self.s)
-        self.assertEqual(self.s["clock"]["last_boundary"], "2026-12-24T20:17:00Z")
-        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-25T00:17:00Z")
+        self.assertEqual(self.s["clock"]["last_boundary"], "2026-12-24T20:00:00Z")
+        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-25T00:00:00Z")
         self.check("2026-12-24T15:00:00Z", "close")
         self.check("2026-12-24T20:17:00Z")
         self.assertEqual(self.s, saved)
@@ -85,7 +89,7 @@ class ShiftClockTest(unittest.TestCase):
             self.check("2026-12-24T20:17:00Z")
 
     def test_corrupted_legacy_deadline_or_transition_fails_before_settlement(self):
-        old = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary=DUE)
+        old = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary=OLD_DUE)
         for bad in (dict(old, next_boundary=NEXT), dict(old, period_hours=4),
                     dict(old, period_hours=4, legacy_next_boundary=NEXT), dict(old, period_hours=5)):
             self.s["clock"] = bad
@@ -99,20 +103,20 @@ class ShiftClockTest(unittest.TestCase):
         log = self.check("2026-12-24T14:00:00Z", "sync")
         self.assertIn("reason=sync_only", log)
         self.assertEqual(self.s, dict(original, clock=dict(period_hours=4, last_boundary=LAST, next_boundary=DUE)))
-        self.assertIn("24.12.2026 12:17 UTC", city.board(self.s))
+        self.assertIn("24.12.2026 12:00 UTC", city.board(self.s))
         self.check("2026-12-24T14:01:00Z")
         self.assertEqual(self.s["history"][-1]["moves"], original["claimed"])
         self.assertEqual(self.s["turn"], 3)
 
     def test_before_exactly_at_and_after_boundary(self):
-        self.assertIn("decision=skip reason=not_due", self.check("2026-12-24T12:16:59Z"))
+        self.assertIn("decision=skip reason=not_due", self.check("2026-12-24T11:59:59Z"))
         self.assertEqual(self.s["turn"], 2)
         log = self.check(DUE)
         for field in ("decision=close reason=due", "utc=" + DUE, "turn=2", "claims=2",
                       "previous=" + LAST, "current_turn=3", "last_boundary=" + DUE, "next_boundary=" + NEXT):
             self.assertIn(field, log)
         saved = deepcopy(self.s)
-        for time in (DUE, "2026-12-24T12:17:01Z", "2026-12-24T16:16:59Z"):
+        for time in (DUE, "2026-12-24T12:00:01Z", "2026-12-24T15:59:59Z"):
             self.check(time)
             self.assertEqual(self.s, saved)
         self.check(NEXT)
@@ -141,32 +145,32 @@ class ShiftClockTest(unittest.TestCase):
         self.assertEqual(self.s["turn"], 3)
         self.assertEqual(len(self.s["history"]), 2)
         self.assertEqual(self.s["history"][-1]["moves"], saved["claimed"])
-        self.assertEqual(self.s["clock"]["last_boundary"], "2026-12-27T12:17:00Z")
-        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-27T16:17:00Z")
+        self.assertEqual(self.s["clock"]["last_boundary"], "2026-12-27T12:00:00Z")
+        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-27T16:00:00Z")
         self.check("2026-12-27T14:02:00Z")
         self.assertEqual(self.s["turn"], 3)
 
     def test_recovery_near_next_boundary_protects_play_time(self):
-        self.check("2026-12-27T20:16:59Z")
-        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-28T00:17:00Z")
-        for at in ("2026-12-27T20:17:00Z", "2026-12-27T21:17:00Z", "2026-12-28T00:16:59Z"):
+        self.check("2026-12-27T19:59:59Z")
+        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-28T00:00:00Z")
+        for at in ("2026-12-27T20:00:00Z", "2026-12-27T21:00:00Z", "2026-12-27T23:59:59Z"):
             self.check(at)
             self.assertEqual(self.s["turn"], 3)
-        self.check("2026-12-28T00:17:00Z")
+        self.check("2026-12-28T00:00:00Z")
         self.assertEqual(self.s["turn"], 4)
 
     def test_exactly_an_hour_is_allowed(self):
-        self.check("2026-12-24T15:17:00Z")
+        self.check("2026-12-24T15:00:00Z")
         self.assertEqual(self.s["clock"]["next_boundary"], NEXT)
         self.check(NEXT)
         self.assertEqual(self.s["turn"], 4)
 
     def test_manual_early_close_reserves_next_slot(self):
-        self.check("2026-12-24T11:15:00Z", "close")
+        self.check("2026-12-24T10:58:00Z", "close")
         self.assertEqual(self.s["clock"]["last_boundary"], DUE)
         self.assertEqual(self.s["history"][-1]["mode"], "close")
         saved = deepcopy(self.s)
-        self.check("2026-12-24T12:16:00Z", "close")
+        self.check("2026-12-24T11:59:00Z", "close")
         self.check(DUE)
         self.check("2026-12-24T12:47:00Z")
         self.assertEqual(self.s, saved)
@@ -181,14 +185,81 @@ class ShiftClockTest(unittest.TestCase):
         self.assertEqual(self.s, saved)
         self.assertEqual(self.s["clock"]["next_boundary"], NEXT)
 
-    def test_midnight_new_year_and_tbilisi_offset(self):
-        self.s["opened"] = "2026-12-31T20:17:00Z"
-        self.check("2027-01-01T00:16:59Z")
+    def test_existing_four_hour_clock_and_intermediate_six_hour_clock(self):
+        for previous in (dict(period_hours=4, last_boundary="2026-12-24T08:17:00Z", next_boundary=OLD_DUE),
+                         dict(period_hours=4, last_boundary="2026-12-24T06:17:00Z",
+                              next_boundary=OLD_DUE, legacy_next_boundary=OLD_DUE)):
+            with self.subTest(previous=previous):
+                self.s = legacy()
+                self.s["clock"] = previous
+                before = deepcopy(self.s)
+                self.check(DUE)
+                self.check("2026-12-24T12:15:00Z")
+                self.check("2026-12-24T12:16:59Z")
+                self.check(OLD_DUE, "sync")
+                self.assertEqual(self.s, before)
+                self.check("2026-12-24T12:20:00Z")
+                self.assertEqual(self.s["history"][-1]["moves"], before["claimed"])
+                self.assertEqual(self.s["history"][-1]["published_boundary"], OLD_DUE)
+                self.assertEqual(self.s["history"][-1]["boundary"], DUE)
+                self.assertEqual(self.s["clock"], dict(period_hours=4, last_boundary=DUE, next_boundary=NEXT))
+                settled = deepcopy(self.s)
+                self.check("2026-12-24T12:30:00Z")
+                self.assertEqual(self.s, settled)
+                self.check(NEXT)
+                self.assertEqual(self.s["turn"], 4)
+                self.assertNotIn("published_boundary", self.s["history"][-1])
+
+    def test_early_close_reserves_old_deadline_through_minute_17(self):
+        self.s["clock"] = dict(period_hours=4, last_boundary="2026-12-24T08:17:00Z", next_boundary=OLD_DUE)
+        self.check("2026-12-24T11:15:00Z", "close")
+        saved = deepcopy(self.s)
+        self.check(DUE)
+        self.check("2026-12-24T12:16:00Z", "close")
+        self.check(OLD_DUE)
+        self.assertEqual(self.s, saved)
+        self.assertEqual(self.s["clock"]["next_boundary"], NEXT)
+        self.check(NEXT)
+        self.assertEqual(self.s["turn"], 4)
+
+    def test_late_migration_uses_one_slot_even_after_another_whole_hour_boundary(self):
+        self.s["clock"] = dict(period_hours=4, last_boundary="2026-12-24T08:17:00Z", next_boundary=OLD_DUE)
+        pending = self.s["claimed"].copy()
+        self.assertIn("missed_slots=1", self.check(NEXT))
+        self.check("2026-12-24T16:17:00Z")
+        self.assertEqual(self.s["turn"], 3)
+        self.assertEqual(self.s["history"][-1]["moves"], pending)
+        self.assertEqual(self.s["clock"]["last_boundary"], NEXT)
+        self.assertEqual(self.s["clock"]["next_boundary"], "2026-12-24T20:00:00Z")
+
+    def test_previous_grid_at_new_year_and_minimum_shift(self):
+        self.s["opened"] = "2026-12-31T20:35:00Z"
+        self.s["clock"] = dict(period_hours=4, last_boundary="2026-12-31T20:17:00Z",
+                               next_boundary="2027-01-01T00:17:00Z")
+        self.check("2027-01-01T04:00:00+04:00")
         self.assertEqual(self.s["turn"], 2)
-        self.assertEqual(self.s["clock"]["next_boundary"], "2027-01-01T00:17:00Z")
-        self.check("2027-01-01T04:17:00+04:00")
-        self.assertEqual(self.s["opened"], "2027-01-01T00:17:00Z")
-        self.assertEqual(self.s["clock"]["next_boundary"], "2027-01-01T04:17:00Z")
+        self.check("2027-01-01T03:00:01Z")
+        self.assertEqual(self.s["clock"]["next_boundary"], "2027-01-01T08:00:00Z")
+        self.check("2027-01-01T04:00:00Z")
+        self.assertEqual(self.s["turn"], 3)
+
+    def test_unknown_minutes_or_mismatched_clocks_do_not_settle(self):
+        for last, due in ((LAST, OLD_DUE), ("2026-12-24T08:17:00Z", DUE),
+                          ("2026-12-24T08:01:00Z", "2026-12-24T12:01:00Z")):
+            self.s["clock"] = dict(period_hours=4, last_boundary=last, next_boundary=due)
+            saved = deepcopy(self.s)
+            with self.assertRaises(ValueError):
+                self.check(NEXT)
+            self.assertEqual(self.s, saved)
+
+    def test_midnight_new_year_and_tbilisi_offset(self):
+        self.s["opened"] = "2026-12-31T20:00:00Z"
+        self.check("2026-12-31T23:59:59Z")
+        self.assertEqual(self.s["turn"], 2)
+        self.assertEqual(self.s["clock"]["next_boundary"], "2027-01-01T00:00:00Z")
+        self.check("2027-01-01T04:00:00+04:00")
+        self.assertEqual(self.s["opened"], "2027-01-01T00:00:00Z")
+        self.assertEqual(self.s["clock"]["next_boundary"], "2027-01-01T04:00:00Z")
 
     def test_same_shift_submission_with_tick_in_either_job_order(self):
         incoming = move(77, "study teacher", DUE)
@@ -216,7 +287,7 @@ class ShiftClockTest(unittest.TestCase):
         self.check(DUE, comments=[move(55, "open bread C4", DUE), move(56, "propose farmer F2", DUE),
                                   move(57, "study farmer", DUE)])
         self.check(NEXT, comments=[move(i, "vote F2 yes", NEXT, 3) for i in (41, 42, 55, 57)])
-        at = "2026-12-24T20:17:00Z"
+        at = "2026-12-24T20:00:00Z"
         commands = [move(41, "build F2", at, 4), move(55, "work", at, 4), move(58, "study baker", at, 4)]
         self.check(at, "sync", commands)
         control = deepcopy(self.s)
@@ -247,7 +318,7 @@ class ShiftClockTest(unittest.TestCase):
         self.check(DUE)
         self.s["clock"]["last_boundary"] = LAST
         saved = deepcopy(self.s)
-        for at in (NEXT, "2026-12-24T16:17:00"):
+        for at in (NEXT, "2026-12-24T16:00:00"):
             with self.assertRaises(ValueError):
                 self.check(at)
             self.assertEqual(self.s, saved)
