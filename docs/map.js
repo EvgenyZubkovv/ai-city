@@ -210,7 +210,8 @@ function entrance(plot) {
 function roads(land) {
   const path = ids => ids.map(id => entrance(land.plots[land.buildings[id].plot]).join(" ")).join("L");
   const ring = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
-  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative && land.buildings[id].level);
+  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative &&
+    land.buildings[id].level && land.plots[land.buildings[id].plot].x < 1000);
   const d = "M" + path(ring) + "Z" + ring.concat(links).map(id => "M" + path([id, "square"])).join("");
   return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
     P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');

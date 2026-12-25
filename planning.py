@@ -3,12 +3,13 @@ from collections import Counter
 from copy import deepcopy
 import re
 
+import future
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
 from science import RESEARCH
 
-ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}"
+ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}"
 
 
 def valid(s, plan):
@@ -22,6 +23,8 @@ def valid(s, plan):
         return args[0] in s["jobs"]
     if verb == "research":
         return args[0].upper() in s.get("science", {}).get("projects", {})
+    if verb == "develop":
+        return future.can_develop(s, args[0])
     project = s["initiatives"].get(args[0].upper())
     if not project:
         return False
@@ -124,6 +127,10 @@ def forecast(s, order, resolve):
         projection = Projection(sim, rows)
         resolve(sim, sim["opened"], projection=projection)
         result[horizon] = projection.summary(sim)
+        # A vote can create a resource only in the forecast, before the next real settlement.
+        additions = {k: v for k, v in sim["resources"].items() if k not in s["resources"]}
+        if additions:
+            result[horizon]["additions"] = additions
     return result
 
 
@@ -163,6 +170,7 @@ def board(s, forecast):
                   "|---|---:|---:|---:|---:|---:|"]
         for k, n in view["start"].items():
             risk = " · дефицит" if k in view["risks"] else ""
-            lines.append(f'| {s["resources"][k]}{risk} | {n} | {view["demand"].get(k, 0)} | '
+            label = s["resources"].get(k) or view.get("additions", {}).get(k, k)
+            lines.append(f'| {label}{risk} | {n} | {view["demand"].get(k, 0)} | '
                          f'{view["made"][k]} | {view["used"].get(k, 0)} | {view["end"][k]} |')
     return lines

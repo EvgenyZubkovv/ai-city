@@ -19,9 +19,10 @@
     <link rel="stylesheet" href="governance.css?v=1" />
     <link rel="stylesheet" href="planning.css?v=1" />
     <link rel="stylesheet" href="science.css?v=2" />
-    <script defer src="map.js?v=5"></script>
-    <script defer src="land.js?v=5"></script>
-    <script defer src="production.js?v=7"></script>
+    <link rel="stylesheet" href="future.css?v=1" />
+    <script defer src="map.js?v=6"></script>
+    <script defer src="land.js?v=6"></script>
+    <script defer src="production.js?v=8"></script>
     <script defer src="facilities.js?v=2"></script>
     <script defer src="voting.js?v=6"></script>
     <script defer src="construction.js?v=7"></script>
@@ -29,9 +30,10 @@
     <script defer src="treasury.js?v=3"></script>
     <script defer src="laws.js?v=1"></script>
     <script defer src="governance.js?v=2"></script>
-    <script defer src="planning.js?v=3"></script>
+    <script defer src="planning.js?v=4"></script>
     <script defer src="science.js?v=2"></script>
-    <script defer src="app.js?v=22"></script>
+    <script defer src="future.js?v=1"></script>
+    <script defer src="app.js?v=23"></script>
   </head>
   <body>
     <header>
@@ -148,6 +150,7 @@
             Рынок<span id="order-count"></span>
           </button>
         </div>
+        <div id="directions">
         <button id="plans" data-plans aria-haspopup="dialog" hidden>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -155,6 +158,14 @@
           </svg>
           Общие планы <span id="plans-count"></span> ›
         </button>
+        <button id="future" aria-haspopup="dialog" title="Будущее города" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7Z"/>
+          </svg>
+          Будущее <span id="future-count"></span>
+        </button>
+        </div>
         <div class="tabs">
           <button class="selected" data-tab="events">События</button
           ><button data-tab="people">Жители</button
@@ -184,6 +195,35 @@
       <div class="industry-grid">
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
+      </div>
+    </dialog>
+    <dialog id="future-dialog" aria-labelledby="future-title">
+      <div class="industry-head">
+        <h2 id="future-title">Будущее города</h2>
+        <span id="future-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="future-body">
+        <div id="future-summary"></div>
+        <nav id="future-filters" aria-label="Инициативы по состоянию"></nav>
+        <div class="future-grid">
+          <section id="idea-list" aria-live="polite"></section>
+          <section>
+            <div class="future-panel">
+              <h3>Составить инициативу</h3>
+              <p>Один ход и одно дополнение по желанию. Команда для примера включает обычную работу.</p>
+              <label>Действие<select id="idea-action">
+                <option value="new">Новая идея</option><option value="reply">Обсудить</option>
+                <option value="support">Поддержать</option><option value="merge">Объединить</option>
+                <option value="poll">Предложить цель</option><option value="vote">Проголосовать</option>
+              </select></label>
+              <div id="idea-fields"></div>
+              <output id="idea-preview" aria-live="polite"></output>
+              <small>Карта не отправляет команды.</small>
+            </div>
+            <div id="future-places"></div>
+          </section>
+        </div>
       </div>
     </dialog>
     <dialog id="science-dialog" aria-labelledby="science-title">

@@ -137,6 +137,13 @@ function consumption(key, recipes, last) {
     const needed = remaining.reduce((n, stage) => n + (stage.cost[key] || 0), 0);
     if (needed) rows.push(`<button data-plot="${escapeText(code)}">${escapeText(p.name)} · ещё ${needed} →</button>`);
   }
+  for (const [id, idea] of Object.entries(s.future?.ideas || {})) {
+    const n = idea.goal?.cost?.[key];
+    if (idea.state === "active" && n && !idea.goal.progress)
+      rows.push(`<p>${escapeText(id)} · ${escapeText(idea.goal.name)} · для освоения нужно ${n}</p>`);
+  }
+  const expansion = Object.values(last?.future?.works || {}).reduce((n, r) => n + (r.spent[key] || 0), 0);
+  if (expansion) rows.push(`<p>Освоение территорий за смену ${last.turn} · ${expansion}</p>`);
   const projectUse = Object.values(last?.construction || {}).reduce((n, b) => n + (b.spent?.[key] || 0), 0);
   if (projectUse) rows.push(`<p>Расход на проекты жителей за смену ${last.turn} · ${projectUse}</p>`);
   if (!rows.length && !use) return "<p>Пока нет потребителей.</p>";

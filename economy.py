@@ -6,6 +6,7 @@ import governance
 import laws
 import planning
 import technology
+import future
 import science
 import market
 import treasury
@@ -23,9 +24,11 @@ COMMAND = re.compile(
     rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
     rf"|{science.COMMANDS}"
+    rf"|{future.DEVELOP}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
+    rf"(?: /idea ([^\r\n]*))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = laws.DEFAULTS["opening"]
@@ -41,6 +44,7 @@ def migrate(s, catalog=CATALOG):
     laws.configure(s)
     science.configure(s)
     technology.refresh(s["science"])
+    future.configure(s)
     construction.configure(s)
     treasury.configure(s, PRICE)
     s.setdefault("creators", {})
@@ -111,6 +115,11 @@ def order(s, uid, p, cmd):
     firms = s["firms"]
     role = p["role"]
     owner = owned(s, uid)
+    if verb == "develop":
+        if (p["level"] == 2 and not p["local"] and re.fullmatch(future.DEVELOP, cmd)
+                and future.can_develop(s, params[0])):
+            return f"Освоение территории · {params[0]}"
+        return
     if verb == "work":
         return "Работа" if role else None
     if verb == "vote":

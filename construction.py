@@ -47,7 +47,7 @@ def configure(s):
     roles = s.get("science", {}).get("roles", {})
     plans = {k: design(k, v, roles.get(k)) for k, v in s["jobs"].items()}
     s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK, voting=voting.RULES.copy(),
-                             sites=land.project_sites(), plans=plans, services=facilities.catalog(s, plans))
+                             sites=land.project_sites(s), plans=plans, services=facilities.catalog(s, plans))
 
 
 def contribution(p):

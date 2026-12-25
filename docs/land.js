@@ -60,6 +60,7 @@ function lotName(plot) {
 }
 
 function renderLand() {
+  renderRegions();
   $("roads").innerHTML = roads(s.land);
   const structures = [], markers = [], parcels = [];
   for (const plot of Object.values(lots).sort((a, b) => a.y - b.y)) {

@@ -21,6 +21,7 @@ import laws
 import planning
 import science
 import technology
+import future
 import market
 import treasury
 import construction
@@ -31,7 +32,7 @@ from production import GATHERING, describe, flows, make, record_delivery
 from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
-PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ", "invent ", "research ")
+PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ", "invent ", "research ", "develop ")
 
 
 def log(s, text, uid="", site="square", plot=None):
@@ -117,6 +118,8 @@ def accept(s, comments):
             continue
         if process(s, uid, name, m[2], m[3]):
             s["claimed"][uid] = c["id"]
+            if m[4] is not None and m[2] != "leave":
+                future.submit(s, uid, m[4])
             s.get("planning", {}).pop("forecast", None)
             s.get("rejected", {}).pop(uid, None)
         else:
@@ -130,6 +133,8 @@ def resolve(s, now, *, projection=None):
     start = r.copy()
     ledger = treasury.Ledger(s)
     initial_knowledge = s["science"]["knowledge"]
+    if "future" not in s:  # Older snapshots can also be simulated directly by resident clients.
+        future.configure(s)
     gathered = set()
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
@@ -234,6 +239,7 @@ def resolve(s, now, *, projection=None):
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     works = construction.resolve(s, crews, hungry, production, log, projection=projection)
+    expansion = future.develop(s, hungry, production, projection)
     if projection:
         loads = {k: b["booking"]["inputs"] for k, b in s["initiatives"].items() if "booking" in b}
     services = facilities.resolve(s, hungry, production, required, log)
@@ -243,6 +249,10 @@ def resolve(s, now, *, projection=None):
     ledger.collect()
     deliveries = market.resolve(s, services, log)
     effects = technology.produce(s, gathered, production, services)
+    civic_work = future.settle(s, expansion, production, services, log)
+    # A newly approved product enters the catalog with zero opening stock.
+    for key in r.keys() - start.keys():
+        start[key] = 0
     decisions = voting.settle(s, log)
     while s["progress"] >= 24:
         project = current_project(s)
@@ -264,6 +274,9 @@ def resolve(s, now, *, projection=None):
         s["history"][-1]["decisions"] = decisions
     if deliveries:
         s["history"][-1]["market"] = deliveries
+    if civic_work:
+        s["history"][-1]["future"] = civic_work
+    s["future"]["submissions"] = {}
     policy = laws.settle(s, worked, log)
     if policy:
         s["history"][-1]["laws"] = policy
@@ -442,6 +455,7 @@ def board(s):
     lines += construction.board(s)
     lines += voting.board(s)
     lines += science.board(s)
+    lines += future.board(s)
     lines += governance.board(s)
     lines += laws.board(s)
     lines += market.board(s)

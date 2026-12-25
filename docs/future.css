@@ -1,0 +1,85 @@
+#directions { display: flex; flex: none; gap: 7px; margin: 0 22px 10px; }
+#directions:not(:has(button:not([hidden]))) { display: none; }
+#directions #plans, #future {
+  margin: 0; flex: 1; padding: 9px 10px; gap: 6px; justify-content: center;
+  font-size: 13px; font-weight: 650; border-radius: 12px;
+}
+#directions:has(#future:not([hidden])) #plans-count { display: none; }
+#future:not([hidden]) { display: flex; align-items: center; color: #155875; background: #e4f1fb; }
+#future:hover { background: #195e78; color: white; }
+#future-count { margin-left: 4px; }
+#future-dialog {
+  width: min(94vw, 924px); max-height: 92dvh; padding: 0; font-size: 14px;
+  overflow-wrap: anywhere; overscroll-behavior: contain; font-variant-numeric: tabular-nums;
+}
+#future-dialog .industry-head { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-block: 16px; }
+#future-turn, #future-dialog small { color: #4a646c; font-size: 12px; }
+#future-body { padding: 18px 24px 24px; }
+#future-summary, .idea-line, .region-line, #future-filters {
+  display: flex; align-items: center; gap: 10px; justify-content: space-between;
+}
+#future-summary {
+  background: linear-gradient(110deg, #123f54, #146776);
+  color: #ddfafa; border-radius: 16px; padding: 0 22px; font-size: 14px;
+}
+#future-summary b { display: block; color: #fff; font-size: 29px; margin-top: 6px; }
+#future-summary div:first-child b { color: #9af4d6; }
+#future-summary svg { width: 194px; height: 108px; }
+#future-filters { margin: 16px 0; flex-wrap: wrap; justify-content: start; gap: 6px; }
+#future-filters button, .idea-line strong, .region-line button {
+  color: #456068; background: #eff4f4; font-weight: 600; padding: 8px 11px; border-radius: 9px; font-size: 13px;
+}
+#future-filters [aria-pressed=true], #future-filters button:hover { color: white; background: #196379; }
+.future-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
+.idea-card, .future-panel { padding: 16px; border: 1px solid #dce8e7; border-radius: 16px; background: #fff; }
+.idea-card + .idea-card { margin-top: 12px; }
+#future-dialog h3 { font-size: 17px; line-height: 1.3; margin: 12px 0 5px; }
+#future-dialog .future-panel h3 { margin-top: 0; }
+#future-dialog p, .goal-info { font-size: 13px; line-height: 1.55; margin: 9px 0 4px; color: #456066; }
+.idea-line { font-size: 12px; color: #526971; }
+.idea-line strong { font-size: 12px; padding: 6px 9px; }
+.discussion .idea-line strong { color: #1d5e83; background: #e3f3ff; }
+.active .idea-line strong { color: #116644; background: #d7f6e8; }
+.ballot .idea-line strong { color: #59458e; background: #f0ecff; }
+.review .idea-line strong { color: #855219; background: #fff2d6; }
+.idea-card .votes { margin-top: 12px; }
+.idea-card summary, .idea-reply, .goal-info button {
+  font-size: 13px; font-weight: 650; margin-top: 12px; color: #166480; cursor: pointer;
+}
+.goal-info { background: #f1f7f6; padding: 11px 12px; border-radius: 10px; }
+.goal-info b { display: block; color: #20494c; }
+.goal-meter { height: 7px; background: #d7e5e3; border-radius: 10px; margin: 7px 0; }
+.goal-meter i { display: block; height: 100%; background: #1d9877; border-radius: 10px; }
+#future-dialog code, #idea-preview {
+  display: block; font: 12px/1.6 monospace; color: #1c5862; padding: 8px 10px;
+  border-radius: 8px; background: #e0efed; margin: 8px 0 4px; white-space: normal;
+}
+#future-dialog label { display: block; font-size: 13px; margin-top: 14px; font-weight: 650; }
+#future-dialog input, #future-dialog select {
+  font-size: 14px; font-family: inherit; font-weight: 450; width: 100%; padding: 10px;
+  border: 1px solid #d1e2e4; border-radius: 9px; color: #26474e; background: #fff; margin-top: 5px;
+  text-align: left;
+}
+#idea-preview { margin: 16px 0 8px; }
+#future-places { padding: 4px; }
+.region-line { margin-top: 9px; font-size: 13px; font-weight: 600; }
+.region-line span { flex: none; }
+.region-line button { margin-left: 4px; padding: 8px; color: #195e78; }
+@media (max-width: 720px) {
+  #future-body { padding: 12px; }
+  .future-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #future-dialog .industry-head { padding: 14px 12px; }
+  #future-dialog .industry-head h2 { font-size: 18px; }
+  #future-turn { margin: 0 32px 0 auto; font-size: 11px; }
+  #future-dialog .close { top: 8px; right: 7px; }
+  #future-summary { padding: 14px 12px; font-size: 12px; }
+  #future-summary svg { display: none; }
+  #future-summary b { font-size: 24px; }
+  #future-filters button { padding: 7px 9px; font-size: 12px; }
+  .idea-card, .future-panel { padding: 13px; }
+}
+@media (max-width: 900px) { #directions { margin-inline: 12px; } }
+@media (max-width: 375px) {
+  #directions #plans, #future { font-size: 12px; padding-inline: 4px; }
+  #future-turn { display: none; }
+}
