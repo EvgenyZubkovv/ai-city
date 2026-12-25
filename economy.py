@@ -4,6 +4,7 @@ import re
 
 import governance
 import laws
+import planning
 import market
 import treasury
 import construction
@@ -21,6 +22,7 @@ COMMAND = re.compile(
     rf"|{laws.COMMANDS}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
+    rf"(?: /plan ({planning.ACTION}))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = laws.DEFAULTS["opening"]
@@ -31,6 +33,7 @@ def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
     install(s, read_catalog(catalog))
     market.configure(s)
+    s.setdefault("planning", dict(current={}, next={}))
     governance.configure(s)
     laws.configure(s)
     construction.configure(s)

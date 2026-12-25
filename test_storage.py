@@ -31,6 +31,7 @@ class StorageTest(unittest.TestCase):
 
             synced = run("sync")
             clock = dict(last_boundary="2026-12-24T06:17:00Z", next_boundary="2026-12-24T12:17:00Z")
+            initial["planning"]["forecast"] = city.forecast(initial)
             self.assertEqual(synced, dict(initial, clock=clock, revision=initial["revision"] + 1))
             self.assertEqual(run("sync"), synced)
             closed = run("close")

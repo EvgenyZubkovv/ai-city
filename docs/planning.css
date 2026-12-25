@@ -1,0 +1,123 @@
+/* Shared shift forecasts, in the same navigation as the projects and market. */
+#civic-tabs:has(+ #plans:not([hidden])) { margin-bottom: 7px; }
+#plans, .stock-plan, .plan-tabs, .plan-notice, .balances button, .plan-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#plans, .stock-plan {
+  justify-content: space-between;
+  flex: none;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #155e62;
+  background: #e5f4f3;
+}
+#plans { margin: 0 22px 12px; }
+#plans span, .stock-plan span { font-size: 12px; font-weight: 500; margin-left: auto; }
+#plans.warning, .plan-notice.warning { background: #fff1db; color: #914012; }
+#plans:hover, .stock-plan:hover { color: white; background: #19666e; }
+.stock-plan { width: 100%; margin-top: 15px; flex-wrap: wrap; }
+#plans-dialog {
+  width: min(94vw, 940px);
+  max-height: 92dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#plans-dialog .industry-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding-block: 14px;
+}
+.plan-tabs {
+  background: #eef4f3;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 13px;
+  margin-left: auto;
+}
+.plan-tabs button { font-size: 13px; font-weight: 650; color: #466662; padding: 9px 13px; border-radius: 10px; }
+.plan-tabs [aria-pressed=true] { color: white; background: #165f64; }
+.plan-tabs .has-risk::after { content: ""; display: inline-block; margin-left: 6px; width: 7px; height: 7px; border-radius: 50%; background: #ec9139; }
+#plans-body { padding: 20px 24px 24px; }
+.plan-notice {
+  flex-wrap: wrap;
+  color: #145942;
+  background: #e3f5eb;
+  border-radius: 15px;
+  padding: 16px 18px;
+  font-size: 16px;
+}
+.plan-notice span { width: 100%; font-size: 13px; line-height: 1.45; }
+.plan-notice button { color: inherit; background: #ffffffb0; border-radius: 8px; padding: 5px 9px; font-size: 13px; font-weight: 650; }
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 24px; }
+.plan-grid h3 { margin: 20px 0 14px; font-size: 17px; }
+.plan-grid h3 small { font-size: 12px; font-weight: 500; margin-left: 6px; color: #516e6a; }
+.plan-grid p, .plan-entry span { margin: 12px 0; color: #496963; font-size: 13px; line-height: 1.5; }
+.balances { width: 100%; text-align: right; border-collapse: collapse; font-size: 14px; }
+.balances :is(th, td) { padding: 10px 6px; border-bottom: 1px solid #deebe8; }
+.balances thead { background: #f0f6f5; font-size: 12px; color: #506963; }
+.balances th:first-child { text-align: left; }
+.balances button { text-align: left; font-weight: 600; font-size: inherit; }
+.balances button:hover span, .plan-person:hover b, .plan-market:hover { text-decoration: underline; }
+.balances svg { width: 21px; height: 21px; flex: none; }
+.balances td:nth-child(4) { color: #117459; }
+.balances td:nth-child(5) { color: #85513b; }
+.balances .at-risk { color: #893b10; background: #fff4e5; }
+.plan-entry, .plan-team {
+  background: #fbfdfc;
+  border: 1px solid #d5e6e2;
+  margin-bottom: 9px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 14px;
+}
+.plan-entry { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 9px 13px; }
+.plan-person { text-align: left; }
+.plan-person .ava { width: 30px; height: 30px; flex: none; margin: 0; }
+.plan-person .ava svg { width: 30px; height: 30px; }
+.plan-person b { font-size: 14px; }
+.plan-entry small { font-size: 11px; color: #395c8a; background: #e8f1fb; padding: 4px 7px; border-radius: 8px; }
+.plan-entry .confirmed { background: #def6e9; color: #14613d; }
+.plan-entry > div, .plan-entry > span { grid-column: 1 / -1; margin: 0; }
+.plan-entry .caution { color: #903815; }
+.plan-team { display: block; width: 100%; background: #edf6ed; color: #205540; }
+.plan-team span { display: block; margin-top: 5px; font-size: 13px; }
+#plan-guide summary, .plan-market { cursor: pointer; color: var(--green); font-size: 13px; font-weight: 650; }
+#plan-guide { margin: 16px 0 6px; }
+#plan-guide code { display: inline-block; margin-top: 12px; background: #eff5f5; padding: 6px 8px; border-radius: 6px; font-size: 12px; }
+@media (max-width: 840px) {
+  .plan-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .plan-grid section:last-child { order: -1; }
+  #plans-body { padding: 12px; }
+  .plan-notice { padding: 12px; gap: 6px; }
+  #plans-dialog .industry-head { padding: 12px 14px; }
+  #plans-dialog .close { top: 9px; right: 8px; }
+  #plans-dialog h2 { font-size: 19px; margin-right: 35px; }
+  .plan-tabs { margin: 0 auto 0 0; }
+}
+@media (max-width: 535px) {
+  #plans-dialog h2 { width: 100%; }
+  .plan-tabs { width: 100%; }
+  .plan-tabs button { flex: 1; }
+  .balances { font-size: 12px; }
+  .balances thead { font-size: 11px; }
+  .balances :is(th, td) { padding: 10px 3px; }
+  .balances svg { display: none; }
+}
+@media (max-width: 365px) {
+  #plans { margin-inline: 12px; }
+  .balances { font-size: 11px; }
+  .balances thead { font-size: 10px; white-space: nowrap; }
+  .balances :is(th, td) { padding-inline: 2px; }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  #plans { padding-block: 6px; margin-bottom: 6px; }
+}

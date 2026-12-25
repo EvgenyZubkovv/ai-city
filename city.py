@@ -16,6 +16,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import governance
 import laws
+import planning
 import market
 import treasury
 import construction
@@ -62,8 +63,10 @@ def new_city():
     return s
 
 
-def process(s, uid, name, cmd):
+def process(s, uid, name, cmd, plan=None):
     p = s["people"].get(uid)
+    if plan is not None and (cmd == "leave" or (p and p["local"]) or not planning.valid(s, plan)):
+        return False
     if cmd == "leave":
         if not p:
             return False
@@ -77,6 +80,8 @@ def process(s, uid, name, cmd):
         return False
     p.update(name=name, action=cmd, last=s["turn"], detail=text)
     s["people"][uid] = p
+    if plan is not None:
+        s["planning"]["next"][uid] = plan
     site = location(s, p["role"]) if p["level"] == 2 else "teacher"
     if cmd.startswith(PROJECT_ACTIONS):
         words = cmd.removeprefix("fund ").split()
@@ -104,15 +109,16 @@ def accept(s, comments):
             continue
         if c["id"] <= s.get("rejected", {}).get(uid, 0):
             continue
-        if process(s, uid, name, m[2]):
+        if process(s, uid, name, m[2], m[3]):
             s["claimed"][uid] = c["id"]
+            s.get("planning", {}).pop("forecast", None)
             s.get("rejected", {}).pop(uid, None)
         else:
             s.setdefault("rejected", {})[uid] = c["id"]
             log(s, f"{name} · заявка #{c['id']} отклонена. Проверьте условия и подайте другую.")
 
 
-def resolve(s, now):
+def resolve(s, now, *, projection=None):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
     start = r.copy()
@@ -168,8 +174,16 @@ def resolve(s, now):
             pay(s, p)
         p["detail"] = text
         worked[uid] = success
+        if projection:
+            inputs = flows(s["recipes"][p["role"]])[0]
+            if success:
+                projection.charge(uid, inputs, {})
+            else:
+                projection.batch(uid, inputs, available)
         log(s, f'{p["name"]} · {text}', uid, location(s, p["role"]))
     required = len(active)
+    if projection:
+        projection.households(r, required)
     hungry = r["food"] < required
     r["food"] = max(0, r["food"] - required)
     r["energy"] = max(0, r["energy"] - (required + 3) // 4)
@@ -184,6 +198,9 @@ def resolve(s, now):
             equipment = [k for k in ("tools", "chips") if available.get(k, 0)]
         wood = cost - int("tools" in equipment)
         energy = cost - int("chips" in equipment)
+        if projection:
+            inputs = {"wood": wood, "energy": energy, **dict.fromkeys(equipment, 1)}
+            projection.batch(uid, inputs, r, hungry)
         if hungry or r["energy"] < energy or r["wood"] < wood:
             text = "Стройка ждёт припасов"
         else:
@@ -201,8 +218,13 @@ def resolve(s, now):
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
-    works = construction.resolve(s, crews, hungry, production, log)
+    works = construction.resolve(s, crews, hungry, production, log, projection=projection)
+    if projection:
+        loads = {k: b["booking"]["inputs"] for k, b in s["initiatives"].items() if "booking" in b}
     services = facilities.resolve(s, hungry, production, required, log)
+    if projection:
+        for code, result in services.items():
+            projection.charge(result["uid"], loads[code], result.get("missing", {}), hungry)
     ledger.collect()
     deliveries = market.resolve(s, services, log)
     decisions = voting.settle(s, log)
@@ -233,6 +255,7 @@ def resolve(s, now):
     civic = governance.settle(s, log)
     if civic:
         s["history"][-1]["governance"] = civic
+    planning.rollover(s)
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -316,6 +339,10 @@ def advance(s, comments, mode, checked_at):
             f'next_boundary={current["next_boundary"]}')
 
 
+def forecast(s):
+    return planning.forecast(s, order, resolve)
+
+
 def board(s):
     lines = ["# AI City · Смена " + str(s["turn"]), "",
              "[Карта](https://evgenyzubkovv.github.io/ai-city/) · [Площадь](https://github.com/EvgenyZubkovv/ai-city/issues/1) · [Правила](https://github.com/EvgenyZubkovv/ai-city/blob/master/README.md)", "",
@@ -346,6 +373,8 @@ def board(s):
     land = s["land"]
     current = land["buildings"][land["current"]]
     available = ", ".join(sorted(free_plots(s))) or "нет"
+    if "planning" in s:
+        lines += planning.board(s, s["planning"].get("forecast") or forecast(s))
     lines += construction.board(s)
     lines += voting.board(s)
     lines += governance.board(s)
@@ -378,6 +407,7 @@ def run(mode, checked_at, comments):
     s = json.loads(STATE.read_text(encoding="utf-8"))
     before = json.dumps(s)
     print(advance(s, comments, mode, checked_at))
+    s["planning"]["forecast"] = forecast(s)
     if before == json.dumps(s) and BOARD.read_text(encoding="utf-8") == board(s):
         return
     s["revision"] += 1

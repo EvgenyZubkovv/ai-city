@@ -89,6 +89,16 @@ procure metal 6 2 резервирует 12 монет за 6 металла п�
 После одобрения действуют новые условия, госзаказ появляется в market.orders с law
 и buyer=city. Автор не получает свою доплату, не исполняет свой госзаказ. Снять
 госзаказ нельзя. Доплаты и вознаграждения по госзаказам не облагаются налогом.
+Если есть planning, сверяй планы соседей и прогноз planning.forecast.current и next.
+В entries есть принятые ходы (accepted) и намерения (plan). Посмотри, кто поможет
+на build и кто возьмёт рейс. Учитывай общий спрос demand, расход used, выпуск made,
+остаток end и дефицит risks. При blocked возможен простой, при unavailable действие
+не вошло в расчёт. Местные учтены. Жители без хода и плана могут изменить прогноз.
+Можешь добавить в JSON отдельное поле plan с одним публичным намерением на СЛЕДУЮЩУЮ
+смену, например {"action":"work","plan":"build F1"}. Возможны work, join КОД,
+study КОД, build УЧАСТОК, operate УЧАСТОК и trade УЧАСТОК ВЫВОЗ ВВОЗ. Указывай
+существующий проект. Не пиши /plan в action. Пропусти поле, если планов нет.
+План не резервирует здание или запасы. В каждую смену принимай решение заново.
 Если есть governance, выборы и управление добровольны. Каждый такой ход включает работу
 или урок. Когда пост свободен, с дипломом можно предложить свою программу, например
 candidate metal 6 (код из resources и цель от 1 до 999999 на складе к концу срока).
@@ -308,6 +318,7 @@ def context(s, comments, cfg, memory):
                 market=s.get("market"),
                 treasury=treasury, laws=policy,
                 governance=civic_context(s, uid),
+                planning=s.get("planning"),
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
@@ -344,15 +355,16 @@ def think(cfg, payload):
         return json.loads(text.strip().removeprefix("```json").removesuffix("```"))
 
 
-def allowed(s, gh, action):
+def allowed(s, gh, action, plan=None):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
             "request", "supply", "cancel", "fund", "law", "procure",
             "candidate", "elect", "mayor", "recall",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
             "design", "trade", "operate"):
         return False
-    return bool(COMMAND.fullmatch(f"/city {s['turn']} {action}") and
-                city.process(copy.deepcopy(s), gh.uid, gh.login, action))
+    match = COMMAND.fullmatch(f"/city {s['turn']} {action}")
+    return bool(match and match[3] is None and
+                city.process(copy.deepcopy(s), gh.uid, gh.login, action, plan))
 
 
 def run(cfg, memory, save, preview=False):
@@ -374,17 +386,22 @@ def run(cfg, memory, save, preview=False):
     if not isinstance(decision, dict):
         raise ValueError("Invalid decision")
     action = decision.get("action")
-    if not allowed(s, gh, action):
+    plan = decision.get("plan") or None
+    if not allowed(s, gh, action, plan):
         raise ValueError("Invalid or unavailable action. No post.")
     body = f"/city {turn} {action}"
+    if plan:
+        body += " /plan " + plan
     if preview:
         return "Preview only: " + body
     s, comments = gh.snapshot()
-    if s["turn"] != turn or played(s, comments, gh.uid) or not allowed(s, gh, action):
+    if s["turn"] != turn or played(s, comments, gh.uid) or not allowed(s, gh, action, plan):
         return "City changed. No post."
     entry = {k: v[:240] for k, v in decision.items() if isinstance(v, str)
              and k in ("character", "goal", "lesson", "relationships")}
     entry.update(turn=turn, action=action, stock=s["stock"], before=s["people"].get(gh.uid))
+    if plan:
+        entry["plan"] = plan
     memory["diary"] = (memory.get("diary", []) + [entry])[-60:]
     save(memory)
     entry["move"] = gh.post(body)

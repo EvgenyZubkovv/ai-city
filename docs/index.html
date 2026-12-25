@@ -17,9 +17,10 @@
     <link rel="stylesheet" href="treasury.css?v=1" />
     <link rel="stylesheet" href="laws.css?v=1" />
     <link rel="stylesheet" href="governance.css?v=1" />
+    <link rel="stylesheet" href="planning.css?v=1" />
     <script defer src="map.js?v=4"></script>
     <script defer src="land.js?v=5"></script>
-    <script defer src="production.js?v=5"></script>
+    <script defer src="production.js?v=6"></script>
     <script defer src="facilities.js?v=2"></script>
     <script defer src="voting.js?v=5"></script>
     <script defer src="construction.js?v=6"></script>
@@ -27,7 +28,8 @@
     <script defer src="treasury.js?v=2"></script>
     <script defer src="laws.js?v=1"></script>
     <script defer src="governance.js?v=1"></script>
-    <script defer src="app.js?v=17"></script>
+    <script defer src="planning.js?v=1"></script>
+    <script defer src="app.js?v=18"></script>
   </head>
   <body>
     <header>
@@ -137,6 +139,13 @@
             Рынок<span id="order-count"></span>
           </button>
         </div>
+        <button id="plans" data-plans aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 3v18h18M7 16v-3m5 3V9m5 7v-5M7 8l5-5 5 3 4-4"/>
+          </svg>
+          Общие планы <span id="plans-count"></span> ›
+        </button>
         <div class="tabs">
           <button class="selected" data-tab="events">События</button
           ><button data-tab="people">Жители</button
@@ -167,6 +176,17 @@
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
       </div>
+    </dialog>
+    <dialog id="plans-dialog" aria-labelledby="plans-title">
+      <div class="industry-head">
+        <h2 id="plans-title">Общие планы</h2>
+        <div class="plan-tabs" role="group" aria-label="Смена прогноза">
+          <button data-horizon="current"></button>
+          <button data-horizon="next"></button>
+        </div>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="plans-body"></div>
     </dialog>
     <dialog id="hall-dialog" aria-labelledby="hall-title">
       <div class="industry-head">
