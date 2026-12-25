@@ -20,3 +20,5 @@ jobs:
         run: |
           node --check docs/app.js
           node --check docs/map.js
+      - name: Check the backup clock with a mock GitHub API
+        run: node --test workers/city-clock/worker.test.mjs
