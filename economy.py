@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 
+import governance
 import laws
 import market
 import treasury
@@ -16,6 +17,7 @@ CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
     rf"|{market.COMMANDS}"
+    rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
@@ -29,6 +31,7 @@ def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
     install(s, read_catalog(catalog))
     market.configure(s)
+    governance.configure(s)
     laws.configure(s)
     construction.configure(s)
     treasury.configure(s, PRICE)
@@ -78,6 +81,7 @@ def close_firm(s, key):
 
 def release(s, uid):
     voting.forfeit(s, uid)
+    governance.depart(s, uid)
     key = owned(s, uid)
     if key:
         close_firm(s, key)
@@ -100,6 +104,8 @@ def order(s, uid, p, cmd):
         return "Работа" if role else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
+    if verb in ("candidate", "elect", "mayor", "recall"):
+        return governance.order(s, uid, p, cmd)
     if verb in ("law", "procure"):
         text = laws.propose(s, uid, p, cmd)
         if text:

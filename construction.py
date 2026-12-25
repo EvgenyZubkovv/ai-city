@@ -120,7 +120,14 @@ def resolve(s, crews, hungry, production, log):
     available = unallocated(stock, production)
     # Keep acceptance order across syncs, even if an older comment arrived late.
     rank = {uid: i for i, uid in enumerate(s["claimed"])}
-    for uid, p in sorted(crews, key=lambda pair: rank.get(pair[0], len(rank))):
+    priority = (s.get("governance", {}).get("mayor") or {}).get("priority")
+
+    def crew_order(pair):
+        uid, worker = pair
+        site = worker["action"].split()[1].upper()
+        return site != priority, rank.get(uid, len(rank))
+
+    for uid, p in sorted(crews, key=crew_order):
         wallet = p["coins"]
         code = p["action"].split()[1].upper()
         project = s["initiatives"][code]
@@ -130,6 +137,8 @@ def resolve(s, crews, hungry, production, log):
         cost = {} if partial else stage["cost"]
         missing = {k: n - available[k] for k, n in cost.items() if available[k] < n}
         report.setdefault(code, dict(work=0, spent={}))
+        if code == priority:
+            report[code]["priority"] = True
         if hungry or missing:
             reason = "не хватило пайков" if hungry else "дефицит · " + describe(s, missing, "×")
             p["detail"] = f"Стройка {code} ждёт · {reason}"

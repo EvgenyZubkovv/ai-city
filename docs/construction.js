@@ -9,7 +9,8 @@ function renderProjects() {
   $("civic-tabs").hidden = !s.construction;
   if (!s.construction) return;
   $("council").hidden = !s.construction.voting;
-  const count = Object.values(s.initiatives).filter(awaitingDecision).length + lawCount();
+  const count = Object.values(s.initiatives).filter(awaitingDecision).length + lawCount()
+    + Number(!!(s.governance?.election || s.governance?.recall));
   $("vote-count").textContent = count;
   $("council").classList.toggle("has-votes", count > 0);
   $("project-count").textContent = Object.keys(s.initiatives).length;
@@ -59,6 +60,9 @@ function projectArt(p) {
 }
 
 function projectMarker(code, width, p) {
+  if (s.governance?.mayor?.priority === code)
+    return T(0, width * .23, R(-51, -11, 102, 22, "#19537b", 10) +
+      `<text text-anchor="middle" y="5" fill="white" font-size="13" font-weight="700">${code} · приоритет</text>`);
   if (p.ballot?.state === "open") {
     const {cast, total} = tally(p.ballot);
     const label = `${code} · ${cast}/${total}`;
@@ -97,6 +101,7 @@ function projectList() {
         <span class="sub">@${escapeText(p.login)} · ${escapeText(s.jobs[p.role])}</span>
         ${serviceSummary(p)}
         ${fundingLabel(p)}
+        ${s.governance?.mayor?.priority === code ? '<small class="grant-label">Приоритет мэрии</small>' : ""}
         ${projectBar(p)}</div></button>`;
   }).join("");
   const examples = ["fisher", "engineer", "chipmaker"].filter(k => rules.plans[k]).map(k => {
@@ -161,6 +166,7 @@ function initiativeDetails(plot) {
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
     ${fundingDetails(p)}
+    ${s.governance?.mayor?.priority === code ? '<button class="secondary" data-hall>Приоритет мэрии →</button>' : ""}
     ${serviceDetails(code, p)}
     ${projectBar(p)}
     ${p.ballot ? `<p class="sub">${outcomes[p.ballot.state]} · смена ${p.ballot.decided}<br>${resultSummary(p.ballot)}</p>` : ""}

@@ -5,6 +5,7 @@ const outcomes = {
   tie: "Ничья", solo: "Без голосования",
   no_voters: "Нет других избирателей",
   lapsed: "Срок действия уже истёк",
+  minority: "Нет большинства избирателей",
 };
 
 function tally(b) {
@@ -67,6 +68,7 @@ function councilList() {
     .map(([code, p]) => voteCard(code, p)).join("");
   const results = recentDecisions().map(([code, d]) => resultRow(code, d)).join("");
   return `<div class="initiative-list polls">
+    ${hallLink()}
     ${lawsLink()}
     <div class="eyebrow">Стройки на голосовании · ${items.length}</div>
     ${polls || "<p>Когда житель предложит новое здание, здесь появится его проект.</p>"}

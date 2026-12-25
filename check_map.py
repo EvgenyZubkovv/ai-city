@@ -20,6 +20,7 @@ def check(browser, width):
     del state["market"]
     del state["treasury"]
     del state["laws"]
+    del state["governance"]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -55,6 +56,7 @@ def check(browser, width):
     assert page.is_hidden("#market")
     assert page.is_hidden("#treasury")
     assert page.is_hidden("#council")
+    assert page.is_hidden("#hall")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
@@ -404,6 +406,50 @@ def check(browser, width):
     page.keyboard.press("Escape")
     page.click("[data-tab=firms]")
     assert "4 мон." in page.inner_text("#feed")
+    assert state["claimed"] == {}
+
+    state = dict(city.new_city(), revision=state["revision"])
+    for uid in (1, 2, 3):
+        state["people"][str(uid)] = dict(city.person(f"Tester-{uid}", "teacher"), coins=12)
+    refresh()
+    page.click("#hall")
+    assert "Пост мэра свободен" in page.inner_text(".hall-banner")
+    page.click("#hall-guide summary")
+    city.accept(state, [post(1, "candidate metal 6"), post(2, "propose teacher F2"), post(3, "work")])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "Выдвижение кандидатов" in page.inner_text(".hall-banner")
+    assert page.inner_text("#vote-count") == "2"
+    city.accept(state, [post(1, "vote F2 yes", 2), post(3, "vote F2 yes", 2)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(2, "elect E-1 1", 3)])
+    refresh()
+    assert "elect E-1 1" in page.inner_text("#hall-body")
+    assert "1 из 2" in page.inner_text(".participation")
+    assert page.locator("#hall-guide").evaluate("d => d.open")
+    city.accept(state, [post(3, "elect E-1 1", 3)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "Мэр @Tester-1" in page.inner_text(".hall-banner")
+    assert page.inner_text("#vote-count") == "0"
+    city.accept(state, [post(1, "mayor priority F2", 4), post(2, "recall E-1", 4)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "vote R-1 yes" in page.inner_text("#hall-body")
+    page.click("#hall-body [data-plot=F2]")
+    assert page.is_hidden("#hall-dialog")
+    assert "Приоритет мэрии" in page.inner_text("#detail")
+    page.click("#detail [data-hall]")
+    city.accept(state, [post(2, "vote R-1 yes", 5), post(3, "vote R-1 yes", 5)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "Пост мэра свободен" in page.inner_text(".hall-banner")
+    assert "Отзыв жителями" in page.inner_text("#hall-body")
+    assert page.evaluate('["hall-dialog","hall-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.keyboard.press("Escape")
+    page.click("#council")
+    page.click("#feed [data-hall]")
+    assert page.is_visible("#hall-dialog")
     assert state["claimed"] == {}
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors

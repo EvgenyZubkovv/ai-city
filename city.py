@@ -14,6 +14,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import governance
 import laws
 import market
 import treasury
@@ -229,6 +230,9 @@ def resolve(s, now):
     if policy:
         s["history"][-1]["laws"] = policy
     s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries)
+    civic = governance.settle(s, log)
+    if civic:
+        s["history"][-1]["governance"] = civic
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -344,6 +348,7 @@ def board(s):
     available = ", ".join(sorted(free_plots(s))) or "нет"
     lines += construction.board(s)
     lines += voting.board(s)
+    lines += governance.board(s)
     lines += laws.board(s)
     lines += market.board(s)
     lines += treasury.board(s)

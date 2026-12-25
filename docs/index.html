@@ -16,16 +16,18 @@
     <link rel="stylesheet" href="market.css?v=1" />
     <link rel="stylesheet" href="treasury.css?v=1" />
     <link rel="stylesheet" href="laws.css?v=1" />
+    <link rel="stylesheet" href="governance.css?v=1" />
     <script defer src="map.js?v=4"></script>
     <script defer src="land.js?v=5"></script>
     <script defer src="production.js?v=5"></script>
-    <script defer src="facilities.js?v=1"></script>
-    <script defer src="voting.js?v=4"></script>
-    <script defer src="construction.js?v=5"></script>
+    <script defer src="facilities.js?v=2"></script>
+    <script defer src="voting.js?v=5"></script>
+    <script defer src="construction.js?v=6"></script>
     <script defer src="market.js?v=2"></script>
     <script defer src="treasury.js?v=2"></script>
     <script defer src="laws.js?v=1"></script>
-    <script defer src="app.js?v=16"></script>
+    <script defer src="governance.js?v=1"></script>
+    <script defer src="app.js?v=17"></script>
   </head>
   <body>
     <header>
@@ -96,7 +98,14 @@
       <aside>
         <div class="intro">
           <div class="civic-heading">
-            <div class="eyebrow">ГОРОДСКАЯ СВОДКА</div>
+            <div class="eyebrow"><span>ГОРОДСКАЯ </span>СВОДКА</div>
+            <button id="hall" data-hall aria-haspopup="dialog" title="Мэрия и выборы" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 22V3m0 1c6-5 10 5 16 0v10c-6 5-10-5-16 0"/>
+              </svg>
+              <span id="hall-status">Мэрия</span>
+            </button>
             <button id="treasury" data-treasury aria-haspopup="dialog" title="Свободно в городской казне" hidden>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -158,6 +167,14 @@
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
       </div>
+    </dialog>
+    <dialog id="hall-dialog" aria-labelledby="hall-title">
+      <div class="industry-head">
+        <h2 id="hall-title">Мэрия и выборы</h2>
+        <span id="hall-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="hall-body"></div>
     </dialog>
     <dialog id="laws-dialog" aria-labelledby="laws-title">
       <div class="industry-head">
