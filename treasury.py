@@ -1,4 +1,6 @@
 """City accounts in whole coins. Only the shift settlement recognises income and wages."""
+import laws
+
 TAX_UNIT = 10
 DEPOSIT = 2
 
@@ -12,16 +14,26 @@ def configure(s, allowance):
     refresh(s)
 
 
-def tax_due(t, earnings):
-    """One startup allowance per identity. Whole-coin rounding carries across shifts."""
-    return max(0, earnings - t["allowance"]) // t["tax_unit"]
+def assess(t, uid, income, rate):
+    """Keep fractional coins across rate changes. Legacy earnings were taxed at 10%."""
+    previous = t["earned"].get(uid, 0)
+    t["earned"][uid] = previous + income
+    before = max(0, previous - t["allowance"])
+    increase = max(0, previous + income - t["allowance"]) - before
+    if "assessed" not in t and rate == laws.DEFAULTS["tax"]:
+        return (before + increase) // t["tax_unit"] - before // t["tax_unit"]
+    assessed = t.setdefault("assessed", {})
+    old = assessed.get(uid, before * laws.DEFAULTS["tax"])
+    assessed[uid] = old + increase * rate
+    return assessed[uid] // 100 - old // 100
 
 
 def refresh(s):
-    """Reservations belong to live projects. A removed site cannot keep a claim."""
+    """Rebuild holds from their single current owner, including open ballots."""
     t = s["treasury"]
     reserved = sum(p["funding"]["budget"] - p["funding"]["paid"]
                    for p in s["initiatives"].values() if "funding" in p and not p.get("completed"))
+    reserved += laws.reserved(s)
     available = t["taxes"] + t["fees"] - t["spent"] - reserved
     if available < 0 or reserved < 0:
         raise ValueError("Unfunded treasury commitment")
@@ -38,6 +50,7 @@ class Ledger:
     def __init__(self, s):
         self.s = s
         self.town = s["treasury"]
+        self.rate = laws.value(s, "tax")
         self.wallets = {uid: p["coins"] for uid, p in s["people"].items() if p["level"] == 2}
         self.sites = {code: p for code, p in s["initiatives"].items() if not p.get("completed")}
         self.deposits = {code: p.get("ballot", {}).get("deposit", 0) for code, p in self.sites.items()}
@@ -54,15 +67,13 @@ class Ledger:
             income = person["coins"] - before
             if income <= 0:
                 continue
-            previous = t["earned"].get(uid, 0)
-            t["earned"][uid] = previous + income
-            tax = tax_due(t, previous + income) - tax_due(t, previous)
+            tax = assess(t, uid, income, self.rate)
             if tax:
                 person["coins"] -= tax
                 self.payers[uid] = tax
         t["taxes"] += sum(self.payers.values())
 
-    def finish(self, works, decisions):
+    def finish(self, works, decisions, policy, deliveries):
         s, t = self.s, self.town
         transactions = {}
         for code, p in self.sites.items():
@@ -90,12 +101,20 @@ class Ledger:
                     changes["released"] = remaining - paid
             if changes:
                 transactions[code] = dict(changes, name=p["name"], opened=p["opened"])
+        procurement = sum(d.get("paid", 0) for d in deliveries if "law" in d)
+        subsidies = sum(d.get("paid", 0) for d in policy.values())
+        t["spent"] += procurement + subsidies
         refresh(s)
+        details = {}
+        if procurement or subsidies:
+            details.update(procurement=procurement, subsidies=subsidies)
+        if self.rate != laws.DEFAULTS["tax"]:
+            details["rate"] = self.rate
         return dict(taxes=sum(self.payers.values()), payers=self.payers, projects=transactions,
                     collecting=self.collecting, target=t["target"],
                     fees=sum(row.get("fee", 0) for row in transactions.values()),
-                    spent=sum(row.get("spent", 0) for row in transactions.values()),
-                    available=t["available"], reserved=t["reserved"])
+                    spent=procurement + subsidies + sum(row.get("spent", 0) for row in transactions.values()),
+                    available=t["available"], reserved=t["reserved"], **details)
 
 
 def board(s):
@@ -104,11 +123,11 @@ def board(s):
         return []
     lines = ["", "## Городская казна", "",
              f'Свободно {t["available"]} мон. · в резерве {t["reserved"]} мон. · '
-             f'налоги {t["taxes"]} · взносы {t["fees"]} · выплачено строителям {t["spent"]}.',
+             f'налоги {t["taxes"]} · взносы {t["fees"]} · выплачено {t["spent"]}.',
              f'Целевой запас {t["target"]} мон. При достаточном запасе сбор приостанавливается без долга.',
              f'Со смены {t["starts"]} первые {t["allowance"]} монет учитываемого заработка каждого жителя без налога. '
-             f'Дальше город получает 1 монету с каждых {t["tax_unit"]} заработанных. '
-             'Переводы на рынке, возвраты и стипендии освобождены.',
+             f'Текущая ставка {laws.value(s, "tax")}%. '
+             'Переводы на рынке, доплаты, возвраты и стипендии освобождены.',
              f'Для бюджетной стройки добавьте `fund` перед `propose` или `design`. '
              f'Залог автора {t["deposit"]} мон. Нужен голос другого жителя и одобрение проекта.', ""]
     for code, p in s["initiatives"].items():
@@ -119,7 +138,7 @@ def board(s):
     row = last.get("treasury")
     if row:
         lines.append(f'- Смена {last["turn"]} · налоги +{row["taxes"]} · взносы +{row["fees"]} · '
-                     f'стройка −{row["spent"]} мон.')
+                     f'расходы −{row["spent"]} мон.')
         for code, item in row["projects"].items():
             if item.get("released"):
                 lines.append(f'- {code} · {item["name"]} · освобождено {item["released"]} мон. резерва.')

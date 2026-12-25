@@ -14,6 +14,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import laws
 import market
 import treasury
 import construction
@@ -115,6 +116,7 @@ def resolve(s, now):
     people, r, turn = s["people"], s["stock"], s["turn"]
     start = r.copy()
     ledger = treasury.Ledger(s)
+    worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2
                     and not p["action"].startswith(PROJECT_ACTIONS) for _, p in active)
@@ -140,6 +142,7 @@ def resolve(s, now):
             continue
         else:
             site = role
+            worked[uid] = True
             if role == "teacher":
                 text = "Практика и стипендии для учеников"
             else:
@@ -163,6 +166,7 @@ def resolve(s, now):
         if success:
             pay(s, p)
         p["detail"] = text
+        worked[uid] = success
         log(s, f'{p["name"]} · {text}', uid, location(s, p["role"]))
     required = len(active)
     hungry = r["food"] < required
@@ -182,6 +186,7 @@ def resolve(s, now):
         if hungry or r["energy"] < energy or r["wood"] < wood:
             text = "Стройка ждёт припасов"
         else:
+            worked[uid] = True
             r["energy"] -= energy
             r["wood"] -= wood
             for key in equipment:
@@ -220,7 +225,10 @@ def resolve(s, now):
         s["history"][-1]["decisions"] = decisions
     if deliveries:
         s["history"][-1]["market"] = deliveries
-    s["history"][-1]["treasury"] = ledger.finish(works, decisions)
+    policy = laws.settle(s, worked, log)
+    if policy:
+        s["history"][-1]["laws"] = policy
+    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries)
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -336,12 +344,13 @@ def board(s):
     available = ", ".join(sorted(free_plots(s))) or "нет"
     lines += construction.board(s)
     lines += voting.board(s)
+    lines += laws.board(s)
     lines += market.board(s)
     lines += treasury.board(s)
     lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
               f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]
     if not s["firms"]:
-        lines.append("Пока нет предприятий. Открытие стоит 6 монет.")
+        lines.append(f'Пока нет предприятий. Открытие стоит {laws.value(s, "opening")} монет.')
     for key, firm in s["firms"].items():
         owner = s["people"][firm["owner"]]["name"]
         lines.append(f'- `{key}` · {owner} · {firm["role"]} · свободно {hiring(s,key)}/{firm["size"]} · оборот {firm["revenue"]} · {firm.get("plot", "общая площадка")}')

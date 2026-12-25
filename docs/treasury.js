@@ -4,7 +4,7 @@ let selectedFiscalTurn;
 function personalTaxes(uid) {
   const t = s.treasury;
   const earned = t.earned[uid] || 0;
-  const paid = Math.floor(Math.max(0, earned - t.allowance) / t.tax_unit);
+  const paid = Math.floor((t.assessed?.[uid] ?? Math.max(0, earned - t.allowance) * 10) / 100);
   return `<button class="secondary" data-treasury>Налог с заработка · ${paid} мон. →</button>`;
 }
 
@@ -62,7 +62,7 @@ function treasuryChart(rows) {
     <div id="fiscal-details" aria-live="polite"></div>`;
 }
 
-function showPeriod({turn, treasury: r}) {
+function showPeriod({turn, treasury: r, market = [], laws = {}}) {
   for (const button of $("fiscal-turns").querySelectorAll("button"))
     button.setAttribute("aria-pressed", Number(button.dataset.period) === turn);
   const transactions = Object.entries(r.projects).map(([code, row]) => {
@@ -72,9 +72,21 @@ function showPeriod({turn, treasury: r}) {
   });
   const payers = Object.entries(r.payers).map(([uid, tax]) =>
     `<div>${s.people[uid] ? escapeText(nameOf(s.people[uid])) : "Житель выехал"}<b>${tax}</b></div>`);
+  for (const e of market.filter(e => e.law)) {
+    transactions.push(`<p>Госзаказ №${escapeText(e.id)} · ${resourceName(e.resource)}<br>
+      ${e.paid ? `${trader(e.supplier)} · ${e.paid} мон.` : "Без оплаты"}
+      ${e.released ? ` · освобождено ${e.released} мон.` : ""}</p>`);
+  }
+  for (const [id, e] of Object.entries(laws)) {
+    if (e.paid || e.released) transactions.push(`<p>${escapeText(id)} · ${escapeText(e.name)}<br>
+      ${e.paid ? `${trader(e.uid)} · ${e.paid} мон.` : ""}
+      ${e.released ? ` Освобождено ${e.released} мон.` : ""}</p>`);
+  }
   $("fiscal-details").innerHTML = `<h4>Смена ${turn} · монеты</h4>
-    <div>Налоги<b>+${r.taxes}</b></div><div>Взносы авторов<b>+${r.fees}</b></div>
-    <div>Оплата стройки<b>−${r.spent}</b></div>
+    <div>Налоги · ${r.rate ?? 10}%<b>+${r.taxes}</b></div><div>Взносы авторов<b>+${r.fees}</b></div>
+    <div>Оплата стройки<b>−${r.spent - (r.procurement || 0) - (r.subsidies || 0)}</b></div>
+    ${r.procurement ? `<div>Госзаказы<b>−${r.procurement}</b></div>` : ""}
+    ${r.subsidies ? `<div>Доплаты<b>−${r.subsidies}</b></div>` : ""}
     ${transactions.join("")}
     <div class="closing-balance">На конец смены<b>${r.available + r.reserved}</b></div>
     ${payers.length ? `<details><summary>Кто заплатил налог · ${payers.length}</summary>${payers.join("")}</details>` : ""}`;
@@ -93,16 +105,16 @@ function renderTreasury() {
   const rows = s.history.filter(h => h.treasury).slice(-8);
   $("treasury-turn").textContent = "Смена " + s.turn;
   $("accounts").innerHTML = `<div class="city-funds">
-    <div>Свободно для проектов<strong>${t.available} <small>мон.</small></strong></div>
+    <div>Свободно в казне<strong>${t.available} <small>мон.</small></strong></div>
     <div>В резерве<b>${t.reserved}</b></div>
     <div>Всего в казне<b>${t.available + t.reserved}</b></div>
     <svg class="preview" aria-hidden="true" viewBox="-104 -119 208 196">${siteArt("square")}</svg>
   </div>
   <div class="city-totals"><span>Налоги <b>+${t.taxes}</b></span>
-    <span>Взносы <b>+${t.fees}</b></span><span>Стройка <b>−${t.spent}</b></span></div>
+    <span>Взносы <b>+${t.fees}</b></span><span>Расходы <b>−${t.spent}</b></span></div>
   <div class="fiscal-columns">
     <section><h3>Движение монет</h3>${treasuryChart(rows)}</section>
-    <section><h3>Бюджетные проекты</h3>${grantList()}
+    <section>${lawsLink()}<h3>Бюджетные проекты</h3>${grantList()}
       <div class="fund-rules"><b>Как получить финансирование</b>
         <p>Добавьте <strong>fund</strong> перед <strong>propose</strong> или <strong>design</strong>.
         Залог автора · ${t.deposit} мон. Город резервирует по монете за очко работы.
@@ -110,7 +122,7 @@ function renderTreasury() {
         <p>При отказе или истечении срока стройки остаток резерва освобождается.</p></div>
       <p><b>${s.turn < t.starts ? `Сбор со смены ${t.starts}` :
         t.available + t.reserved >= t.target ? "Сбор на паузе" : "Сбор действует"} · цель ${t.target} мон.</b><br>
-      В смены сбора первые ${t.allowance} монет заработка освобождены один раз. Далее налог — 1 из каждых ${t.tax_unit} монет заработка и дивидендов. Во время паузы долг не растёт.</p>
+      В смены сбора первые ${t.allowance} монет заработка освобождены один раз. Далее налог — ${taxRate()}% заработка и дивидендов. Во время паузы долг не растёт.</p>
     </section>
   </div>`;
   if (rows.length) showPeriod(rows.find(h => h.turn === selectedFiscalTurn) || rows.at(-1));
