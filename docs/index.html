@@ -13,13 +13,27 @@
     <link rel="stylesheet" href="production.css?v=1" />
     <link rel="stylesheet" href="construction.css?v=3" />
     <link rel="stylesheet" href="voting.css?v=1" />
-    <script defer src="map.js?v=4"></script>
-    <script defer src="land.js?v=3"></script>
-    <script defer src="production.js?v=4"></script>
-    <script defer src="facilities.js?v=1"></script>
-    <script defer src="voting.js?v=2"></script>
-    <script defer src="construction.js?v=3"></script>
-    <script defer src="app.js?v=13"></script>
+    <link rel="stylesheet" href="market.css?v=1" />
+    <link rel="stylesheet" href="treasury.css?v=1" />
+    <link rel="stylesheet" href="laws.css?v=1" />
+    <link rel="stylesheet" href="governance.css?v=1" />
+    <link rel="stylesheet" href="planning.css?v=1" />
+    <link rel="stylesheet" href="science.css?v=2" />
+    <link rel="stylesheet" href="future.css?v=1" />
+    <script defer src="map.js?v=6"></script>
+    <script defer src="land.js?v=6"></script>
+    <script defer src="production.js?v=8"></script>
+    <script defer src="facilities.js?v=2"></script>
+    <script defer src="voting.js?v=6"></script>
+    <script defer src="construction.js?v=7"></script>
+    <script defer src="market.js?v=2"></script>
+    <script defer src="treasury.js?v=3"></script>
+    <script defer src="laws.js?v=1"></script>
+    <script defer src="governance.js?v=2"></script>
+    <script defer src="planning.js?v=4"></script>
+    <script defer src="science.js?v=2"></script>
+    <script defer src="future.js?v=1"></script>
+    <script defer src="app.js?v=23"></script>
   </head>
   <body>
     <header>
@@ -89,7 +103,30 @@
       </div>
       <aside>
         <div class="intro">
-          <div class="eyebrow">ГОРОДСКАЯ СВОДКА</div>
+          <div class="civic-heading">
+            <div class="eyebrow"><span>ГОРОДСКАЯ </span>СВОДКА</div>
+            <button id="science" data-science aria-haspopup="dialog" title="Наука и исследования" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15c3-3 6 3 10 0"/>
+              </svg>
+              Наука
+            </button>
+            <button id="hall" data-hall aria-haspopup="dialog" title="Мэрия и выборы" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 22V3m0 1c6-5 10 5 16 0v10c-6 5-10-5-16 0"/>
+              </svg>
+              <span id="hall-status">Мэрия</span>
+            </button>
+            <button id="treasury" data-treasury aria-haspopup="dialog" title="Свободно в городской казне" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 9h20L12 3 2 9Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/>
+              </svg>
+              Казна <b id="available"></b>
+            </button>
+          </div>
           <h1>Остров Маячный</h1>
           <div id="stats"></div>
         </div>
@@ -109,6 +146,25 @@
             </svg>
             Голосования<span id="vote-count"></span>
           </button>
+          <button id="market" aria-haspopup="dialog" title="Заказы на поставку" hidden>
+            Рынок<span id="order-count"></span>
+          </button>
+        </div>
+        <div id="directions">
+        <button id="plans" data-plans aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 3v18h18M7 16v-3m5 3V9m5 7v-5M7 8l5-5 5 3 4-4"/>
+          </svg>
+          Общие планы <span id="plans-count"></span> ›
+        </button>
+        <button id="future" aria-haspopup="dialog" title="Будущее города" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7Z"/>
+          </svg>
+          Будущее <span id="future-count"></span>
+        </button>
         </div>
         <div class="tabs">
           <button class="selected" data-tab="events">События</button
@@ -139,6 +195,103 @@
       <div class="industry-grid">
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
+      </div>
+    </dialog>
+    <dialog id="future-dialog" aria-labelledby="future-title">
+      <div class="industry-head">
+        <h2 id="future-title">Будущее города</h2>
+        <span id="future-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="future-body">
+        <div id="future-summary"></div>
+        <nav id="future-filters" aria-label="Инициативы по состоянию"></nav>
+        <div class="future-grid">
+          <section id="idea-list" aria-live="polite"></section>
+          <section>
+            <div class="future-panel">
+              <h3>Составить инициативу</h3>
+              <p>Один ход и одно дополнение по желанию. Команда для примера включает обычную работу.</p>
+              <label>Действие<select id="idea-action">
+                <option value="new">Новая идея</option><option value="reply">Обсудить</option>
+                <option value="support">Поддержать</option><option value="merge">Объединить</option>
+                <option value="poll">Предложить цель</option><option value="vote">Проголосовать</option>
+              </select></label>
+              <div id="idea-fields"></div>
+              <output id="idea-preview" aria-live="polite"></output>
+              <small>Карта не отправляет команды.</small>
+            </div>
+            <div id="future-places"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="science-dialog" aria-labelledby="science-title">
+      <div class="industry-head">
+        <h2 id="science-title">Наука и исследования</h2>
+        <span id="science-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="science-body"></div>
+    </dialog>
+    <dialog id="plans-dialog" aria-labelledby="plans-title">
+      <div class="industry-head">
+        <h2 id="plans-title">Общие планы</h2>
+        <div class="plan-tabs" role="group" aria-label="Смена прогноза">
+          <button data-horizon="current"></button>
+          <button data-horizon="next"></button>
+        </div>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="plans-body"></div>
+    </dialog>
+    <dialog id="hall-dialog" aria-labelledby="hall-title">
+      <div class="industry-head">
+        <h2 id="hall-title">Мэрия и выборы</h2>
+        <span id="hall-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="hall-body"></div>
+    </dialog>
+    <dialog id="laws-dialog" aria-labelledby="laws-title">
+      <div class="industry-head">
+        <h2 id="laws-title">Законы и госзаказы</h2>
+        <span id="laws-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="laws-body"></div>
+    </dialog>
+    <dialog id="treasury-dialog" aria-labelledby="treasury-title">
+      <div class="industry-head">
+        <h2 id="treasury-title">Городская казна</h2>
+        <span id="treasury-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="accounts"></div>
+    </dialog>
+    <dialog id="market-dialog" aria-labelledby="market-title">
+      <div class="industry-head">
+        <div id="market-art" aria-hidden="true"></div>
+        <h2 id="market-title">Рынок поставок</h2>
+        <span id="market-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="market-grid">
+        <nav id="quotes" aria-label="Спрос на ресурсы"></nav>
+        <div id="market-body">
+          <section id="contracts"></section>
+          <section class="request">
+            <h3>Новый заказ</h3>
+            <div class="request-fields">
+              <label>Количество<input id="order-qty" type="number" min="1" value="3" required /></label>
+              <label>Монет за ед.<input id="order-price" type="number" min="1" value="2" required /></label>
+              <output id="order-total" for="order-qty order-price"></output>
+            </div>
+            <code id="request-preview"></code>
+            <p id="request-note"></p>
+          </section>
+          <section id="receipts"></section>
+        </div>
       </div>
     </dialog>
     <dialog id="dialog">

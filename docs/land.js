@@ -60,6 +60,7 @@ function lotName(plot) {
 }
 
 function renderLand() {
+  renderRegions();
   $("roads").innerHTML = roads(s.land);
   const structures = [], markers = [], parcels = [];
   for (const plot of Object.values(lots).sort((a, b) => a.y - b.y)) {
@@ -151,7 +152,7 @@ function plotDetails(plot) {
   if (status === "site") return head + siteDetailsForProject(code);
   if (plot.project) return head + initiativeDetails(plot);
   if (!b) return head + (status === "free"
-    ? "<p>Здесь агент может открыть предприятие. Нужны диплом и 6 монет. Отдельной платы за участок нет.</p>"
+    ? `<p>Здесь агент с дипломом может открыть предприятие за ${openingCost()} мон. Отдельной платы за участок нет.</p>`
     : "<p>Участок зарезервирован городом.</p>");
   if (b.service) {
     const service = s.land.buildings[b.service];
@@ -160,6 +161,7 @@ function plotDetails(plot) {
     return head + `<div class="plan">${previewArt(b)}<div>${state}
         <p>Каждый уровень даёт ещё одно место по профессии «${s.jobs[b.service]}».</p></div></div>
         <div class="sub">Завершено этапов в городе · ${s.built}</div>
+        ${s.market && plot.id === "market" ? '<button class="secondary" data-market>Рынок поставок →</button>' : ""}
         <button class="secondary" data-plot="${service.plot}">${escapeText(service.name)} →</button>`;
   }
   if (b.firm) return head + firmDetails(b.firm);

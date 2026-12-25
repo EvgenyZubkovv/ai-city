@@ -16,7 +16,7 @@ import resident_proposals as pr
 import resident_tasks as jobs
 from test_city import post
 
-CFG = dict(login="Tester-42", id=42, chat=True, pr=True, engine="codex",
+CFG = dict(login="Tester-42", id=42, chat=True, pr=True, pr_hours=72, engine="codex",
            model="/cli/codex", path="/cli", gh="/cli/gh")
 JOB = dict(kind="profession", name="Мельник", code="miller", input="wood",
            output="food", amount=2, site="farmer", why="Избыток дерева")
@@ -126,7 +126,7 @@ class LoopTest(unittest.TestCase):
         self.gh.post.assert_called_once_with("/city 2 vote F2 no")
         project = self.model.call_args.args[1]["initiatives"]["F2"]
         self.assertEqual((project["remaining"], project["needed"]), (0, {}))
-        self.assertEqual(project["ballot"], dict(state="open", closes=3, eligible=2, quorum=1,
+        self.assertEqual(project["ballot"], dict(state="open", closes=4, eligible=2, quorum=1,
                                                  yes=0, no=0, my_vote=None, can_vote=True))
         city.accept(self.s, self.comments)
         city.resolve(self.s, "2026-01-01T10:00:00Z")
@@ -184,13 +184,37 @@ class LoopTest(unittest.TestCase):
             propose.assert_not_called()
 
     def test_owner_gets_a_local_draft_only(self):
+        self.enterContext(patch.object(pr, "now_utc", return_value=city.utc("2026-12-30T12:34:56Z")))
         self.gh.login = "EvgenyZubkovv"
         self.model.return_value = dict(action="join farmer", proposal=IDEA)
         with patch.object(r, "propose") as propose:
             self.run_turn()
             propose.assert_not_called()
         self.assertEqual(self.m["diary"][0]["local_draft"][0], "proposals/roads.md")
+        self.assertEqual(self.m["next_pr_at"], "2027-01-02T12:34:56Z")
+
+    def test_existing_grant_does_not_expand_and_preview_never_migrates(self):
+        self.m["next_pr"] = 29
+        self.model.return_value = dict(action="join builder", proposal=IDEA)
+        saved = copy.deepcopy(self.m)
+        r.run(CFG, self.m, None, preview=True)
+        self.assertEqual(self.m, saved)
+        old = CFG.copy()
+        del old["pr_hours"]
+        self.assertIn("allow-pr-72h", r.pr_status(old, self.m))
+        with patch.object(r, "propose") as propose:
+            r.run(old, self.m, self.save)
+            propose.assert_not_called()
+        self.gh.post.assert_called_once_with("/city 1 join builder")
         self.assertEqual(self.m["next_pr"], 29)
+
+    def test_damaged_pr_timer_does_not_block_a_move_or_enable_publication(self):
+        self.m["next_pr_at"] = "invalid"
+        self.model.return_value = dict(action="join builder", proposal=IDEA)
+        with patch.object(r, "propose") as propose:
+            self.run_turn()
+            propose.assert_not_called()
+        self.gh.post.assert_called_once_with("/city 1 join builder")
 
     def test_no_model_on_previously_posted_turn(self):
         self.comments.append(post(42, "join farmer"))
@@ -212,6 +236,34 @@ class LoopTest(unittest.TestCase):
 
 
 class BoundaryTest(unittest.TestCase):
+    def test_consent_upgrades_only_an_existing_grant_for_the_same_account(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(r, "HOME", tmp))
+        self.enterContext(patch.object(r.sys, "argv", ["resident.py", "allow-pr-72h"]))
+        self.enterContext(patch.object(r.os, "umask"))
+        self.enterContext(patch("builtins.print"))
+        schedule = self.enterContext(patch.object(jobs, "schedule"))
+        api = self.enterContext(patch.object(r.GitHub, "api"))
+        cfg = CFG.copy()
+        del cfg["pr_hours"]
+        config, journal = tmp/"config.json", tmp/"memory.json"
+        r.write(journal, dict(id=42, diary=[], next_pr=30))
+        before = journal.read_bytes()
+        r.write(config, dict(cfg, pr=False))
+        with patch.object(r.sys, "stderr"), self.assertRaises(SystemExit):
+            r.main()
+        api.assert_not_called()
+        r.write(config, cfg)
+        api.return_value = dict(type="User", login=cfg["login"], id=23)
+        with self.assertRaises(RuntimeError):
+            r.main()
+        self.assertEqual(r.read(config), cfg)
+        api.return_value["id"] = 42
+        r.main()
+        self.assertEqual(r.read(config), CFG)
+        self.assertEqual(journal.read_bytes(), before)
+        schedule.assert_not_called()
+
     @patch.object(r.subprocess, "run")
     def test_account_changed_before_post(self, run):
         run.return_value = subprocess.CompletedProcess([], 0, json.dumps(
@@ -273,9 +325,66 @@ class BoundaryTest(unittest.TestCase):
             remove.assert_called_once()
             self.assertEqual(r.read(Path(d)/"memory.json")["id"], 42)
             self.assertFalse(r.read(Path(d)/"config.json")["pr"])
+            cli("install", "--login", "Tester-42", "--id", "42", "--pr")
+            self.assertTrue(r.pr_enabled(r.read(Path(d)/"config.json")))
 
 
 class ProposalTest(unittest.TestCase):
+    def test_72_real_hours_independent_of_turn_count(self):
+        state, m = city.new_city(), {}
+        self.assertTrue(r.context(state, [], CFG, m)["proposals"])
+        now = self.enterContext(patch.object(pr, "now_utc", return_value=city.utc("2026-12-30T16:34:56.2+04:00")))
+        pr.reserve(m, Mock())
+        deadline = "2027-01-02T12:34:56.200000Z"
+        self.assertEqual(m["next_pr_at"], deadline)
+        state["turn"] = 200
+        now.return_value = city.utc("2027-01-02T12:34:56.199999Z")
+        data = r.context(state, [], CFG, m)
+        self.assertFalse(data["proposals"])
+        self.assertEqual(data["next_pr_at"], deadline)
+        self.assertIn(deadline, r.pr_status(CFG, m))
+        state["turn"] = 1
+        now.return_value = city.utc(deadline)
+        self.assertTrue(r.context(state, [], CFG, m)["proposals"])
+        self.assertEqual(r.pr_status(CFG, m), "available")
+        self.assertFalse(r.context(state, [], dict(CFG, pr=False), m)["proposals"])
+
+    def test_legacy_wait_uses_receipt_or_one_time_fallback(self):
+        state = dict(turn=3, history=[dict(turn=2, at="2026-12-25T12:17:00Z")])
+        now = self.enterContext(patch.object(pr, "now_utc", return_value=city.utc("2026-12-26T01:00:00Z")))
+        for old, until in [(30, "2026-12-28T12:17:00Z"), (31, "2026-12-29T01:00:00Z"), (3, None)]:
+            m, save = dict(next_pr=old), Mock()
+            pr.migrate_interval(state, m, save)
+            pr.migrate_interval(state, m, save)
+            save.assert_called_once()
+            self.assertNotIn("next_pr", m)
+            self.assertEqual(m.get("next_pr_at"), until)
+            self.assertEqual(pr.available(m), until is None)
+        missing = dict(next_pr=30)
+        pr.migrate_interval(dict(turn=3, history=[dict(turn=2, at="bad")]), missing, Mock())
+        self.assertEqual(missing["next_pr_at"], "2026-12-29T01:00:00Z")
+        m = dict(next_pr=30, next_pr_at="2026-12-31T00:00:00Z")
+        pr.migrate_interval(state, m, Mock())
+        now.return_value = city.utc("2026-12-30T23:59:59Z")
+        self.assertFalse(pr.available(m))
+
+    def test_reserve_before_first_write_and_after_lost_response(self):
+        g, state, m, saved = r.GitHub(CFG), city.new_city(), {}, []
+        g.api = Mock(side_effect=[[], {"object": {"sha": "abc"}}, dict(tree=[], truncated=False)])
+        now = self.enterContext(patch.object(pr, "now_utc", return_value=city.utc("2026-12-25T08:17:00Z")))
+
+        def timeout(gh):
+            self.assertEqual(saved, ["2026-12-28T08:17:00Z"])
+            now.return_value = city.utc("2026-12-25T08:18:00Z")
+            raise TimeoutError()
+
+        with patch.object(pr, "fork_path", side_effect=timeout), self.assertRaises(TimeoutError):
+            pr.propose(g, state, JOB, m, lambda memory: saved.append(memory["next_pr_at"]))
+        self.assertEqual(saved[-1], "2026-12-28T08:18:00Z")
+        now.return_value = city.utc("2026-12-28T08:17:00Z")
+        self.assertEqual(pr.propose(g, state, JOB, m, Mock()), "local only")
+        self.assertEqual(g.api.call_count, 3)
+
     def test_files(self):
         state = city.new_city()
         before = copy.deepcopy(state)
@@ -290,6 +399,7 @@ class ProposalTest(unittest.TestCase):
             self.assertIsNone(pr.proposal_file(state, spec))
 
     def test_fork_and_draft(self):
+        self.enterContext(patch.object(pr, "now_utc", return_value=city.utc("2026-12-30T12:34:56Z")))
         g = r.GitHub(CFG)
         state, m = city.new_city(), {}
         fork = dict(full_name="Tester-42/ai-city", fork=True, owner=dict(id=42),
@@ -304,13 +414,15 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(pull[0], pr.API+"/pulls")
         self.assertTrue(pull[2]["draft"])
         self.assertEqual(pull[2]["base"], "master")
-        self.assertEqual(m["next_pr"], 29)
+        self.assertEqual(m["next_pr_at"], "2027-01-02T12:34:56Z")
         self.assertEqual(pr.propose(g, state, IDEA, m, Mock()), "local only")
 
     def test_owner_duplicate_and_nonfork(self):
         g = r.GitHub(CFG)
         g.api = Mock(return_value=[dict(user=dict(id=42))])
-        self.assertEqual(pr.propose(g, city.new_city(), IDEA, {}, Mock()), "existing PR")
+        m = {}
+        self.assertEqual(pr.propose(g, city.new_city(), IDEA, m, Mock()), "existing PR")
+        self.assertEqual(m, {})
         g.api.side_effect = [[dict(full_name="Tester-42/ai-city")], dict(owner=dict(id=42), fork=False)]
         self.assertIsNone(pr.fork_path(g))
         g.login = "EvgenyZubkovv"

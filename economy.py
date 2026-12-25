@@ -2,6 +2,14 @@
 from pathlib import Path
 import re
 
+import governance
+import laws
+import planning
+import technology
+import future
+import science
+import market
+import treasury
 import construction
 import facilities
 import land
@@ -13,19 +21,34 @@ from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, regis
 CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
+    rf"|{market.COMMANDS}"
+    rf"|{governance.COMMANDS}"
+    rf"|{laws.COMMANDS}"
+    rf"|{science.COMMANDS}"
+    rf"|{future.DEVELOP}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|talent (?:{mastery.TALENT_PATTERN})"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
+    rf"(?: /plan ({planning.ACTION}))?"
+    rf"(?: /idea ([^\r\n]*))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
-PRICE = 6
+PRICE = laws.DEFAULTS["opening"]
 UPGRADE = 4
 
 
 def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
     install(s, read_catalog(catalog))
+    market.configure(s)
+    s.setdefault("planning", dict(current={}, next={}))
+    governance.configure(s)
+    laws.configure(s)
+    science.configure(s)
+    technology.refresh(s["science"])
+    future.configure(s)
     construction.configure(s)
+    treasury.configure(s, PRICE)
     s.setdefault("creators", {})
     s.setdefault("firms", {})
     for p in s["people"].values():
@@ -47,6 +70,8 @@ def capacity(s):
 
 
 def location(s, role):
+    if role in s.get("science", {}).get("roles", {}):
+        return "teacher"
     return s["recipes"][role]["site"] if role in s["recipes"] else role
 
 
@@ -72,7 +97,9 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    science.depart(s, uid)
     voting.forfeit(s, uid)
+    governance.depart(s, uid)
     key = owned(s, uid)
     if key:
         close_firm(s, key)
@@ -91,14 +118,30 @@ def order(s, uid, p, cmd):
     firms = s["firms"]
     role = p["role"]
     owner = owned(s, uid)
+    if verb == "develop":
+        if (p["level"] == 2 and not p["local"] and re.fullmatch(future.DEVELOP, cmd)
+                and future.can_develop(s, params[0])):
+            return f"Освоение территории · {params[0]}"
+        return
     if verb == "work":
         return "Работа" if role else None
     if verb == "talent":
         return mastery.choose(s, p, params[0]) if len(params) == 1 else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
-    if verb in ("propose", "design", "build"):
+    if verb in ("invent", "pledge", "research") or cmd.startswith("fund invent "):
+        return science.order(s, uid, p, cmd)
+    if verb in ("candidate", "elect", "mayor", "recall"):
+        return governance.order(s, uid, p, cmd)
+    if verb in ("law", "procure"):
+        text = laws.propose(s, uid, p, cmd)
+        if text:
+            treasury.refresh(s)
+        return text
+    if verb in ("propose", "design", "build", "fund"):
         return construction.order(s, uid, p, cmd)
+    if re.fullmatch(market.COMMANDS, cmd):
+        return market.order(s, uid, p, cmd)
     if verb in ("trade", "operate"):
         return facilities.order(s, uid, p, cmd)
     if verb == "close" and owner:
@@ -113,7 +156,8 @@ def order(s, uid, p, cmd):
         return None
     if verb == "open":
         key = params[0]
-        if (p["level"] < 2 or not role or p["coins"] < PRICE or key in firms
+        price = laws.value(s, "opening")
+        if (p["level"] < 2 or not role or p["coins"] < price or key in firms
                 or key in RESERVED or (key.startswith("shop-") and key != "shop-" + uid)):
             return None
         firm = dict(owner=uid, role=role, size=3, revenue=0, dividends=0)
@@ -124,7 +168,7 @@ def order(s, uid, p, cmd):
             firm["plot"] = code
         firms[key] = firm
         land.refresh(s)
-        p.update(firm=key, staff=True, coins=p["coins"] - PRICE)
+        p.update(firm=key, staff=True, coins=p["coins"] - price)
         return f"Открыто предприятие {key} · два места"
     if verb == "create":
         key, name, src, out = params

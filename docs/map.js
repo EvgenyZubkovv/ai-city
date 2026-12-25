@@ -73,6 +73,33 @@ function buildingArt(template, level = 1) {
   const slab = P("M-49 1L0-21 49 1 0 24Z", "#3c764950") +
     P("M-47-3L0-24 47-3 0 18Z", "#ffe4ae");
   switch (template) {
+    case "university":
+      return slab + house(-18, -9, .34, "blue", "#ffd893", 2) +
+        house(19, -6, .35, "blue", "#f7bd78", 2) +
+        R(-24,-29,48,37,"#c6824e") + R(-7,-17,14,24,ink,6) +
+        many(6,i => T(-23+i*9,0,R(-2,-24,5,30,cream) + R(-3,-25,7,5,"#fff9e0"))) +
+        P("M-31-26L0-48 31-26V-22H-31Z","#246080") +
+        P("M-25-27L0-44 25-27Z","#ffe2a3") + E(0,-34,5,5,ink) +
+        L("M0-37V-34L2-33",cream,1.4) + L("M-27 6H27M-31 11H31","#f9f0cf",4) +
+        flag(0,-46) + bush(-35,3,.32) + bush(35,3,.32);
+    case "lab":
+      return slab + R(-10,-51,47,45,"#408e9d") + E(13,-6,24,10,"#408e9d") +
+        many(3,i => T(13,-12-i*13,E(0,0,24,10,"#fffcde")+R(-24,-5,48,6,"#fffcde")+
+          E(0,-5,24,9,"#57c6c4"))) +
+        P("M-11-46A24 23 0 0 1 37-46Q15-29-11-46","#77dcde") +
+        L("M-6-52Q-1-63 7-64","#caffff",3) +
+        house(-16,1,.41,"green","#fdf4d7") + bush(28,4,.37) +
+        T(-20,-26,E(0,0,12,12,"#184d61") +
+          L("M-4-7H4M-2-7V-2L-6 6H6L2-2V-7M-3 2H3","#afffe4",2));
+    case "institute":
+      return slab + house(16,-9,.42,"green",cream,2) +
+        P("M-35-43L-1-26 13-34V8L-1 15-35-2Z","#334575") +
+        P("M-35-43L-1-26V15L-35-2Z","#606aa3") +
+        P("M-35-43L-20-51 13-34-1-26Z","#fcf6d4") +
+        many(3,i => T(0,10*i,L("M-31-34L-4-21M3-21L10-25","#a2e7fb",4))) +
+        T(-13,-40,L("M0 0V-18M0-16L10-37",ink,3) +
+          P("M-20-34Q-15-1 17-17Z","#ff9f4b") + L("M-20-34L17-17","#ffdc8c",4) +
+          E(10,-37,3,3,"#ff8650")) + bush(-32,3,.34) + bush(19,7,.38);
     case "seaport":
       return slab + P("M-47-3L0 18 47-3V5L0 26-47 5Z", "#9c6947") +
         P("M-51 5L-18-9 45 13 5 31Z", "#42b8c9") +
@@ -183,7 +210,8 @@ function entrance(plot) {
 function roads(land) {
   const path = ids => ids.map(id => entrance(land.plots[land.buildings[id].plot]).join(" ")).join("L");
   const ring = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
-  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative && land.buildings[id].level);
+  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative &&
+    land.buildings[id].level && land.plots[land.buildings[id].plot].x < 1000);
   const d = "M" + path(ring) + "Z" + ring.concat(links).map(id => "M" + path([id, "square"])).join("");
   return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
     P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');
@@ -200,8 +228,10 @@ function escapeText(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
+const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#2b6fa5"};
+const uniform = role => facultyColors[s.science?.roles[role]] || colors[role];
 function sprite(role,idx,student){
- const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=colors[role];
+ const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role);
  return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))
 }
-function avatar(role,idx,student){return `<span class="ava" style="background:${colors[role]}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}
+function avatar(role,idx,student){return `<span class="ava" style="background:${uniform(role)}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}

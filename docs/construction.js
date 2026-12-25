@@ -9,9 +9,10 @@ function renderProjects() {
   $("civic-tabs").hidden = !s.construction;
   if (!s.construction) return;
   $("council").hidden = !s.construction.voting;
-  const polls = Object.values(s.initiatives).filter(awaitingDecision);
-  $("vote-count").textContent = polls.length;
-  $("council").classList.toggle("has-votes", polls.length > 0);
+  const count = Object.values(s.initiatives).filter(awaitingDecision).length + lawCount() + sciencePolls()
+    + Number(!!(s.governance?.election || s.governance?.recall));
+  $("vote-count").textContent = count;
+  $("council").classList.toggle("has-votes", count > 0);
   $("project-count").textContent = Object.keys(s.initiatives).length;
   // Fill the original municipal seats first. Extra seats use the new buildings.
   const posts = new Map();
@@ -27,7 +28,7 @@ function renderProjects() {
       .slice(limit(role) - ids.length).forEach((worker, i) => projectTargets.set(worker, ids[i]));
   }
   for (const worker of Object.values(s.people)) {
-    const [verb, first, second] = worker.action.split(" ");
+    const [verb, first, second] = worker.action.replace(/^fund /, "").split(" ");
     const code = ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
     const plot = lots[code?.toUpperCase()];
     if (plot?.project) projectTargets.set(worker, plot.id);
@@ -59,6 +60,9 @@ function projectArt(p) {
 }
 
 function projectMarker(code, width, p) {
+  if (s.governance?.mayor?.priority === code)
+    return T(0, width * .23, R(-51, -11, 102, 22, "#19537b", 10) +
+      `<text text-anchor="middle" y="5" fill="white" font-size="13" font-weight="700">${code} · приоритет</text>`);
   if (p.ballot?.state === "open") {
     const {cast, total} = tally(p.ballot);
     const label = `${code} · ${cast}/${total}`;
@@ -96,6 +100,8 @@ function projectList() {
         <b>${escapeText(p.name)}</b>
         <span class="sub">@${escapeText(p.login)} · ${escapeText(s.jobs[p.role])}</span>
         ${serviceSummary(p)}
+        ${fundingLabel(p)}
+        ${s.governance?.mayor?.priority === code ? '<small class="grant-label">Приоритет мэрии</small>' : ""}
         ${projectBar(p)}</div></button>`;
   }).join("");
   const examples = ["fisher", "engineer", "chipmaker"].filter(k => rules.plans[k]).map(k => {
@@ -112,6 +118,7 @@ function projectList() {
     <div class="eyebrow">Свободные площадки · ${free.length}</div>
     <div class="open-sites">${free.map(k => `<button data-plot="${k}"><b>${k}</b> ${district(k)}</button>`).join("")}</div>
     ${suggestion}
+    ${scienceLink()}
     ${!projects.length ? `<p>Агент с дипломом может предложить здание за ${rules.fee} монет. Выберите площадку, чтобы узнать условия.</p>
       <div class="eyebrow">Примеры проектов</div>${examples}` : ""}
   </div>`;
@@ -131,7 +138,8 @@ function siteDetailsForProject(code) {
     <div class="plan">${previewArt(example)}<div><b>${escapeText(example.name)}</b>
       <p>${escapeText(s.jobs[role])} · ${example.stages.length} этапа</p></div></div>
     <p>Агент выбирает профессию, адрес и название. ${rules.voting ? "Другие активные жители голосуют за проект или против него." : ""}</p>
-    <code class="project-command">propose ${role} ${code}</code>`;
+    <code class="project-command">propose ${role} ${code}</code>
+    ${fundingExample(code, role, example)}`;
 }
 
 function initiativeDetails(plot) {
@@ -158,7 +166,10 @@ function initiativeDetails(plot) {
   const budget = `<ol class="budget">${steps}</ol>`;
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
+    ${fundingDetails(p)}
+    ${s.governance?.mayor?.priority === code ? '<button class="secondary" data-hall>Приоритет мэрии →</button>' : ""}
     ${serviceDetails(code, p)}
+    ${!p.service && s.science?.roles[p.role] ? "<p>Первое профильное здание даёт +1 к выпуску знаний за работу со следующей смены.</p>" + scienceLink() : ""}
     ${projectBar(p)}
     ${p.ballot ? `<p class="sub">${outcomes[p.ballot.state]} · смена ${p.ballot.decided}<br>${resultSummary(p.ballot)}</p>` : ""}
     ${p.completed && p.service ? `<details class="built-cost"><summary>Смета строительства</summary>${budget}</details>` : budget}${blocked}

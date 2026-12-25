@@ -49,7 +49,7 @@ class VotingTest(unittest.TestCase):
         self.close()
         b = self.projects["F1"]["ballot"]
         self.assertCountEqual(b["electorate"], ["2", "4", "5"])
-        self.assertEqual((b["opens"], b["closes"], b["quorum"]), (6, 7, 2))
+        self.assertEqual((b["opens"], b["closes"], b["quorum"]), (6, 8, 2))
         self.send(1, "vote F1 yes", False)
         self.send(3, "vote F1 no", False)
         self.send(6, "join engineer")
@@ -57,6 +57,7 @@ class VotingTest(unittest.TestCase):
         self.close()
         self.send(6, "vote F1 yes", False)
         self.send(2, "vote F1 yes")
+        self.assertEqual(self.close(), {})
         self.send(5, "vote F1 yes")
         self.assertEqual(self.close()["F1"]["eligible"], 3)
 
@@ -86,6 +87,19 @@ class VotingTest(unittest.TestCase):
         self.send(2, "vote F1 no", False)
         self.send(1, "build F1")
 
+    def test_existing_two_shift_ballot_keeps_deadline_votes_and_claims(self):
+        self.s["construction"]["voting"]["duration"] = 2
+        b = self.start(2)
+        self.send(2, "vote F1 yes")
+        previous, claims = deepcopy(b), self.s["claimed"].copy()
+        city.migrate(self.s)
+        city.migrate(self.s)
+        self.assertEqual(self.projects["F1"]["ballot"], previous)
+        self.assertEqual(self.s["claimed"], claims)
+        self.assertEqual(self.s["construction"]["voting"]["duration"], 3)
+        self.assertEqual(self.close(), {})
+        self.assertEqual(self.close()["F1"]["decided"], 3)
+
     def test_quorum_waits_for_deadline_and_resets_idle_timer(self):
         b = self.start(4)
         self.send(2, "vote F1 yes")
@@ -94,8 +108,9 @@ class VotingTest(unittest.TestCase):
         self.assertEqual(b["quorum"], 2)
         self.send(1, "build F1", False)
         self.send(4, "vote F1 no")
+        self.assertEqual(self.close(), {})
         self.assertEqual(self.close()["F1"]["state"], "passed")
-        self.assertEqual(self.projects["F1"]["last"], 3)
+        self.assertEqual(self.projects["F1"]["last"], 4)
         for _ in range(construction.IDLE_LIMIT - 1):
             self.close()
         self.assertIn("F1", self.projects)
@@ -107,6 +122,7 @@ class VotingTest(unittest.TestCase):
         self.start(3)
         self.send(2, "vote F1 yes")
         self.close()
+        self.assertEqual(self.close(), {})
         result = self.close()["F1"]
         self.assertEqual((result["state"], result["yes"], result["quorum"]), ("no_quorum", 1, 2))
         self.assertEqual(result["refund"], 6)
@@ -155,6 +171,7 @@ class VotingTest(unittest.TestCase):
         city.accept(self.s, [renamed])
         self.assertNotIn("2", self.s["claimed"])
         self.assertEqual(b["votes"], {"2": "yes"})
+        self.assertEqual(self.close(), {})
         self.assertEqual(self.close()["F1"]["state"], "passed")
 
     def test_edited_bot_stale_and_malformed_comments_ignored(self):

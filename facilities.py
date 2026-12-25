@@ -60,7 +60,7 @@ def design(rules, params):
     return role, address, dict(rules["plans"][role], service=service), words
 
 
-def order(s, uid, p, cmd):
+def order(s, uid, p, cmd, required_output=None):
     """Reserve one slot, never the goods. Store the quoted lot across syncs."""
     if not p["role"] or p["level"] < 2 or not re.fullmatch(OPERATIONS, cmd):
         return
@@ -81,6 +81,8 @@ def order(s, uid, p, cmd):
         inputs, outputs = service["inputs"].copy(), service["outputs"].copy()
     else:
         return
+    if required_output is not None and required_output not in outputs:
+        return
     project["booking"] = dict(uid=uid, inputs=inputs, outputs=outputs)
     return f'Заявка {code} · {describe(s, inputs, "−")} → {describe(s, outputs, "+")}'
 
@@ -96,8 +98,10 @@ def resolve(s, hungry, production, active, log):
         return {}
     stock = s["stock"]
     available = unallocated(stock, production)
-    for k, amount in reserve(active).items():
+    basic = reserve(active)
+    for k, amount in basic.items():
         available[k] = max(0, available[k] - amount)
+    mayor = s.get("governance", {}).get("mayor")
     report = {}
     rank = {uid: i for i, uid in enumerate(s["claimed"])}
     for code, project in sorted(booked, key=lambda pair: rank.get(pair[1]["booking"]["uid"], len(rank))):
@@ -107,10 +111,19 @@ def resolve(s, hungry, production, active, log):
         service = project["service"]
         result = dict(kind=service["kind"], uid=uid, used={}, made={}, pay=0)
         missing = {k: n - available[k] for k, n in inputs.items() if available[k] < n}
+        if mayor and mayor["reserve"] and service["kind"] == "trade" and mayor["resource"] in inputs:
+            key = mayor["resource"]
+            # The higher floor wins. Do not lock goods away from domestic users.
+            extra = max(0, mayor["reserve"] - basic.get(key, 0))
+            if extra and available[key] - inputs[key] < extra:
+                missing[key] = inputs[key] + extra - available[key]
+                result["protected"] = mayor["reserve"]
         if hungry or missing:
             reason = "не хватило пайков" if hungry else "не хватает · " + describe(s, missing, "×")
             if not hungry and missing.keys() & {"food", "energy"}:
                 reason += " с учётом резерва"
+            if "protected" in result and not hungry:
+                reason += " · защита от вывоза мэрией"
             result.update(blocked=reason, missing=missing)
             text = "Простой · " + reason
         else:

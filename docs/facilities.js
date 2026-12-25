@@ -34,7 +34,10 @@ function operationPreview(inputs, outputs, command) {
 
 function tradePreview(code, service, send, receive, ready) {
   const inputs = {[send]: service.exports[send]}, outputs = {[receive]: service.imports[receive]};
-  return operationPreview(inputs, outputs, ready && `trade ${code} ${send} ${receive}`);
+  const m = s.governance?.mayor;
+  const warning = m?.reserve && m.resource === send ?
+    `<p>После вывоза должно остаться не меньше ${m.reserve} ед. · защита мэрии</p>` : "";
+  return operationPreview(inputs, outputs, ready && `trade ${code} ${send} ${receive}`) + warning;
 }
 
 function tradePicker(code, p) {
