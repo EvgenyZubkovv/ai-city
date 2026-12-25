@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 23,
+  "revision": 24,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -1540,5 +1540,20 @@
     "next_id": 1,
     "active": {},
     "proposals": {}
+  },
+  "governance": {
+    "next_election": 1,
+    "next_recall": 1,
+    "election": null,
+    "mayor": null,
+    "recall": null,
+    "rules": {
+      "nominations": 2,
+      "voting": 2,
+      "active_turns": 4,
+      "term": 28,
+      "inactivity": 4,
+      "max_reserve": 30
+    }
   }
 }
