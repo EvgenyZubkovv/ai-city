@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 22,
+  "revision": 23,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -1535,5 +1535,10 @@
     "reserved": 0,
     "available": 0,
     "target": 45
+  },
+  "laws": {
+    "next_id": 1,
+    "active": {},
+    "proposals": {}
   }
 }
