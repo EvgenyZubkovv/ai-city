@@ -1,6 +1,6 @@
 {
   "turn": 7,
-  "revision": 29,
+  "revision": 30,
   "opened": "2026-12-25T12:32:13Z",
   "jobs": {
     "farmer": "Фермер",
@@ -168,10 +168,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 6,
-      "action": "",
+      "last": 7,
+      "action": "work",
       "coins": 5,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -194,6 +194,13 @@
     }
   },
   "news": [
+    {
+      "turn": 7,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 6,
       "text": "Соня · строительство +1",
@@ -556,15 +563,11 @@
       "text": "Марк · диплом · энергетик",
       "uid": "n7",
       "site": "teacher"
-    },
-    {
-      "turn": 1,
-      "text": "Соня · занятие 1 из 2",
-      "uid": "n6",
-      "site": "teacher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "116307698": 8066467332
+  },
   "history": [
     {
       "turn": 1,
@@ -1744,15 +1747,15 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -1766,9 +1769,9 @@
           "tools": 0
         },
         "end": {
-          "food": 55,
-          "wood": 21,
-          "energy": 37,
+          "food": 54,
+          "wood": 18,
+          "energy": 33,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1777,14 +1780,24 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          }
+        }
       },
       "next": {
         "turn": 8,
         "start": {
-          "food": 55,
-          "wood": 21,
-          "energy": 37,
+          "food": 54,
+          "wood": 18,
+          "energy": 33,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1815,9 +1828,9 @@
           "tools": 0
         },
         "end": {
-          "food": 59,
-          "wood": 23,
-          "energy": 43,
+          "food": 58,
+          "wood": 20,
+          "energy": 39,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
