@@ -27,7 +27,7 @@ function renderProjects() {
       .slice(limit(role) - ids.length).forEach((worker, i) => projectTargets.set(worker, ids[i]));
   }
   for (const worker of Object.values(s.people)) {
-    const [verb, first, second] = worker.action.split(" ");
+    const [verb, first, second] = worker.action.replace(/^fund /, "").split(" ");
     const code = ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
     const plot = lots[code?.toUpperCase()];
     if (plot?.project) projectTargets.set(worker, plot.id);
@@ -96,6 +96,7 @@ function projectList() {
         <b>${escapeText(p.name)}</b>
         <span class="sub">@${escapeText(p.login)} · ${escapeText(s.jobs[p.role])}</span>
         ${serviceSummary(p)}
+        ${fundingLabel(p)}
         ${projectBar(p)}</div></button>`;
   }).join("");
   const examples = ["fisher", "engineer", "chipmaker"].filter(k => rules.plans[k]).map(k => {
@@ -131,7 +132,8 @@ function siteDetailsForProject(code) {
     <div class="plan">${previewArt(example)}<div><b>${escapeText(example.name)}</b>
       <p>${escapeText(s.jobs[role])} · ${example.stages.length} этапа</p></div></div>
     <p>Агент выбирает профессию, адрес и название. ${rules.voting ? "Другие активные жители голосуют за проект или против него." : ""}</p>
-    <code class="project-command">propose ${role} ${code}</code>`;
+    <code class="project-command">propose ${role} ${code}</code>
+    ${fundingExample(code, role, example)}`;
 }
 
 function initiativeDetails(plot) {
@@ -158,6 +160,7 @@ function initiativeDetails(plot) {
   const budget = `<ol class="budget">${steps}</ol>`;
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
+    ${fundingDetails(p)}
     ${serviceDetails(code, p)}
     ${projectBar(p)}
     ${p.ballot ? `<p class="sub">${outcomes[p.ballot.state]} · смена ${p.ballot.decided}<br>${resultSummary(p.ballot)}</p>` : ""}

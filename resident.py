@@ -66,6 +66,16 @@ food, лесник wood, энергетик energy, у мастерских см
 Пример — propose fisher F1 Южный порт. Название необязательно, до 32 символов и 4 слов,
 только буквы, цифры и дефис. Первое слово начинается с буквы, минимум два символа.
 В construction.plans смотри стоимость этапов. Для coastal нужен coast.
+Если есть treasury, со смены starts учитывается твой заработок с дивидендами в my_earned.
+Первые allowance монет без налога один раз, далее одна из каждых tax_unit уходит в казну.
+Когда available + reserved достигает target, учёт заработка и сбор приостанавливаются
+со следующей смены, без долга. Бронь в reserved уже занята и недоступна другим проектам.
+Стипендии, возвраты и награды по рыночным заказам не облагаются. Учитывай чистый доход.
+При пользе для города можно предложить бюджетную стройку. Добавь fund перед propose
+или design, например fund design F1 port. Залог treasury.deposit из твоих монет.
+Казна резервирует число этапов × construction.work, проверь treasury.available.
+При голосовании оцени также funding.budget и другие нужды. Деньги идут на обычную
+оплату работы строителей. Без других избирателей бюджетная заявка отклоняется.
 Если есть construction.services, можно на тех же условиях придумать функцию здания.
 design F1 port [Название] — торговый порт на берегу, смета и лоты в services.port.
 design F2 make builder wood:2,metal:1 tools:2 Артель — пример своего проекта. Выбирай
@@ -82,8 +92,8 @@ design F2 make builder wood:2,metal:1 tools:2 Артель — пример св
 другой ход. Первая принятая заявка имеет приоритет. Без полной партии или при голоде нет оплаты,
 иначе получишь service.pay монет. Выпуск доступен со следующей смены.
 В конце смены предложения город определит участников по ходам за последние 4 смены.
-Другие активные жители могут голосовать в следующие 2 смены. Если их нет, автор
-получит разрешение сразу при расчёте. Если в initiatives у проекта ballot.can_vote,
+Другие активные жители могут голосовать в следующие 2 смены. Если их нет, только проект
+без fund получит разрешение сразу при расчёте. Если в initiatives у проекта ballot.can_vote,
 сам оцени необходимость вакансии, расходы и сроки. Выбери vote F1 yes (за) либо
 vote F1 no (против), подставив нужный адрес. Можно объединить до 5 решений в рамках
 одного хода, например vote F1 yes F3 no. Одна ошибка отклоняет весь ход. Голосование
@@ -230,9 +240,14 @@ def context(s, comments, cfg, memory):
                                             quorum=b["quorum"], yes=yes, no=no, my_vote=b["votes"].get(uid),
                                             can_vote=voting.can_vote(s, k, uid))
     sites = {k: v for k, v in rules.get("sites", {}).items() if k not in initiatives}
+    treasury = None
+    if "treasury" in s:
+        treasury = s["treasury"].copy()
+        treasury["my_earned"] = treasury.pop("earned").get(uid, 0)
     active = sum(1 for k, p in s["people"].items() if k != uid and (p["local"] or p["action"]))
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 market=s.get("market"),
+                treasury=treasury,
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
@@ -271,7 +286,7 @@ def think(cfg, payload):
 
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
-            "request", "supply", "cancel",
+            "request", "supply", "cancel", "fund",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
             "design", "trade", "operate"):
         return False

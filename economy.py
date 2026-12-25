@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 import market
+import treasury
 import construction
 import facilities
 import land
@@ -27,6 +28,7 @@ def migrate(s, catalog=CATALOG):
     install(s, read_catalog(catalog))
     market.configure(s)
     construction.configure(s)
+    treasury.configure(s, PRICE)
     s.setdefault("creators", {})
     s.setdefault("firms", {})
     for p in s["people"].values():
@@ -95,7 +97,7 @@ def order(s, uid, p, cmd):
         return "Работа" if role else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
-    if verb in ("propose", "design", "build"):
+    if verb in ("propose", "design", "build", "fund"):
         return construction.order(s, uid, p, cmd)
     if re.fullmatch(market.COMMANDS, cmd):
         return market.order(s, uid, p, cmd)

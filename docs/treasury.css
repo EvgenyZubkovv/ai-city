@@ -1,0 +1,147 @@
+.civic-heading, #treasury:not([hidden]), .city-totals, .city-funds,
+.ledger-key, #fiscal-turns, #fiscal-details div, .grant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.civic-heading { flex-wrap: wrap; }
+#treasury {
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: #116653;
+  background: #e2f2eb;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#treasury:hover { color: white; background: var(--green); }
+#treasury-dialog {
+  width: min(94vw, 840px);
+  max-height: 92dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#treasury-dialog .industry-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding-block: 15px;
+}
+#treasury-turn, #accounts p, .ledger-key, .grant-info p {
+  color: #506d69;
+  font-size: 13px;
+}
+#accounts { padding: 20px 24px; }
+.city-funds {
+  background: #124e48;
+  color: #e1f4eb;
+  padding: 12px 24px;
+  border-radius: 15px;
+  font-size: 13px;
+}
+.city-funds b, .city-funds strong {
+  display: block;
+  color: white;
+  font-size: 25px;
+  margin-top: 6px;
+}
+.city-funds strong { color: #ffda84; font-size: 34px; }
+.city-funds small { font-size: 16px; }
+.city-funds .preview { width: 96px; height: 100px; }
+.city-totals { flex-wrap: wrap; margin: 14px 4px 22px; color: #506d69; font-size: 14px; }
+.city-totals b { color: #116653; margin-left: 4px; }
+.city-totals span:last-child b { color: #a64c27; }
+.fiscal-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  gap: 30px;
+}
+.fiscal-columns h3 { margin: 0 0 14px; font-size: 17px; }
+.fiscal-columns h4 { font-size: 14px; margin: 0 0 10px; }
+.fiscal-columns section > p:last-child { margin: 14px 0 0; font-size: 12px; }
+.ledger-key { justify-content: flex-start; gap: 18px; font-size: 12px; }
+.ledger-key span::before {
+  content: "";
+  display: inline-block;
+  margin-right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #1b8c74;
+}
+#fiscal-turns { gap: 4px; margin: 14px 0; align-items: stretch; justify-content: flex-start; }
+#fiscal-turns button {
+  flex: 1;
+  min-width: 0;
+  max-width: 55px;
+  padding: 8px 4px;
+  background: #f5f8f6;
+  color: #426360;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#fiscal-turns button:is(:hover, [aria-pressed=true]) {
+  background: #dff3ea;
+  box-shadow: inset 0 0 0 1px #93cbb6;
+  color: #0b6252;
+}
+#fiscal-turns button span {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  align-items: end;
+  height: 84px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #c8dcd4;
+}
+#fiscal-turns i { width: 9px; border-radius: 4px 4px 0 0; background: #1b8c74; }
+#fiscal-turns i + i, .ledger-key span + span::before { background: #df8145; }
+#fiscal-details, .grant-row, .grant-info, .fund-rules {
+  font-size: 13px;
+  padding: 14px;
+  border: 1px solid #d6e5df;
+  border-radius: 13px;
+}
+#fiscal-details div { padding: 4px 0; }
+#fiscal-details b { color: #16483f; }
+#fiscal-details .closing-balance { margin-top: 9px; border-top: 1px solid var(--border); padding-top: 10px; }
+#fiscal-details summary { color: var(--green); margin: 8px 0; cursor: pointer; }
+.grant-row {
+  text-align: left;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px;
+  background: #fbfdfc;
+  gap: 12px;
+}
+.grant-row > div { flex: 1; min-width: 0; }
+.grant-row:hover { border-color: #9ac6b8; }
+.grant-row .preview { width: 58px; height: 70px; }
+.grant-row b { display: block; font-size: 15px; margin: 4px 0; }
+.grant-row small, .grant-row span { color: #526e6b; font-size: 12px; }
+.grant-row .progress { height: 6px; margin: 8px 0 5px; }
+.grant-info, .fund-rules { margin-top: 14px; background: #eff8f3; color: #1d5a4f; }
+.grant-info p, #accounts .fund-rules p { margin: 8px 0 0; }
+.grant-info button { font-weight: 650; color: var(--green); margin-top: 8px; }
+.grant-label { display: block; margin-top: 5px; color: #156956; font-weight: 650; font-size: 12px; }
+.grant-info .grant-label { margin-top: 0; font-size: 14px; }
+@media (max-width: 700px) {
+  #accounts { padding: 14px; }
+  #treasury-dialog .industry-head { padding-left: 14px; gap: 6px 12px; }
+  #treasury-title { font-size: 18px; }
+  .fiscal-columns { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .city-funds { padding: 15px; flex-wrap: wrap; gap: 12px 6px; font-size: 12px; }
+  .city-funds > div:first-child { width: 100%; }
+  .city-funds .preview { display: none; }
+  .city-funds b { font-size: 20px; }
+  .city-totals { margin: 12px 0; font-size: 12px; }
+  .city-totals b { display: block; margin: 4px 0 0; }
+  .civic-heading .eyebrow { letter-spacing: 1px; }
+}

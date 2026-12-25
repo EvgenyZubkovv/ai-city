@@ -3,6 +3,7 @@ from copy import deepcopy
 import re
 
 import facilities
+import treasury
 import land
 import voting
 from production import CODE, describe, unallocated
@@ -10,9 +11,10 @@ from production import CODE, describe, unallocated
 # No markup, links, mentions or multiline titles in public commands.
 WORD = r"[А-Яа-яЁёA-Za-z0-9-]+"
 TITLE = rf"[А-Яа-яЁёA-Za-z]{WORD}(?: {WORD}){{0,3}}"
-COMMANDS = (rf"propose {CODE} {land.PLOT_CODE}(?: {TITLE})?|build {land.PLOT_CODE}"
+PROPOSAL = (rf"propose {CODE} {land.PLOT_CODE}(?: {TITLE})?"
             rf"|design {land.PLOT_CODE} (?:port(?: {TITLE})?|"
             rf"make {CODE} {facilities.INPUTS} {facilities.OUTPUTS} {TITLE})")
+COMMANDS = rf"(?:fund )?(?:{PROPOSAL})|build {land.PLOT_CODE}"
 FEE = 6
 IDLE_LIMIT = 12
 WORK = 3
@@ -59,7 +61,10 @@ def order(s, uid, p, cmd):
     if not rules or p["level"] < 2 or not p["role"]:
         return
     projects = s["initiatives"]
-    verb, *params = cmd.split()
+    funded = cmd.startswith("fund ")
+    if funded and (not s.get("treasury") or p["local"] or not re.fullmatch(COMMANDS, cmd)):
+        return
+    verb, *params = cmd.removeprefix("fund ").split()
     if verb == "build":
         code = params[0].upper()
         if code in projects and remaining(s, code):
@@ -77,6 +82,9 @@ def order(s, uid, p, cmd):
         role, address, *words = params
         plan = rules["plans"].get(role)
     code = address.upper()
+    if funded:
+        # Freeze the smaller bond in this ballot without changing the city rules.
+        rules = dict(rules, fee=s["treasury"]["deposit"])
     if (not plan or code not in rules["sites"] or code in projects or p["coins"] < rules["fee"]
             or (plan["coastal"] and rules["sites"][code] != "coast")
             or any(b["author"] == uid and not b.get("completed") for b in projects.values())):
@@ -88,13 +96,19 @@ def order(s, uid, p, cmd):
     if (title.casefold() in taken or (words and (len(title) > 32 or not re.fullmatch(TITLE, title)))):
         return
 
+    budget = len(plan["stages"]) * rules["work"]
+    if funded and budget > s["treasury"]["available"]:
+        return
     # Freeze the budget and terms so catalog additions cannot change a running job.
     projects[code] = dict(deepcopy(plan), name=title, role=role, author=uid, login=p["name"],
                           opened=s["turn"], last=s["turn"], progress=0, work=rules["work"],
                           idle=rules["idle"], contributors={}, ballot=voting.schedule(s["turn"], rules))
     p["coins"] -= rules["fee"]
+    if funded:
+        projects[code]["funding"] = dict(budget=budget, paid=0)
+        treasury.refresh(s)
     land.refresh(s)
-    return f"Предложен проект «{title}» на {code}"
+    return f"Предложен проект «{title}» на {code}" + (f" · из казны до {budget} мон." if funded else "")
 
 
 def resolve(s, crews, hungry, production, log):
@@ -107,6 +121,7 @@ def resolve(s, crews, hungry, production, log):
     # Keep acceptance order across syncs, even if an older comment arrived late.
     rank = {uid: i for i, uid in enumerate(s["claimed"])}
     for uid, p in sorted(crews, key=lambda pair: rank.get(pair[0], len(rank))):
+        wallet = p["coins"]
         code = p["action"].split()[1].upper()
         project = s["initiatives"][code]
         work = project["work"]
@@ -129,6 +144,8 @@ def resolve(s, crews, hungry, production, log):
             p["coins"] += points
             project["progress"] += points
             project["last"] = s["turn"]
+            if "funding" in project:
+                report[code]["payroll"] = report[code].get("payroll", 0) + p["coins"] - wallet
             team = project["contributors"]
             team[uid] = team.get(uid, 0) + points
             report[code]["work"] += points

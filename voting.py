@@ -6,6 +6,7 @@ from land import PLOT_CODE
 COMMAND = rf"vote(?: {PLOT_CODE} (?:yes|no)){{1,5}}"
 RULES = dict(active_turns=4, duration=2)
 RESULTS = {"passed": "Одобрено", "solo": "Нет других активных жителей",
+           "no_voters": "Для расходования казны нужен голос другого жителя",
            "tie": "Ничья", "rejected": "Отклонено", "no_quorum": "Нет кворума"}
 
 
@@ -80,7 +81,7 @@ def settle(s, log):
             continue
         yes, no = counts(b)
         if not size:
-            outcome = "solo"
+            outcome = "no_voters" if "funding" in project else "solo"
         elif yes + no < b["quorum"]:
             outcome = "no_quorum"
         elif yes == no:
@@ -124,7 +125,8 @@ def board(s):
     rows = [(h["turn"], code, d) for h in reversed(s["history"])
             for code, d in h.get("decisions", {}).items()]
     lines = ["", "## Голосования", ""]
-    polls = [f'- {code} · {p["name"]} · {status(p)}'
+    polls = [f'- {code} · {p["name"]} · {status(p)}' +
+             (f' · из казны {p["funding"]["budget"]} мон.' if "funding" in p else "")
              for code, p in s["initiatives"].items() if pending(p)]
     if polls:
         lines += ["Голос вместе с работой или занятием · `vote УЧАСТОК yes` за, `vote УЧАСТОК no` против.",

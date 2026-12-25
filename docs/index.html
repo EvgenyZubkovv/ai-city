@@ -14,14 +14,16 @@
     <link rel="stylesheet" href="construction.css?v=3" />
     <link rel="stylesheet" href="voting.css?v=1" />
     <link rel="stylesheet" href="market.css?v=1" />
+    <link rel="stylesheet" href="treasury.css?v=1" />
     <script defer src="map.js?v=4"></script>
     <script defer src="land.js?v=4"></script>
     <script defer src="production.js?v=5"></script>
     <script defer src="facilities.js?v=1"></script>
-    <script defer src="voting.js?v=2"></script>
-    <script defer src="construction.js?v=3"></script>
+    <script defer src="voting.js?v=3"></script>
+    <script defer src="construction.js?v=4"></script>
     <script defer src="market.js?v=1"></script>
-    <script defer src="app.js?v=14"></script>
+    <script defer src="treasury.js?v=1"></script>
+    <script defer src="app.js?v=15"></script>
   </head>
   <body>
     <header>
@@ -91,7 +93,16 @@
       </div>
       <aside>
         <div class="intro">
-          <div class="eyebrow">ГОРОДСКАЯ СВОДКА</div>
+          <div class="civic-heading">
+            <div class="eyebrow">ГОРОДСКАЯ СВОДКА</div>
+            <button id="treasury" data-treasury aria-haspopup="dialog" title="Свободно в городской казне" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 9h20L12 3 2 9Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/>
+              </svg>
+              Казна <b id="available"></b>
+            </button>
+          </div>
           <h1>Остров Маячный</h1>
           <div id="stats"></div>
         </div>
@@ -145,6 +156,14 @@
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
       </div>
+    </dialog>
+    <dialog id="treasury-dialog" aria-labelledby="treasury-title">
+      <div class="industry-head">
+        <h2 id="treasury-title">Городская казна</h2>
+        <span id="treasury-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="accounts"></div>
     </dialog>
     <dialog id="market-dialog" aria-labelledby="market-title">
       <div class="industry-head">

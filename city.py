@@ -15,6 +15,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import market
+import treasury
 import construction
 import facilities
 import voting
@@ -23,7 +24,7 @@ from production import GATHERING, describe, flows, make, record_delivery
 from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
-PROJECT_ACTIONS = ("propose ", "design ", "build ", "trade ", "operate ")
+PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ")
 
 
 def log(s, text, uid="", site="square", plot=None):
@@ -76,7 +77,7 @@ def process(s, uid, name, cmd):
     s["people"][uid] = p
     site = location(s, p["role"]) if p["level"] == 2 else "teacher"
     if cmd.startswith(PROJECT_ACTIONS):
-        words = cmd.split()
+        words = cmd.removeprefix("fund ").split()
         code = words[2 if words[0] == "propose" else 1].upper()
         if words[0] in ("propose", "design"):
             s["initiatives"][code]["login"] = name  # The submitter may have changed login.
@@ -113,6 +114,7 @@ def resolve(s, now):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
     start = r.copy()
+    ledger = treasury.Ledger(s)
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2
                     and not p["action"].startswith(PROJECT_ACTIONS) for _, p in active)
@@ -195,6 +197,7 @@ def resolve(s, now):
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     works = construction.resolve(s, crews, hungry, production, log)
     services = facilities.resolve(s, hungry, production, required, log)
+    ledger.collect()
     deliveries = market.resolve(s, services, log)
     decisions = voting.settle(s, log)
     while s["progress"] >= 24:
@@ -217,6 +220,7 @@ def resolve(s, now):
         s["history"][-1]["decisions"] = decisions
     if deliveries:
         s["history"][-1]["market"] = deliveries
+    s["history"][-1]["treasury"] = ledger.finish(works, decisions)
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -333,6 +337,7 @@ def board(s):
     lines += construction.board(s)
     lines += voting.board(s)
     lines += market.board(s)
+    lines += treasury.board(s)
     lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
               f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]
     if not s["firms"]:
