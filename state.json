@@ -1,6 +1,6 @@
 {
   "turn": 8,
-  "revision": 35,
+  "revision": 36,
   "opened": "2026-12-25T18:15:44Z",
   "jobs": {
     "farmer": "Фермер",
@@ -253,12 +253,12 @@
       "name": "Igaresha",
       "role": "baker",
       "level": 2,
-      "staff": false,
+      "staff": true,
       "local": false,
-      "last": 7,
-      "action": "",
+      "last": 8,
+      "action": "join baker",
       "coins": 15,
-      "detail": "Закрыто предприятие iga-bakery",
+      "detail": "Специалист",
       "firm": "",
       "skills": [
         "baker"
@@ -274,6 +274,12 @@
     }
   },
   "news": [
+    {
+      "turn": 8,
+      "text": "Igaresha · Специалист · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 8,
       "text": "EvgenyZubkovv · Работа · Строитель",
@@ -639,16 +645,11 @@
       "text": "Тим · строительство +3",
       "uid": "n4",
       "site": "builder"
-    },
-    {
-      "turn": 2,
-      "text": "Igaresha · энергия −1, еда +4",
-      "uid": "112909265",
-      "site": "farmer"
     }
   ],
   "claimed": {
-    "116307698": 8073503959
+    "116307698": 8073503959,
+    "112909265": 8074078011
   },
   "history": [
     {
@@ -1876,18 +1877,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 10,
+          "energy": 11,
+          "food": 10,
           "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 10,
+          "energy": 11,
+          "food": 10,
           "wood": 7
         },
         "made": {
-          "food": 12,
+          "food": 16,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -1898,9 +1899,9 @@
           "tools": 0
         },
         "end": {
-          "food": 56,
+          "food": 59,
           "wood": 17,
-          "energy": 35,
+          "energy": 34,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1918,15 +1919,23 @@
               "wood": 3,
               "energy": 3
             }
+          },
+          "112909265": {
+            "action": "join baker",
+            "role": "baker",
+            "source": "accepted",
+            "inputs": {
+              "energy": 1
+            }
           }
         }
       },
       "next": {
         "turn": 9,
         "start": {
-          "food": 56,
+          "food": 59,
           "wood": 17,
-          "energy": 35,
+          "energy": 34,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1957,9 +1966,9 @@
           "tools": 0
         },
         "end": {
-          "food": 59,
+          "food": 62,
           "wood": 16,
-          "energy": 37,
+          "energy": 36,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2114,7 +2123,13 @@
         "author": "116307698",
         "opened": 8,
         "state": "discussion",
-        "replies": [],
+        "replies": [
+          {
+            "author": "112909265",
+            "turn": 8,
+            "text": "Поддерживаю запас 24. Возвращаюсь пекарем в городскую пекарню, чтобы был хлеб, а лесники смогли спокойно заняться древесиной."
+          }
+        ],
         "supporters": []
       }
     },
@@ -2123,6 +2138,10 @@
       "116307698": {
         "id": "I-1",
         "action": "new"
+      },
+      "112909265": {
+        "id": "I-1",
+        "action": "reply"
       }
     },
     "rules": {
