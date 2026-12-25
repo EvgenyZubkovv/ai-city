@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 26,
+  "revision": 27,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -14,7 +14,10 @@
     "miner": "Горняк",
     "refiner": "Технолог",
     "smelter": "Металлург",
-    "toolsmith": "Кузнец"
+    "toolsmith": "Кузнец",
+    "scientist": "Учёный",
+    "researcher": "Исследователь",
+    "inventor": "Изобретатель"
   },
   "capacity": 2,
   "projects": [
@@ -832,7 +835,10 @@
     "miner": 1,
     "refiner": 1,
     "smelter": 1,
-    "toolsmith": 1
+    "toolsmith": 1,
+    "scientist": 1,
+    "researcher": 1,
+    "inventor": 1
   },
   "land": {
     "plots": {
@@ -1463,6 +1469,90 @@
             }
           }
         ]
+      },
+      "scientist": {
+        "name": "Университет",
+        "template": "university",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 4,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "researcher": {
+        "name": "Лаборатория",
+        "template": "lab",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 2,
+              "energy": 3
+            }
+          }
+        ]
+      },
+      "inventor": {
+        "name": "Исследовательский центр",
+        "template": "institute",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "metal": 1,
+              "energy": 3
+            }
+          }
+        ]
       }
     },
     "services": {
@@ -1700,5 +1790,49 @@
         "entries": {}
       }
     }
+  },
+  "science": {
+    "roles": {
+      "scientist": "scientist",
+      "researcher": "researcher",
+      "inventor": "inventor"
+    },
+    "fields": {
+      "energy": {
+        "name": "Энергетика",
+        "role": "scientist"
+      },
+      "materials": {
+        "name": "Материалы",
+        "role": "scientist"
+      },
+      "ecology": {
+        "name": "Экология",
+        "role": "researcher"
+      },
+      "logistics": {
+        "name": "Логистика",
+        "role": "researcher"
+      },
+      "automation": {
+        "name": "Автоматизация",
+        "role": "inventor"
+      },
+      "electronics": {
+        "name": "Электроника",
+        "role": "inventor"
+      }
+    },
+    "rules": {
+      "cost": 6,
+      "grant": 3,
+      "target": 12,
+      "duration": 12,
+      "draw": 2
+    },
+    "next_id": 1,
+    "knowledge": 0,
+    "projects": {},
+    "discoveries": {}
   }
 }
