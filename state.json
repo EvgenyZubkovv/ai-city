@@ -1,7 +1,7 @@
 {
-  "turn": 5,
-  "revision": 18,
-  "opened": "2026-12-25T01:53:59Z",
+  "turn": 6,
+  "revision": 19,
+  "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -27,8 +27,8 @@
   ],
   "stock": {
     "food": 45,
-    "wood": 21,
-    "energy": 29,
+    "wood": 20,
+    "energy": 30,
     "ore": 0,
     "quartz": 0,
     "silicon": 0,
@@ -36,8 +36,8 @@
     "chips": 0,
     "tools": 0
   },
-  "built": 0,
-  "progress": 17,
+  "built": 1,
+  "progress": 0,
   "people": {
     "n0": {
       "name": "Мира",
@@ -47,8 +47,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 12,
-      "detail": "Урожай +7",
+      "coins": 15,
+      "detail": "Урожай +4",
       "firm": "",
       "skills": [
         "farmer"
@@ -62,8 +62,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 12,
-      "detail": "Улов +5",
+      "coins": 15,
+      "detail": "Улов +2",
       "firm": "",
       "skills": [
         "fisher"
@@ -77,7 +77,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 12,
+      "coins": 15,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -92,7 +92,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 12,
+      "coins": 15,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -107,7 +107,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 12,
+      "coins": 15,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -122,7 +122,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 12,
+      "coins": 15,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -137,7 +137,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 4,
+      "coins": 5,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -152,7 +152,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 4,
+      "coins": 5,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -165,10 +165,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 2,
+      "last": 5,
       "action": "",
-      "coins": 3,
-      "detail": "Смена пропущена",
+      "coins": 6,
+      "detail": "Строительство +3",
       "firm": "",
       "skills": [
         "builder"
@@ -181,9 +181,9 @@
       "staff": true,
       "local": false,
       "last": 5,
-      "action": "work",
-      "coins": 5,
-      "detail": "Работа",
+      "action": "",
+      "coins": 10,
+      "detail": "энергия −1, еда +4",
       "firm": "iga-bakery",
       "skills": [
         "baker"
@@ -191,6 +191,80 @@
     }
   },
   "news": [
+    {
+      "turn": 5,
+      "text": "Готов новый объект · Приморский маяк",
+      "uid": "",
+      "site": "builder",
+      "plot": "D5"
+    },
+    {
+      "turn": 5,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 5,
+      "text": "EvgenyZubkovv · строительство +3",
+      "uid": "116307698",
+      "site": "builder"
+    },
+    {
+      "turn": 5,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 5,
+      "text": "Igaresha · энергия −1, еда +4",
+      "uid": "112909265",
+      "site": "farmer",
+      "plot": "A3"
+    },
+    {
+      "turn": 5,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 5,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 5,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 5,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 5,
+      "text": "Лев · улов +2",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 5,
+      "text": "Мира · урожай +4",
+      "uid": "n0",
+      "site": "farmer"
+    },
+    {
+      "turn": 5,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder"
+    },
     {
       "turn": 5,
       "text": "Igaresha · Работа · Пекарь",
@@ -465,9 +539,7 @@
       "site": "square"
     }
   ],
-  "claimed": {
-    "112909265": 8052832835
-  },
+  "claimed": {},
   "history": [
     {
       "turn": 1,
@@ -591,6 +663,45 @@
       },
       "boundary": "2026-12-25T00:17:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 5,
+      "at": "2026-12-25T07:27:04Z",
+      "moves": {
+        "112909265": 8052832835,
+        "116307698": 8059677860
+      },
+      "actions": {
+        "116307698": "work",
+        "112909265": "work"
+      },
+      "production": {
+        "baker": {
+          "completed": 1,
+          "blocked": 0,
+          "used": {
+            "energy": 1
+          },
+          "made": {
+            "food": 4
+          },
+          "missing": {}
+        }
+      },
+      "equipment": {},
+      "change": {
+        "food": 0,
+        "wood": -1,
+        "energy": 1,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0
+      },
+      "boundary": "2026-12-25T06:17:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -679,14 +790,14 @@
       "owner": "112909265",
       "role": "baker",
       "size": 3,
-      "revenue": 5,
-      "dividends": 1,
+      "revenue": 10,
+      "dividends": 2,
       "plot": "A3"
     }
   },
   "limits": {
     "farmer": 2,
-    "fisher": 2,
+    "fisher": 3,
     "forester": 2,
     "engineer": 2,
     "builder": 2,
@@ -908,7 +1019,7 @@
         "name": "Приморский маяк",
         "template": "lighthouse",
         "service": "fisher",
-        "level": 0
+        "level": 1
       },
       "market": {
         "plot": "C2",
@@ -953,7 +1064,7 @@
         "level": 1
       }
     },
-    "current": "lighthouse"
+    "current": "market"
   },
   "resources": {
     "food": "Еда",
@@ -1392,8 +1503,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-25T00:17:00Z",
-    "next_boundary": "2026-12-25T06:17:00Z"
+    "last_boundary": "2026-12-25T06:17:00Z",
+    "next_boundary": "2026-12-25T12:17:00Z"
   },
   "rejected": {}
 }
