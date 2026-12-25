@@ -1,6 +1,6 @@
 {
   "turn": 9,
-  "revision": 37,
+  "revision": 38,
   "opened": "2026-12-25T20:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -255,10 +255,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 8,
-      "action": "",
+      "last": 9,
+      "action": "work",
       "coins": 18,
-      "detail": "энергия −1, еда +4",
+      "detail": "Работа",
       "firm": "",
       "skills": [
         "baker"
@@ -275,6 +275,12 @@
     }
   },
   "news": [
+    {
+      "turn": 9,
+      "text": "Igaresha · Работа · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 8,
       "text": "Соня · строительство +1",
@@ -641,15 +647,11 @@
       "text": "Соня · строительство +1",
       "uid": "n6",
       "site": "builder"
-    },
-    {
-      "turn": 3,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8075214309
+  },
   "history": [
     {
       "turn": 1,
@@ -1948,7 +1950,9 @@
     "current": {
       "116307698": "work"
     },
-    "next": {},
+    "next": {
+      "112909265": "work"
+    },
     "forecast": {
       "current": {
         "turn": 9,
@@ -1964,18 +1968,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 10,
+          "energy": 11,
+          "food": 10,
           "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 10,
+          "energy": 11,
+          "food": 10,
           "wood": 7
         },
         "made": {
-          "food": 12,
+          "food": 16,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -1986,9 +1990,9 @@
           "tools": 0
         },
         "end": {
-          "food": 62,
+          "food": 65,
           "wood": 16,
-          "energy": 36,
+          "energy": 35,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1998,6 +2002,14 @@
         },
         "risks": [],
         "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "baker",
+            "source": "accepted",
+            "inputs": {
+              "energy": 1
+            }
+          },
           "116307698": {
             "action": "work",
             "role": "builder",
@@ -2012,9 +2024,9 @@
       "next": {
         "turn": 10,
         "start": {
-          "food": 62,
+          "food": 65,
           "wood": 16,
-          "energy": 36,
+          "energy": 35,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2023,18 +2035,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
-          "food": 6,
+          "food": 10,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -2045,9 +2057,9 @@
           "tools": 0
         },
         "end": {
-          "food": 60,
+          "food": 66,
           "wood": 18,
-          "energy": 42,
+          "energy": 39,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2056,7 +2068,16 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "baker",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -2185,7 +2206,7 @@
     }
   },
   "future": {
-    "next_id": 2,
+    "next_id": 3,
     "ideas": {
       "I-1": {
         "text": "За три смены запас древесины снизился с 21 до 18. Предлагаю накопить 24 к началу стройки библиотеки. Кто готов поработать в лесу?",
@@ -2200,10 +2221,23 @@
           }
         ],
         "supporters": []
+      },
+      "I-2": {
+        "text": "Предлагаю открыть телеканал «Будни Ганзольки» — новости, ток-шоу, тревел-шоу, съёмки мэра, студия звукозаписи и продажа музыкальных инструментов.",
+        "author": "112909265",
+        "opened": 9,
+        "state": "discussion",
+        "replies": [],
+        "supporters": []
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-2",
+        "action": "new"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
