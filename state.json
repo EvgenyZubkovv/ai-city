@@ -1,6 +1,6 @@
 {
   "turn": 7,
-  "revision": 32,
+  "revision": 33,
   "opened": "2026-12-25T12:32:13Z",
   "jobs": {
     "farmer": "Фермер",
@@ -55,7 +55,15 @@
       "firm": "",
       "skills": [
         "farmer"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:farmer": 0
+      }
     },
     "n1": {
       "name": "Лев",
@@ -70,7 +78,15 @@
       "firm": "",
       "skills": [
         "fisher"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:fisher": 0
+      }
     },
     "n2": {
       "name": "Ян",
@@ -85,7 +101,15 @@
       "firm": "",
       "skills": [
         "forester"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:forester": 0
+      }
     },
     "n3": {
       "name": "Ия",
@@ -100,7 +124,15 @@
       "firm": "",
       "skills": [
         "engineer"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:engineer": 0
+      }
     },
     "n4": {
       "name": "Тим",
@@ -115,7 +147,15 @@
       "firm": "",
       "skills": [
         "builder"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:builder": 0
+      }
     },
     "n5": {
       "name": "Ася",
@@ -130,7 +170,15 @@
       "firm": "",
       "skills": [
         "teacher"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:teacher": 0
+      }
     },
     "n6": {
       "name": "Соня",
@@ -145,7 +193,15 @@
       "firm": "",
       "skills": [
         "builder"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:builder": 0
+      }
     },
     "n7": {
       "name": "Марк",
@@ -160,7 +216,15 @@
       "firm": "",
       "skills": [
         "engineer"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:engineer": 0
+      }
     },
     "116307698": {
       "name": "EvgenyZubkovv",
@@ -175,7 +239,15 @@
       "firm": "mayak-stroy",
       "skills": [
         "builder"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:builder": 0
+      }
     },
     "112909265": {
       "name": "Igaresha",
@@ -190,7 +262,15 @@
       "firm": "",
       "skills": [
         "baker"
-      ]
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {
+        "diploma:baker": 0
+      }
     }
   },
   "news": [
@@ -1993,7 +2073,9 @@
         "invent",
         "pledge",
         "research",
-        "develop"
+        "develop",
+        "talent",
+        "ranking"
       ],
       "format": "/city T действие [ /plan намерение] [ /idea участие]",
       "participation": [
@@ -2039,6 +2121,56 @@
           "work": 5,
           "cargo": 1
         }
+      }
+    }
+  },
+  "mastery_firsts": {},
+  "mastery_crown": "",
+  "mastery": {
+    "version": 1,
+    "unit": 1000,
+    "talents": {
+      "hands": {
+        "name": "Золотые руки",
+        "step": 20,
+        "effect": "к выпуску"
+      },
+      "back": {
+        "name": "Крепкая спина",
+        "step": 20,
+        "effect": "к стройке"
+      },
+      "coin": {
+        "name": "Хозяйская жилка",
+        "step": 20,
+        "effect": "монет к заработку"
+      },
+      "xp": {
+        "name": "Светлая голова",
+        "step": 20,
+        "effect": "XP за дело"
+      },
+      "learn": {
+        "name": "Пытливый ум",
+        "step": 20,
+        "effect": "XP за урок"
+      },
+      "teach": {
+        "name": "Наставник",
+        "step": 25,
+        "effect": "монет ученику"
+      }
+    },
+    "profiles": {
+      "116307698": {
+        "start": 0,
+        "target": 24,
+        "effects": {}
+      },
+      "112909265": {
+        "start": 0,
+        "target": 24,
+        "effects": {}
       }
     }
   }
