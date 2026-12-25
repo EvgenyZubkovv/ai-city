@@ -20,6 +20,7 @@ import governance
 import laws
 import planning
 import science
+import technology
 import market
 import treasury
 import construction
@@ -129,6 +130,7 @@ def resolve(s, now, *, projection=None):
     start = r.copy()
     ledger = treasury.Ledger(s)
     initial_knowledge = s["science"]["knowledge"]
+    gathered = set()
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2
@@ -171,6 +173,8 @@ def resolve(s, now, *, projection=None):
                     amount //= 2
                 r[key] += amount
                 record_delivery(s, p, {key: amount})
+                if amount:
+                    gathered.add(key)
                 text = f"{title} +{amount}"
             pay(s, p)
         p["detail"] = text
@@ -238,6 +242,7 @@ def resolve(s, now, *, projection=None):
             projection.charge(result["uid"], loads[code], result.get("missing", {}), hungry)
     ledger.collect()
     deliveries = market.resolve(s, services, log)
+    effects = technology.produce(s, gathered, production, services)
     decisions = voting.settle(s, log)
     while s["progress"] >= 24:
         project = current_project(s)
@@ -265,6 +270,7 @@ def resolve(s, now, *, projection=None):
     research = science.settle(s, initial_knowledge, log)
     if research:
         s["history"][-1]["science"] = research
+    technology.settle(s, effects, research, log)
     grants = sum(event.get("grant", 0) for event in research.get("projects", {}).values())
     s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries, grants)
     civic = governance.settle(s, log)

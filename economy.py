@@ -5,6 +5,7 @@ import re
 import governance
 import laws
 import planning
+import technology
 import science
 import market
 import treasury
@@ -39,6 +40,7 @@ def migrate(s, catalog=CATALOG):
     governance.configure(s)
     laws.configure(s)
     science.configure(s)
+    technology.refresh(s["science"])
     construction.configure(s)
     treasury.configure(s, PRICE)
     s.setdefault("creators", {})
