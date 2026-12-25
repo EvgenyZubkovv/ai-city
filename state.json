@@ -1,6 +1,6 @@
 {
   "turn": 6,
-  "revision": 25,
+  "revision": 26,
   "opened": "2026-12-25T07:27:04Z",
   "jobs": {
     "farmer": "Фермер",
@@ -165,11 +165,11 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 5,
-      "action": "",
-      "coins": 6,
-      "detail": "Строительство +3",
-      "firm": "",
+      "last": 6,
+      "action": "open mayak-stroy",
+      "coins": 0,
+      "detail": "Открыто предприятие mayak-stroy · два места",
+      "firm": "mayak-stroy",
       "skills": [
         "builder"
       ]
@@ -191,6 +191,13 @@
     }
   },
   "news": [
+    {
+      "turn": 6,
+      "text": "EvgenyZubkovv · Открыто предприятие mayak-stroy · два места · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 6,
       "text": "Igaresha · Работа · Пекарь",
@@ -547,7 +554,8 @@
     }
   ],
   "claimed": {
-    "112909265": 8059760504
+    "112909265": 8059760504,
+    "116307698": 8063894620
   },
   "history": [
     {
@@ -802,6 +810,14 @@
       "revenue": 10,
       "dividends": 2,
       "plot": "A3"
+    },
+    "mayak-stroy": {
+      "owner": "116307698",
+      "role": "builder",
+      "size": 3,
+      "revenue": 0,
+      "dividends": 0,
+      "plot": "C4"
     }
   },
   "limits": {
@@ -1069,6 +1085,13 @@
         "plot": "A3",
         "firm": "iga-bakery",
         "name": "iga-bakery",
+        "template": "workshop",
+        "level": 1
+      },
+      "firm-mayak-stroy": {
+        "plot": "C4",
+        "firm": "mayak-stroy",
+        "name": "mayak-stroy",
         "template": "workshop",
         "level": 1
       }
@@ -1574,15 +1597,15 @@
           "tools": 0
         },
         "demand": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 16,
@@ -1596,9 +1619,9 @@
           "tools": 0
         },
         "end": {
-          "food": 52,
-          "wood": 22,
-          "energy": 34,
+          "food": 51,
+          "wood": 19,
+          "energy": 31,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1608,6 +1631,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "open mayak-stroy",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "work",
             "role": "baker",
@@ -1621,9 +1653,9 @@
       "next": {
         "turn": 7,
         "start": {
-          "food": 52,
-          "wood": 22,
-          "energy": 34,
+          "food": 51,
+          "wood": 19,
+          "energy": 31,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -1654,9 +1686,9 @@
           "tools": 0
         },
         "end": {
-          "food": 56,
-          "wood": 24,
-          "energy": 40,
+          "food": 55,
+          "wood": 21,
+          "energy": 37,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
