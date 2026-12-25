@@ -1,6 +1,7 @@
-"""Civic research. Only data enters the register. A discovery cannot change game rules."""
+"""Civic research. Only the field of a registered discovery affects production."""
 import re
 
+import technology
 import treasury
 import voting
 from construction import TITLE
@@ -186,4 +187,4 @@ def board(s):
                      f'нужно ещё {needed(p)} мон.')
     for code, p in list(sc["discoveries"].items())[-10:][::-1]:
         lines.append(f'- Открытие · {code} · {p["name"]} · {p["field"]} · смена {p["completed"]}')
-    return lines
+    return lines + technology.board(s)

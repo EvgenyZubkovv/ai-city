@@ -89,6 +89,10 @@ class Projection:
         view = dict(turn=s["turn"] - 1, start=self.start, demand=dict(self.demand), projects=projects,
                     used=dict(self.used), made=made, end=end, risks=sorted(self.risks), entries=self.rows)
         report = s["history"][-1].get("science")
+        tech = s["history"][-1].get("technology", {})
+        bonus = {r["resource"]: r["bonus"] for r in tech.get("production", {}).values() if r["bonus"]}
+        if bonus:
+            view["technology"] = bonus
         if report:
             view["science"] = dict(knowledge=report["knowledge"], gained=report["gained"],
                                    progress={code: row["points"] for code, row in report["projects"].items()
@@ -153,6 +157,8 @@ def board(s, forecast):
             lines.append(f'- Знания · выпуск +{research["gained"]}, остаток {research["knowledge"]}')
             for code, points in research["progress"].items():
                 lines.append(f'- Исследование {code} · прогноз работы +{points}')
+        if "technology" in view:
+            lines.append("- В выпуске учтены технологии · " + describe(s, view["technology"], "+"))
         lines += ["", "| Ресурс | В начале | Нужно | Выпуск | Расход | Остаток |",
                   "|---|---:|---:|---:|---:|---:|"]
         for k, n in view["start"].items():
