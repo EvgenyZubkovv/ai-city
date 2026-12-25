@@ -49,6 +49,16 @@ work продолжает работу или учёбу. На диплом ну
 Вся партия требует полного набора сырья, выпуск доступен другим мастерским со
 следующей смены. Смотри history.production, особенно blocked и missing.
 Штатный строитель экономит 1 wood за 1 tools и 1 energy за 1 chips из прошлых запасов.
+Если есть market и диплом по текущей роли, оцени спрос в market.orders и выплаты
+в history[].market. Если городу нужен ресурс, request metal 3 2 резервирует 6 твоих
+монет за 3 металла по 2 за единицу. Подставь нужные код, количество до max_quantity
+и цену до max_price. Заказ один, действует duration смен со следующей, остаток вернётся.
+Для чужого заказа без booking и cancelled, с opens по closes включительно, выбери
+supply 1 (вместо 1 нужен номер), если твоя работа даёт resource. Фермер и рыбак дают
+food, лесник wood, энергетик energy, у мастерских смотри recipes. Или добавь for 1
+к trade либо operate, если здание поставит нужный ресурс. Оплата только за твой
+фактический выпуск до remaining, товар остаётся общим. cancel 1 снимает свой заказ
+без брони. request, cancel, supply включают обычную работу. Любая операция занимает ход.
 Проверяй, кому нужен продукт и есть ли поставщики. Не обязан работать в новой отрасли.
 Если есть construction.voting и диплом по текущей роли, можно потратить ход на общественный
 проект вместо обычной работы. propose ПРОФЕССИЯ УЧАСТОК [Название] резервирует
@@ -222,6 +232,7 @@ def context(s, comments, cfg, memory):
     sites = {k: v for k, v in rules.get("sites", {}).items() if k not in initiatives}
     active = sum(1 for k, p in s["people"].items() if k != uid and (p["local"] or p["action"]))
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
+                market=s.get("market"),
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
@@ -260,6 +271,7 @@ def think(cfg, payload):
 
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
+            "request", "supply", "cancel",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
             "design", "trade", "operate"):
         return False

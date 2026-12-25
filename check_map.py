@@ -17,6 +17,7 @@ def check(browser, width):
     state = city.new_city()
     del state["land"]  # Pages can deploy before the initial sync.
     del state["construction"], state["initiatives"]
+    del state["market"]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -37,7 +38,10 @@ def check(browser, width):
 
     def refresh():
         state["revision"] += 1
-        page.click("#refresh")
+        if page.is_visible("#market-dialog"):
+            page.evaluate("load()")  # Periodic refresh while the modal covers the controls.
+        else:
+            page.click("#refresh")
         page.wait_for_function("n => s.revision === n", arg=state["revision"])
 
     page.route("**/*", serve)
@@ -46,6 +50,7 @@ def check(browser, width):
     page.wait_for_selector("#buildings .poi")
     assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
     assert page.is_hidden("#initiatives")
+    assert page.is_hidden("#market")
     assert page.is_hidden("#council")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
@@ -62,6 +67,10 @@ def check(browser, width):
     assert "Построено" in page.inner_text("#detail")
     assert page.locator("#scene .beacon").count() == 1
     assert "Крытый рынок" in page.inner_text("#project")
+    page.click("#project")
+    page.click("#detail [data-market]")
+    assert "Заказов пока нет" in page.inner_text("#contracts")
+    page.keyboard.press("Escape")
     page.click("#layer")
     page.click("[data-filter=free]")
     assert page.locator("#feed [data-plot]").count() == 6
@@ -260,6 +269,42 @@ def check(browser, width):
     assert "Металл +2" in page.inner_text("#chain")
     page.click('#chain [data-plot="F2"]')
     assert "Простой" in page.inner_text("#detail .service-history")
+    # Fund an order. The preview validates the budget without sending anything.
+    state["people"]["5"] = dict(city.person("Tester-5", "teacher"), coins=20)
+    city.accept(state, [post(5, "request metal 3 2", state["turn"])])
+    refresh()
+    page.click("#market")
+    assert "Со смены 8" in page.inner_text("#contracts")
+    assert page.inner_text("#order-count") == "1"
+    page.fill("#order-qty", "31")
+    assert "/city" not in page.inner_text("#request-preview")
+    page.fill("#order-qty", "4")
+    page.fill("#order-price", "3")
+    assert "12 мон." in page.inner_text("#order-total")
+    assert page.inner_text("#request-preview") == "/city 7 request metal 4 3"
+    assert page.evaluate('Object.keys(s.claimed).join() === "5"')
+    city.resolve(state, "2026-01-01T14:00:00Z")
+    refresh()
+    assert page.inner_text("#request-preview") == "/city 8 request metal 4 3"
+    page.click("#contracts summary")
+    assert "supply 1" in page.inner_text("#contracts")
+    assert "trade F1" in page.inner_text("#contracts") and "metal for 1" in page.inner_text("#contracts")
+    page.click("#contracts [data-material=metal]")
+    assert page.is_hidden("#market-dialog")
+    page.click("#chain [data-market=metal]")
+    assert page.is_hidden("#industry")
+    city.accept(state, [post(4, "trade F1 food metal for 1", state["turn"])])
+    refresh()
+    assert "Исполнитель · @Tester-4" in page.inner_text("#contracts")
+    city.resolve(state, "2026-01-01T15:00:00Z")
+    refresh()
+    assert "Поставлено 2 из 3" in page.inner_text("#contracts")
+    assert "4 мон." in page.inner_text("#receipts")
+    assert page.evaluate('["market-dialog","market-body","civic-tabs"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click("[data-quote=tools]")
+    assert "request tools 4 3" in page.inner_text("#request-preview")
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#market-dialog")
     assert page.evaluate('["detail","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors

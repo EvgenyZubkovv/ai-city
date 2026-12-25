@@ -59,7 +59,7 @@ def design(rules, params):
     return role, address, dict(rules["plans"][role], service=service), words
 
 
-def order(s, uid, p, cmd):
+def order(s, uid, p, cmd, required_output=None):
     """Reserve one slot, never the goods. Store the quoted lot across syncs."""
     if not p["role"] or p["level"] < 2 or not re.fullmatch(OPERATIONS, cmd):
         return
@@ -79,6 +79,8 @@ def order(s, uid, p, cmd):
     elif verb == "operate" and service["kind"] == "make":
         inputs, outputs = service["inputs"].copy(), service["outputs"].copy()
     else:
+        return
+    if required_output is not None and required_output not in outputs:
         return
     project["booking"] = dict(uid=uid, inputs=inputs, outputs=outputs)
     return f'Заявка {code} · {describe(s, inputs, "−")} → {describe(s, outputs, "+")}'

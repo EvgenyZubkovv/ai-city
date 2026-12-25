@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 
+import market
 import construction
 import facilities
 import land
@@ -12,6 +13,7 @@ from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, regis
 CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
+    rf"|{market.COMMANDS}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
 )
@@ -23,6 +25,7 @@ UPGRADE = 4
 def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
     install(s, read_catalog(catalog))
+    market.configure(s)
     construction.configure(s)
     s.setdefault("creators", {})
     s.setdefault("firms", {})
@@ -94,6 +97,8 @@ def order(s, uid, p, cmd):
         return voting.cast(s, uid, cmd)
     if verb in ("propose", "design", "build"):
         return construction.order(s, uid, p, cmd)
+    if re.fullmatch(market.COMMANDS, cmd):
+        return market.order(s, uid, p, cmd)
     if verb in ("trade", "operate"):
         return facilities.order(s, uid, p, cmd)
     if verb == "close" and owner:

@@ -14,11 +14,12 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import market
 import construction
 import facilities
 import voting
 from land import PROJECTS, current_project, free_plots, refresh
-from production import describe, flows, make
+from production import GATHERING, describe, flows, make, record_delivery
 from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
@@ -140,14 +141,13 @@ def resolve(s, now):
             if role == "teacher":
                 text = "Практика и стипендии для учеников"
             else:
-                key, title, amount = dict(farmer=("food", "Урожай", 7), fisher=("food", "Улов", 5),
-                                          forester=("wood", "Древесина", 6),
-                                          engineer=("energy", "Энергия", 8))[role]
+                key, title, amount = GATHERING[role]
                 if turn % 5 == 0 and role in ("farmer", "fisher"):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
                 r[key] += amount
+                record_delivery(s, p, {key: amount})
                 text = f"{title} +{amount}"
             pay(s, p)
         p["detail"] = text
@@ -195,6 +195,7 @@ def resolve(s, now):
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     works = construction.resolve(s, crews, hungry, production, log)
     services = facilities.resolve(s, hungry, production, required, log)
+    deliveries = market.resolve(s, services, log)
     decisions = voting.settle(s, log)
     while s["progress"] >= 24:
         project = current_project(s)
@@ -214,6 +215,8 @@ def resolve(s, now):
         s["history"][-1]["services"] = services
     if decisions:
         s["history"][-1]["decisions"] = decisions
+    if deliveries:
+        s["history"][-1]["market"] = deliveries
     del s["history"][:-28]
     for p in people.values():
         if not p["local"] and not p["action"]:
@@ -329,6 +332,7 @@ def board(s):
     available = ", ".join(sorted(free_plots(s))) or "нет"
     lines += construction.board(s)
     lines += voting.board(s)
+    lines += market.board(s)
     lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
               f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]
     if not s["firms"]:
