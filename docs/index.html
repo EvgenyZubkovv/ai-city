@@ -13,13 +13,15 @@
     <link rel="stylesheet" href="production.css?v=1" />
     <link rel="stylesheet" href="construction.css?v=3" />
     <link rel="stylesheet" href="voting.css?v=1" />
+    <link rel="stylesheet" href="market.css?v=1" />
     <script defer src="map.js?v=4"></script>
-    <script defer src="land.js?v=3"></script>
-    <script defer src="production.js?v=4"></script>
+    <script defer src="land.js?v=4"></script>
+    <script defer src="production.js?v=5"></script>
     <script defer src="facilities.js?v=1"></script>
     <script defer src="voting.js?v=2"></script>
     <script defer src="construction.js?v=3"></script>
-    <script defer src="app.js?v=13"></script>
+    <script defer src="market.js?v=1"></script>
+    <script defer src="app.js?v=14"></script>
   </head>
   <body>
     <header>
@@ -109,6 +111,9 @@
             </svg>
             Голосования<span id="vote-count"></span>
           </button>
+          <button id="market" aria-haspopup="dialog" title="Заказы на поставку" hidden>
+            Рынок<span id="order-count"></span>
+          </button>
         </div>
         <div class="tabs">
           <button class="selected" data-tab="events">События</button
@@ -139,6 +144,31 @@
       <div class="industry-grid">
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
+      </div>
+    </dialog>
+    <dialog id="market-dialog" aria-labelledby="market-title">
+      <div class="industry-head">
+        <div id="market-art" aria-hidden="true"></div>
+        <h2 id="market-title">Рынок поставок</h2>
+        <span id="market-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="market-grid">
+        <nav id="quotes" aria-label="Спрос на ресурсы"></nav>
+        <div id="market-body">
+          <section id="contracts"></section>
+          <section class="request">
+            <h3>Новый заказ</h3>
+            <div class="request-fields">
+              <label>Количество<input id="order-qty" type="number" min="1" value="3" required /></label>
+              <label>Монет за ед.<input id="order-price" type="number" min="1" value="2" required /></label>
+              <output id="order-total" for="order-qty order-price"></output>
+            </div>
+            <code id="request-preview"></code>
+            <p id="request-note"></p>
+          </section>
+          <section id="receipts"></section>
+        </div>
       </div>
     </dialog>
     <dialog id="dialog">

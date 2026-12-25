@@ -165,6 +165,7 @@ function renderInventory() {
     `<button data-role="${role}">${escapeText(s.jobs[role])} →</button>`).join("");
   $("chain").innerHTML = `<div class="selected-good">${resourceIcon(key)}
     <div><h3>${resourceName(key)}</h3><span>Запас · ${s.stock[key]} &nbsp; За смену · ${delta(key)}</span></div></div>
+    ${s.market ? `<button class="secondary" data-market="${escapeText(key)}">Заказы на поставку →</button>` : ""}
     ${sources ? `<h4>Добыча и сбор</h4><div class="uses">${sources}</div>` : ""}
     ${steps.map(([n, rows]) => `<section class="stage"><h4>Этап ${n}</h4>
         ${[...rows].map(r => recipeCard(r, last)).join("")}</section>`).join("")}

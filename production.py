@@ -9,6 +9,15 @@ NAME = r"[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z-]{1,25}"
 RESERVED = {"square", "constructor", "prototype", "auto", "create", "work", "leave",
             "close", "expand", "open", "apply", "join", "study"}
 BASIC = dict(food="Еда", wood="Древесина", energy="Энергия")
+GATHERING = dict(farmer=("food", "Урожай", 7), fisher=("food", "Улов", 5),
+                 forester=("wood", "Древесина", 6), engineer=("energy", "Энергия", 8))
+
+
+def record_delivery(s, worker, outputs):
+    """Keep the individual receipt before other producers and consumers change stock."""
+    if worker["action"].startswith("supply "):
+        order = s["market"]["orders"][worker["action"].split()[1]]
+        order["booking"]["produced"] = outputs[order["resource"]]
 
 
 def flows(recipe):
@@ -144,5 +153,6 @@ def make(s, worker, available, report):
     for k, n in outputs.items():
         s["stock"][k] += n
         stats["made"][k] = stats["made"].get(k, 0) + n
+    record_delivery(s, worker, outputs)
     stats["completed"] += 1
     return True, describe(s, inputs, "−") + ", " + describe(s, outputs, "+")

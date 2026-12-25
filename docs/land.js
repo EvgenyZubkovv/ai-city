@@ -160,6 +160,7 @@ function plotDetails(plot) {
     return head + `<div class="plan">${previewArt(b)}<div>${state}
         <p>Каждый уровень даёт ещё одно место по профессии «${s.jobs[b.service]}».</p></div></div>
         <div class="sub">Завершено этапов в городе · ${s.built}</div>
+        ${s.market && plot.id === "market" ? '<button class="secondary" data-market>Рынок поставок →</button>' : ""}
         <button class="secondary" data-plot="${service.plot}">${escapeText(service.name)} →</button>`;
   }
   if (b.firm) return head + firmDetails(b.firm);

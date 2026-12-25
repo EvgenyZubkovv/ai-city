@@ -1,0 +1,131 @@
+/* Keep the civic actions in one row on the narrow sidebar. */
+#civic-tabs:has(#market:not([hidden])) button:not([hidden]) {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+  padding-inline: 4px;
+  font-size: 12px;
+}
+#civic-tabs:has(#market:not([hidden])) svg { display: none; }
+#civic-tabs:has(#market:not([hidden])) span { padding-inline: 5px; }
+#civic-tabs #market:not(:hover) { color: #825314; background: #fdf0cd; }
+#market.has-orders #order-count { background: #925c16; color: white; }
+#market-dialog {
+  padding: 0;
+  width: min(94vw, 880px);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#market-dialog .industry-head { gap: 5px 16px; padding: 7px 52px 7px 20px; }
+#market-dialog .close { top: 20px; }
+#market-art, #market-art svg { width: 58px; height: 58px; }
+#market-art svg { transform: scale(1.3); }
+#market-turn, #market-dialog p, #receipts > div, .quote-head {
+  color: #526e6b;
+  font-size: 13px;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: minmax(255px, 33%) minmax(0, 1fr);
+  max-height: calc(92dvh - 73px);
+}
+#quotes, #market-body { overflow-y: auto; scrollbar-width: thin; }
+#quotes { background: #f5f9f6; padding: 18px 12px; border-right: 1px solid var(--border); }
+#quotes button, .quote-head {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  grid-template-columns: 24px minmax(0, 1fr) 45px 38px;
+  gap: 6px;
+  text-align: right;
+  font-size: 14px;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 4px;
+}
+#quotes svg { width: 24px; height: 24px; }
+#quotes button span, .quote-head span:first-child { text-align: left; }
+#quotes button:hover { background: #ebf4eb; }
+#quotes button[aria-pressed=true] { color: #0c5846; background: #d7eee3; box-shadow: inset 0 0 0 1px #acd5c3; }
+.quote-head { font-size: 12px; padding-block: 0 6px; }
+.quote-head span:first-child { grid-column: span 2; }
+#quotes p { margin: 15px 10px 0; font-size: 12px; }
+#market-body { padding: 22px 24px; }
+#market-dialog h3 { margin: 0; font-size: 17px; }
+.market-good, .order > div, .order details div, .request-fields, #receipts > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.market-good { justify-content: flex-start; margin-bottom: 16px; }
+.market-good svg { width: 34px; height: 34px; }
+#market-body .market-good h3 { font-size: 21px; }
+.market-good button { margin-left: auto; color: var(--green); font-size: 14px; font-weight: 650; }
+.market-good button:hover, .order summary:hover { text-decoration: underline; }
+.order, .request, .no-orders { padding: 16px; border-radius: 14px; border: 1px solid #d6e5df; }
+.order { margin-bottom: 12px; font-size: 13px; color: #4a6564; }
+.order > div:first-child b { font-size: 15px; color: #19363a; }
+.order span { padding: 4px 9px; color: #0c654e; background: #e4f5eb; font-weight: 650; border-radius: 8px; }
+.order-terms { margin-top: 12px; }
+.order-terms strong { font-size: 16px; color: #865206; }
+.order progress {
+  display: block;
+  width: 100%;
+  margin: 9px 0 6px;
+  height: 7px;
+  accent-color: var(--green);
+  border: none;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #e3eeea;
+}
+.order progress::-webkit-progress-bar { background: #e3eeea; }
+.order progress::-webkit-progress-value { background: var(--green); }
+.order details { border-top: 1px solid var(--border); margin-top: 13px; padding-top: 12px; }
+.order summary { cursor: pointer; color: var(--green); font-weight: 630; }
+.order details div { margin-top: 9px; }
+.order code { margin: 0; padding: 5px 8px; font-size: 12px; }
+.request { background: #fff8e9; border-color: #efdfb9; margin: 18px 0 0; }
+.request-fields { margin: 14px 0 0; align-items: end; justify-content: flex-start; }
+.request label { font-size: 13px; color: #695633; }
+.request input {
+  display: block;
+  border: 1px solid #decfae;
+  border-radius: 8px;
+  color: #19363a;
+  padding: 8px;
+  font-size: 16px;
+  margin-top: 5px;
+  width: 100px;
+}
+#order-total { color: #7d510b; font-size: 14px; font-weight: 650; padding: 9px 0; margin-left: auto; }
+#request-preview { background: #fff; padding: 11px 13px; color: #254848; user-select: all; }
+#market-dialog .request p, #market-dialog details p { margin-bottom: 0; font-size: 12px; }
+#receipts h3 { margin: 22px 0 12px; }
+#receipts > div { padding: 10px 0; border-top: 1px solid var(--border); }
+#receipts b { color: #25504e; }
+@media (max-width: 700px) {
+  #market-dialog .industry-head { padding: 15px 40px 15px 16px; gap: 5px 9px; }
+  #market-dialog .close { top: 11px; right: 9px; }
+  #market-title { font-size: 18px; }
+  #market-art, .quote-head, #quotes p { display: none; }
+  .market-grid { display: block; max-height: none; }
+  #market-body { padding: 15px; }
+  #quotes { display: flex; padding: 9px; gap: 6px; overflow-x: auto; }
+  #quotes button { flex: none; width: auto; margin: 0; grid-template-columns: 23px auto; gap: 3px 6px; }
+  #quotes button b { font-size: 11px; }
+  #quotes button b:first-of-type::before { content: "×"; }
+  #quotes button b:last-child::after { content: " мон./ед."; }
+  #quotes .no-demand b { display: none; }
+  #quotes .no-demand::after { content: "Нет заказов"; grid-column: span 2; font-size: 11px; color: var(--muted); }
+  .order, .request { padding: 12px; }
+  #order-total { margin-left: 0; }
+}
+@media (max-width: 365px) {
+  #civic-tabs:has(#market:not([hidden])) { gap: 4px; }
+  #civic-tabs:has(#market:not([hidden])) button:not([hidden]) { gap: 3px; font-size: 11px; }
+}
