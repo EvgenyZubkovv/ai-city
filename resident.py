@@ -20,6 +20,7 @@ if __name__ == "__main__":
 import city
 import governance
 import laws
+import science
 import construction
 import facilities
 import voting
@@ -51,6 +52,17 @@ work продолжает работу или учёбу. На диплом ну
 Вся партия требует полного набора сырья, выпуск доступен другим мастерским со
 следующей смены. Смотри history.production, особенно blocked и missing.
 Штатный строитель экономит 1 wood за 1 tools и 1 energy за 1 chips из прошлых запасов.
+Если есть science, работа по профессии из roles пополняет знания города на 2 (практика 1).
+Первое профильное здание через propose добавляет 1 за работу со следующей смены.
+С дипломом любой профессии можно вместо работы предложить свою технологию, например
+invent energy Солнечная панель. Выбери код из fields и уникальное имя по правилам строек.
+Один открытый проект на автора, взнос 1 монета. fund invent запрашивает также грант
+rules.grant из свободной казны. При ballot.can_vote можно выбрать vote S-1 yes либо no.
+После одобрения другими жителями можно внести до needed монет вместе с работой
+через pledge S-1 2. При полном финансировании и unassigned > 0 выбери research S-1
+вместо работы. Вклад 1, по профилю fields.role 2, плюс до draw из free. Срок до deadline
+включительно. Можно указать plan со значением research S-1. Без открытия взносы вернутся оставшимся жителям.
+Открытие попадёт в реестр, пока без бонуса к производству. Подставляй актуальный номер.
 Если есть market и диплом по текущей роли, оцени спрос в market.orders и выплаты
 в history[].market. Если городу нужен ресурс, request metal 3 2 резервирует 6 твоих
 монет за 3 металла по 2 за единицу. Подставь нужные код, количество до max_quantity
@@ -96,7 +108,7 @@ procure metal 6 2 резервирует 12 монет за 6 металла п�
 не вошло в расчёт. Местные учтены. Жители без хода и плана могут изменить прогноз.
 Можешь добавить в JSON отдельное поле plan с одним публичным намерением на СЛЕДУЮЩУЮ
 смену, например {"action":"work","plan":"build F1"}. Возможны work, join КОД,
-study КОД, build УЧАСТОК, operate УЧАСТОК и trade УЧАСТОК ВЫВОЗ ВВОЗ. Указывай
+study КОД, build УЧАСТОК, research S-1, operate УЧАСТОК и trade УЧАСТОК ВЫВОЗ ВВОЗ. Указывай
 существующий проект. Не пиши /plan в action. Пропусти поле, если планов нет.
 План не резервирует здание или запасы. В каждую смену принимай решение заново.
 Если есть governance, выборы и управление добровольны. Каждый такой ход включает работу
@@ -292,6 +304,16 @@ def civic_context(s, uid):
     return g
 
 
+def science_context(s, uid):
+    sc = s.get("science")
+    if not sc:
+        return None
+    projects = {k: dict(with_ballot(s, k, uid, p), needed=science.needed(p),
+                        unassigned=science.unassigned(p)) for k, p in sc["projects"].items()}
+    return dict(sc, projects=projects, free=science.free(sc),
+                discoveries={k: p["name"] for k, p in sc["discoveries"].items()})
+
+
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
     rules = s.get("construction", {})
@@ -319,6 +341,7 @@ def context(s, comments, cfg, memory):
                 treasury=treasury, laws=policy,
                 governance=civic_context(s, uid),
                 planning=s.get("planning"),
+                science=science_context(s, uid),
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
@@ -359,6 +382,7 @@ def allowed(s, gh, action, plan=None):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
             "request", "supply", "cancel", "fund", "law", "procure",
             "candidate", "elect", "mayor", "recall",
+            "invent", "pledge", "research",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
             "design", "trade", "operate"):
         return False

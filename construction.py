@@ -20,7 +20,7 @@ IDLE_LIMIT = 12
 WORK = 3
 
 
-def design(role, name):
+def design(role, name, specialty=None):
     """Provide a usable workshop for any profession, including resident-created ones."""
     label, art, equipment = {
         "fisher": ("Рыбный порт", "harbor", {"wood": 4, "energy": 2}),
@@ -29,6 +29,12 @@ def design(role, name):
         "farmer": ("Тепличный комплекс", "garden", {"wood": 2, "energy": 2}),
         "teacher": ("Учебный центр", "library", {"wood": 3, "energy": 1}),
     }.get(role, (f"Мастерская «{name}»", "workshop", {"wood": 2, "energy": 2}))
+    if specialty:
+        label, art, equipment = {
+            "scientist": ("Университет", "university", {"wood": 4, "energy": 2}),
+            "researcher": ("Лаборатория", "lab", {"wood": 2, "energy": 3}),
+            "inventor": ("Исследовательский центр", "institute", {"metal": 1, "energy": 3}),
+        }[specialty]
     return dict(name=label, template=art, coastal=role == "fisher", stages=[
         dict(name="Фундамент", cost={"wood": 3, "energy": 1}),
         dict(name="Каркас", cost={"wood": 2, "energy": 2}),
@@ -38,7 +44,8 @@ def design(role, name):
 
 def configure(s):
     s.setdefault("initiatives", {})
-    plans = {k: design(k, v) for k, v in s["jobs"].items()}
+    roles = s.get("science", {}).get("roles", {})
+    plans = {k: design(k, v, roles.get(k)) for k, v in s["jobs"].items()}
     s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK, voting=voting.RULES.copy(),
                              sites=land.project_sites(), plans=plans, services=facilities.catalog(s, plans))
 

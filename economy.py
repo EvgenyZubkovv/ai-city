@@ -5,6 +5,7 @@ import re
 import governance
 import laws
 import planning
+import science
 import market
 import treasury
 import construction
@@ -20,6 +21,7 @@ COMMAND = re.compile(
     rf"|{market.COMMANDS}"
     rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
+    rf"|{science.COMMANDS}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
@@ -36,6 +38,7 @@ def migrate(s, catalog=CATALOG):
     s.setdefault("planning", dict(current={}, next={}))
     governance.configure(s)
     laws.configure(s)
+    science.configure(s)
     construction.configure(s)
     treasury.configure(s, PRICE)
     s.setdefault("creators", {})
@@ -58,6 +61,8 @@ def capacity(s):
 
 
 def location(s, role):
+    if role in s.get("science", {}).get("roles", {}):
+        return "teacher"
     return s["recipes"][role]["site"] if role in s["recipes"] else role
 
 
@@ -83,6 +88,7 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    science.depart(s, uid)
     voting.forfeit(s, uid)
     governance.depart(s, uid)
     key = owned(s, uid)
@@ -107,6 +113,8 @@ def order(s, uid, p, cmd):
         return "Работа" if role else None
     if verb == "vote":
         return voting.cast(s, uid, cmd)
+    if verb in ("invent", "pledge", "research") or cmd.startswith("fund invent "):
+        return science.order(s, uid, p, cmd)
     if verb in ("candidate", "elect", "mayor", "recall"):
         return governance.order(s, uid, p, cmd)
     if verb in ("law", "procure"):

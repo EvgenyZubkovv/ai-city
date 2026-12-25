@@ -5,7 +5,8 @@ from land import PLOT_CODE
 
 LAW_ID = r"[Ll]-[1-9][0-9]{0,15}"
 RECALL_ID = r"[Rr]-[1-9][0-9]{0,15}"
-COMMAND = rf"vote(?: (?:{PLOT_CODE}|{LAW_ID}|{RECALL_ID}) (?:yes|no)){{1,5}}"
+SCIENCE_ID = r"[Ss]-[1-9][0-9]{0,15}"
+COMMAND = rf"vote(?: (?:{PLOT_CODE}|{LAW_ID}|{RECALL_ID}|{SCIENCE_ID}) (?:yes|no)){{1,5}}"
 RULES = dict(active_turns=4, duration=2)
 RESULTS = {"passed": "Одобрено", "solo": "Нет других активных жителей",
            "no_voters": "Нужен голос другого жителя",
@@ -26,6 +27,8 @@ def pending(project):
 
 
 def topic(s, code):
+    if code.startswith("S-"):
+        return s.get("science", {}).get("projects", {}).get(code, {})
     if code.startswith("R-"):
         recall = s.get("governance", {}).get("recall")
         return recall if recall and recall["id"] == code else {}

@@ -18,18 +18,20 @@
     <link rel="stylesheet" href="laws.css?v=1" />
     <link rel="stylesheet" href="governance.css?v=1" />
     <link rel="stylesheet" href="planning.css?v=1" />
-    <script defer src="map.js?v=4"></script>
+    <link rel="stylesheet" href="science.css?v=1" />
+    <script defer src="map.js?v=5"></script>
     <script defer src="land.js?v=5"></script>
     <script defer src="production.js?v=6"></script>
     <script defer src="facilities.js?v=2"></script>
-    <script defer src="voting.js?v=5"></script>
-    <script defer src="construction.js?v=6"></script>
+    <script defer src="voting.js?v=6"></script>
+    <script defer src="construction.js?v=7"></script>
     <script defer src="market.js?v=2"></script>
-    <script defer src="treasury.js?v=2"></script>
+    <script defer src="treasury.js?v=3"></script>
     <script defer src="laws.js?v=1"></script>
     <script defer src="governance.js?v=1"></script>
-    <script defer src="planning.js?v=1"></script>
-    <script defer src="app.js?v=18"></script>
+    <script defer src="planning.js?v=2"></script>
+    <script defer src="science.js?v=1"></script>
+    <script defer src="app.js?v=19"></script>
   </head>
   <body>
     <header>
@@ -101,6 +103,13 @@
         <div class="intro">
           <div class="civic-heading">
             <div class="eyebrow"><span>ГОРОДСКАЯ </span>СВОДКА</div>
+            <button id="science" data-science aria-haspopup="dialog" title="Наука и исследования" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15c3-3 6 3 10 0"/>
+              </svg>
+              Наука
+            </button>
             <button id="hall" data-hall aria-haspopup="dialog" title="Мэрия и выборы" hidden>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -176,6 +185,14 @@
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
       </div>
+    </dialog>
+    <dialog id="science-dialog" aria-labelledby="science-title">
+      <div class="industry-head">
+        <h2 id="science-title">Наука и исследования</h2>
+        <span id="science-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="science-body"></div>
     </dialog>
     <dialog id="plans-dialog" aria-labelledby="plans-title">
       <div class="industry-head">
