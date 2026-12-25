@@ -2,8 +2,8 @@
 from collections import Counter
 from copy import deepcopy
 import re
-import future
 
+import future
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
@@ -127,6 +127,10 @@ def forecast(s, order, resolve):
         projection = Projection(sim, rows)
         resolve(sim, sim["opened"], projection=projection)
         result[horizon] = projection.summary(sim)
+        # A vote can create a resource only in the forecast, before the next real settlement.
+        additions = {k: v for k, v in sim["resources"].items() if k not in s["resources"]}
+        if additions:
+            result[horizon]["additions"] = additions
     return result
 
 
@@ -166,6 +170,7 @@ def board(s, forecast):
                   "|---|---:|---:|---:|---:|---:|"]
         for k, n in view["start"].items():
             risk = " · дефицит" if k in view["risks"] else ""
-            lines.append(f'| {s["resources"][k]}{risk} | {n} | {view["demand"].get(k, 0)} | '
+            label = s["resources"].get(k) or view.get("additions", {}).get(k, k)
+            lines.append(f'| {label}{risk} | {n} | {view["demand"].get(k, 0)} | '
                          f'{view["made"][k]} | {view["used"].get(k, 0)} | {view["end"][k]} |')
     return lines

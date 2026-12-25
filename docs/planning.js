@@ -36,6 +36,7 @@ function planEntry(uid, row) {
   if (verb === "join" || verb === "study") action = (verb === "join" ? "Переход" : "Учёба") + " · " + escapeText(s.jobs[arg]);
   if (verb === "build") action = `Строительство · ${site}`;
   if (verb === "research") action = `Исследование · ${escapeText(arg.toUpperCase())}`;
+  if (verb === "develop") action = "Освоение территории · " + escapeText(arg);
   if (verb === "operate") action = `Производство · ${site}`;
   if (verb === "trade") action = `${site} · ${resourceName(send)} → ${resourceName(receive)}`;
   const tag = row.source === "accepted" ? "Ход принят" : "План";
@@ -82,6 +83,8 @@ function renderPlans() {
   $("plans").classList.toggle("warning", !!alert);
   $("plans-count").textContent = alert ? "Риск дефицита" :
     `Смена ${views.next.turn} · ${Object.keys(views.next.entries).length}`;
+  $("plans").title = $("plans-count").textContent;
+  $("plans").setAttribute("aria-label", "Общие планы · " + $("plans").title);
   if (!dialog.open) return;
   // Follow the selected shift when a periodic refresh advances the city.
   const view = planTurn === s.turn ? views.current : views.next;
@@ -114,7 +117,7 @@ function renderPlans() {
       ${plans.length ? `<p>Смена ${previous.turn} · выбрали объявленный ход ${followed} из ${plans.length}</p>` : ""}
       <details id="plan-guide" ${help ? "open" : ""}><summary>Как поделиться планом</summary>
         <code>/city ${s.turn} work /plan work</code>
-        <p>После /plan укажите одно намерение на смену ${s.turn + 1}. Можно выбрать профессию, стройку, исследование или рейс.
+        <p>После /plan укажите одно намерение на смену ${s.turn + 1}. Можно выбрать профессию, стройку, исследование, освоение территории или рейс.
         План не резервирует запасы и не выполняется автоматически. В следующую смену понадобится новый ход.</p>
       </details>
     </section>

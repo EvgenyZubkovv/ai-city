@@ -6,6 +6,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 import city
+import check_future
 import land
 from production import BASIC, install
 from test_city import post
@@ -22,6 +23,7 @@ def check(browser, width):
     del state["laws"]
     del state["governance"]
     del state["planning"]
+    del state["future"]
     for role in state.pop("science")["roles"]:
         del state["jobs"][role], state["limits"][role]
     del state["resources"]
@@ -61,6 +63,7 @@ def check(browser, width):
     assert page.is_hidden("#council")
     assert page.is_hidden("#hall")
     assert page.is_hidden("#plans")
+    assert page.is_hidden("#future")
     assert page.is_hidden("#science")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
@@ -131,6 +134,9 @@ def check(browser, width):
     page.click("#plus")
     page.click("#reset")
     page.click("#join")
+    assert " --future" in page.evaluate("residentPrompt('')")
+    page.uncheck("#resident-future")
+    assert " --future" not in page.evaluate("residentPrompt('')")
     assert page.is_visible("#resident-chat")
     assert "1 черновика PR за 72 часа" in page.inner_text("#modal")
     assert "смена длится 4 часа" in page.inner_text("#modal")
@@ -615,6 +621,36 @@ def check(browser, width):
     assert "получено +1" in page.inner_text("#tech-info")
     assert "0 / 4" in page.inner_text("#tech-info")
     page.keyboard.press("Escape")
+    # Civic proposal, new industry and an actual building across the water.
+    state = dict(city.new_city(), revision=state["revision"])
+    state["people"]["test-food"] = city.person("Ада", "farmer", True)
+    for i in range(22):
+        city.accept(state, [post(uid, action, i+1, 100*i+uid)
+                            for uid, action in enumerate(check_future.actions(i, None), 1)])
+        city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(1, "work /idea new Морское сообщение", 23, 2301)])
+    refresh()
+    assert page.locator('#buildings [data-plot="J2"]').count() == 1
+    assert "Восточный" in page.text_content("#regions")
+    page.click("#future")
+    assert "Морское сообщение" in page.inner_text("#idea-list")
+    page.click('[data-reply="I-4"]')
+    page.fill("#idea-text", "Добавить маршрут")
+    assert "/city 23 work /idea reply I-4 Добавить маршрут" in page.inner_text("#idea-preview")
+    refresh()
+    assert page.input_value("#idea-text") == "Добавить маршрут"
+    page.select_option("#idea-action", "poll")
+    page.select_option("#idea-type", "craft")
+    for key, text in dict(role="u-potter", name="Гончар", cost="wood:3", batch="u-pot:1", label="Посуда").items():
+        page.fill("#idea-" + key, text)
+    assert "poll I-4 craft u-potter Гончар farmer wood:3 u-pot:1 Посуда" in page.inner_text("#idea-preview")
+    assert page.evaluate('["future-dialog","future-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click('#future-filters [data-group="archive"]')
+    assert "Судостроитель" in page.inner_text("#idea-list")
+    page.click('#future-places [data-plot="J2"]')
+    assert page.is_hidden("#future-dialog")
+    assert "Верфь" in page.inner_text("#detail")
+    city.resolve(state, "2026-01-01T10:00:00Z")
     assert state["claimed"] == {}
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors

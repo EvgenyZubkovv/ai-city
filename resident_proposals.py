@@ -7,6 +7,7 @@ import re
 import time
 
 import city
+import future
 from economy import capacity
 from production import BASIC, CODE, NAME, RESERVED, describe, flows, register
 
@@ -67,6 +68,17 @@ def clean_text(value, limit):
 def proposal_file(s, spec):
     if not isinstance(spec, dict):
         return
+    if spec.get("kind") == "engine":
+        code = spec.get("id")
+        if not isinstance(code, str) or not re.fullmatch(future.ID, code):
+            return
+        idea = s.get("future", {}).get("ideas", {}).get(code)
+        if (not idea or idea["state"] != "review" or idea["goal"]["kind"] != "engine"
+                or not re.fullmatch("[a-z][a-z0-9-]{1,23}", idea["goal"]["code"])
+                or spec.get("code") != idea["goal"]["code"]):
+            return
+        return (f'proposals/engine-{spec["code"]}.md', future.brief(code, idea),
+                "Только задание на изменение. Код и тесты требуют отдельного PR с проверкой организатора.")
     code, name = spec.get("code"), spec.get("name")
     if not (isinstance(code, str) and re.fullmatch(CODE, code) and code not in RESERVED
             and isinstance(name, str) and re.fullmatch(NAME, name) and clean_text(spec.get("why"), 240)):
@@ -163,12 +175,15 @@ def propose(gh, s, spec, memory, save):
         if not target:
             return "fork unavailable"
         branch = f"ai-city/{gh.uid}-{s['turn']}-{spec['code']}"
-        title = f"AI City · {spec['name']} · {spec['code']}"
+        engine = spec.get("kind") == "engine"
+        name = spec["id"] if engine else spec["name"]
+        why = "Идея одобрена жителями. Условия в приложенном задании." if engine else spec["why"]
+        title = f"AI City · {name} · {spec['code']}"
         gh.api(target + "/git/refs", "POST", {"ref": "refs/heads/" + branch, "sha": sha})
         gh.api(target + "/contents/" + path, "PUT", dict(branch=branch, message=title,
                content=base64.b64encode(content.encode()).decode()))
         body = (f"Автоматический черновик жителя {gh.login}. Смена {s['turn']}, исходный коммит {sha}.\n\n"
-                f"{spec['why']}\n\n{summary}\n\nПроверьте баланс и применимость перед слиянием.")
+                f"{why}\n\n{summary}\n\nПроверьте баланс и применимость перед слиянием.")
         return gh.api(API + "/pulls", "POST", dict(title=title, head=gh.login + ":" + branch,
                       base="master", draft=True, body=body, maintainer_can_modify=False))["html_url"]
     finally:

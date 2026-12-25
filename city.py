@@ -133,6 +133,8 @@ def resolve(s, now, *, projection=None):
     start = r.copy()
     ledger = treasury.Ledger(s)
     initial_knowledge = s["science"]["knowledge"]
+    if "future" not in s:  # Older snapshots can also be simulated directly by resident clients.
+        future.configure(s)
     gathered = set()
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
@@ -247,7 +249,7 @@ def resolve(s, now, *, projection=None):
     ledger.collect()
     deliveries = market.resolve(s, services, log)
     effects = technology.produce(s, gathered, production, services)
-    civic_work = future.settle(s, expansion, log)
+    civic_work = future.settle(s, expansion, production, services, log)
     # A newly approved product enters the catalog with zero opening stock.
     for key in r.keys() - start.keys():
         start[key] = 0

@@ -25,7 +25,7 @@ def validate(plan):
         if set(p) != {"x", "y", "width", "zone"}:
             raise ValueError(f"Unknown plot fields on {code}")
         x, y, w = p["x"], p["y"], p["width"]
-        if (not re.fullmatch(PLOT_CODE, code) or code != code.upper()
+        if (not re.fullmatch(PLOT_CODE, code) or code != code.upper() or re.fullmatch("[G-O][1-3]", code)
                 or p["zone"] not in ("business", "public", "housing")
                 or not all(type(v) is int for v in (x, y, w)) or not 60 <= w <= 200
                 or not all(inside(x+dx, y+dy) for dx, dy in
@@ -83,7 +83,7 @@ def region(kind, name, regions):
     """Assign immutable addresses and plot geometry, never player-supplied SVG."""
     i = sum(r["kind"] == kind for r in regions.values())
     if kind == "coast":
-        x, y = [(500, 94), (102, 392), (470, 683)][i]
+        x, y = [(500, 94), (220, 178), (470, 683)][i]
         prefix = "GHI"[i]
     else:
         x, y = 1100 + 300 * (i // 3), 148 + 234 * (i % 3)
