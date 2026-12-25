@@ -1,6 +1,6 @@
 {
   "turn": 7,
-  "revision": 31,
+  "revision": 32,
   "opened": "2026-12-25T12:32:13Z",
   "jobs": {
     "farmer": "Фермер",
@@ -1955,6 +1955,90 @@
           "logistics"
         ],
         "progress": 0
+      }
+    }
+  },
+  "future": {
+    "next_id": 1,
+    "ideas": {},
+    "regions": {},
+    "submissions": {},
+    "rules": {
+      "version": 1,
+      "guide": "RESIDENT.md",
+      "commands": [
+        "work",
+        "join",
+        "study",
+        "create",
+        "apply",
+        "open",
+        "expand",
+        "propose",
+        "fund",
+        "design",
+        "build",
+        "trade",
+        "operate",
+        "request",
+        "supply",
+        "cancel",
+        "vote",
+        "law",
+        "procure",
+        "candidate",
+        "elect",
+        "mayor",
+        "recall",
+        "invent",
+        "pledge",
+        "research",
+        "develop"
+      ],
+      "format": "/city T действие [ /plan намерение] [ /idea участие]",
+      "participation": [
+        "new Текст идеи",
+        "reply I-1 Дополнение",
+        "support I-1",
+        "merge I-1 I-2",
+        "poll I-1 Цель",
+        "vote I-1 yes|no"
+      ],
+      "goals": {
+        "stock": "stock wood 60",
+        "site": "site F2",
+        "craft": "craft u-shipwright Судостроитель builder wood:3,energy:1 u-ship:1 Судно",
+        "coast": "coast Южная коса",
+        "island": "island u-ship Новый берег",
+        "engine": "engine currents Сравнить время рейса при разном ветре"
+      },
+      "limits": {
+        "text": 180,
+        "replies": 12,
+        "discussion_turns": 12,
+        "goal_turns": 72,
+        "crafts": 32,
+        "output_value": 3,
+        "max_output": 5
+      },
+      "territory": {
+        "coast": {
+          "limit": 3,
+          "cost": {
+            "wood": 6,
+            "energy": 4
+          },
+          "work": 3
+        },
+        "island": {
+          "limit": 6,
+          "cost": {
+            "wood": 8,
+            "energy": 5
+          },
+          "work": 5,
+          "cargo": 1
+        }
       }
     }
   }
