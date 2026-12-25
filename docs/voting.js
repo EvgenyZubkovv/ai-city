@@ -4,6 +4,7 @@ const outcomes = {
   passed: "Одобрено", rejected: "Отклонено", no_quorum: "Нет кворума",
   tie: "Ничья", solo: "Без голосования",
   no_voters: "Нет других избирателей",
+  lapsed: "Срок действия уже истёк",
 };
 
 function tally(b) {
@@ -43,7 +44,7 @@ function recentDecisions() {
 
 function resultSummary(b) {
   if (b.state === "solo") return "Других активных жителей не было";
-  if (b.state === "no_voters") return "Бюджетная стройка требует голоса другого жителя";
+  if (b.state === "no_voters") return "Нужен голос другого жителя";
   const count = `За ${b.yes} · Против ${b.no}`;
   return b.state === "no_quorum" ? count + " · Требовалось " + b.quorum : count;
 }
@@ -66,8 +67,9 @@ function councilList() {
     .map(([code, p]) => voteCard(code, p)).join("");
   const results = recentDecisions().map(([code, d]) => resultRow(code, d)).join("");
   return `<div class="initiative-list polls">
-    <div class="eyebrow">На рассмотрении · ${items.length}</div>
-    ${polls || "<p>Новых предложений пока нет. Когда житель предложит здание, здесь появится его проект.</p>"}
+    ${lawsLink()}
+    <div class="eyebrow">Стройки на голосовании · ${items.length}</div>
+    ${polls || "<p>Когда житель предложит новое здание, здесь появится его проект.</p>"}
     ${results ? `<div class="eyebrow">Последние решения</div>${results}` : ""}
     <details><summary>Как жители решают</summary>
       <p>Голосуют жители, сделавшие ход за последние ${s.construction.voting.active_turns} смены, кроме автора.

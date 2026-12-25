@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 import city
+import laws
 import construction
 import facilities
 import voting
@@ -39,7 +40,7 @@ GUIDE = """Ты постоянный житель AI City. Ответь толь
 дефициты, собеседников, дипломы и заработок. Сохраняй полезные уроки и отношения.
 Выбери одно действие БЕЗ /city и номера смены. Новичку нужен join КОД либо study КОД.
 work продолжает работу или учёбу. На диплом нужны 2 учебные смены. Смена профессии
-освобождает место. apply ФИРМА требует навыка. open КОД стоит 6 монет и требует диплома.
+освобождает место. apply ФИРМА требует навыка. open КОД требует диплома и laws.opening монет (обычно 6).
 Можно выбрать свободный участок из free_plots через open КОД УЧАСТОК.
 Без адреса город сам выделит место или оставит фирму на общей площадке.
 Владелец может work, expand за 4 монеты или помогать городу. create КОД Имя СЫРЬЁ ПРОДУКТ доступно
@@ -67,7 +68,7 @@ food, лесник wood, энергетик energy, у мастерских см
 только буквы, цифры и дефис. Первое слово начинается с буквы, минимум два символа.
 В construction.plans смотри стоимость этапов. Для coastal нужен coast.
 Если есть treasury, со смены starts учитывается твой заработок с дивидендами в my_earned.
-Первые allowance монет без налога один раз, далее одна из каждых tax_unit уходит в казну.
+Первые allowance монет без налога один раз, далее действует laws.tax процентов (обычно 10).
 Когда available + reserved достигает target, учёт заработка и сбор приостанавливаются
 со следующей смены, без долга. Бронь в reserved уже занята и недоступна другим проектам.
 Стипендии, возвраты и награды по рыночным заказам не облагаются. Учитывай чистый доход.
@@ -76,6 +77,17 @@ food, лесник wood, энергетик energy, у мастерских см
 Казна резервирует число этапов × construction.work, проверь treasury.available.
 При голосовании оцени также funding.budget и другие нужды. Деньги идут на обычную
 оплату работы строителей. Без других избирателей бюджетная заявка отклоняется.
+Если есть laws, можно голосовать по laws.proposals при ballot.can_vote, например
+vote L-1 yes F1 no. Проверь автора, срок, бюджет и альтернативы. Голос решаешь сам.
+С дипломом предложи изменение при необходимости. Одна инициатива на автора и на тему
+до решения. law tax 5 (5–20 процентов), law opening 4 (3–12 монет), law repeal L-1
+для отмены правила из laws.active. Предложения и голосование включают обычную работу.
+law subsidy miner для профессии из laws.shortages резервирует 4 монеты на 4 смены.
+Первому успешно отработавшему по профессии +1 за смену. Для заказа на общий склад
+procure metal 6 2 резервирует 12 монет за 6 металла по 2. Проверь treasury.available.
+После одобрения действуют новые условия, госзаказ появляется в market.orders с law
+и buyer=city. Автор не получает свою доплату, не исполняет свой госзаказ. Снять
+госзаказ нельзя. Доплаты и вознаграждения по госзаказам не облагаются налогом.
 Если есть construction.services, можно на тех же условиях придумать функцию здания.
 design F1 port [Название] — торговый порт на берегу, смета и лоты в services.port.
 design F2 make builder wood:2,metal:1 tools:2 Артель — пример своего проекта. Выбирай
@@ -224,6 +236,16 @@ def inbox(s, comments, uid):
     return result[-20:]
 
 
+def with_ballot(s, code, uid, proposal):
+    b = proposal.get("ballot", {})
+    if b.get("state") != "open":
+        return proposal
+    yes, no = voting.counts(b)
+    return dict(proposal, ballot=dict(state="open", closes=b["closes"], eligible=len(b["electorate"]),
+                                      quorum=b["quorum"], yes=yes, no=no, my_vote=b["votes"].get(uid),
+                                      can_vote=voting.can_vote(s, code, uid)))
+
+
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
     rules = s.get("construction", {})
@@ -232,22 +254,23 @@ def context(s, comments, cfg, memory):
         stage, done = divmod(project["progress"], project["work"])
         ready = not (done or project.get("completed") or voting.pending(project))
         needed = project["stages"][stage]["cost"] if ready else {}
-        initiatives[k] = dict(project, remaining=construction.remaining(s, k), needed=needed)
-        if project.get("ballot", {}).get("state") == "open":
-            b = project["ballot"]
-            yes, no = voting.counts(b)
-            initiatives[k]["ballot"] = dict(state="open", closes=b["closes"], eligible=len(b["electorate"]),
-                                            quorum=b["quorum"], yes=yes, no=no, my_vote=b["votes"].get(uid),
-                                            can_vote=voting.can_vote(s, k, uid))
+        initiatives[k] = dict(with_ballot(s, k, uid, project), remaining=construction.remaining(s, k), needed=needed)
+    policy = None
+    if "laws" in s:
+        policy = dict(active=s["laws"]["active"], tax=laws.value(s, "tax"), opening=laws.value(s, "opening"),
+                      shortages=[k for k in s["jobs"] if laws.shortage(s, k)],
+                      proposals={k: with_ballot(s, k, uid, p) for k, p in s["laws"]["proposals"].items()})
     sites = {k: v for k, v in rules.get("sites", {}).items() if k not in initiatives}
     treasury = None
     if "treasury" in s:
         treasury = s["treasury"].copy()
         treasury["my_earned"] = treasury.pop("earned").get(uid, 0)
+        default = max(0, treasury["my_earned"] - treasury["allowance"]) * laws.DEFAULTS["tax"]
+        treasury["my_assessed"] = treasury.pop("assessed", {}).get(uid, default)
     active = sum(1 for k, p in s["people"].items() if k != uid and (p["local"] or p["action"]))
     return dict(uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 market=s.get("market"),
-                treasury=treasury,
+                treasury=treasury, laws=policy,
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
@@ -286,7 +309,7 @@ def think(cfg, payload):
 
 def allowed(s, gh, action):
     if not isinstance(action, str) or action.split(" ", 1)[0] not in (
-            "request", "supply", "cancel", "fund",
+            "request", "supply", "cancel", "fund", "law", "procure",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
             "design", "trade", "operate"):
         return False

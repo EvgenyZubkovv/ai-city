@@ -1,6 +1,7 @@
 // Read-only views of real bids. Command previews never post to the square.
 let marketKey;
 const trader = uid => s.people[uid] ? escapeText(nameOf(s.people[uid])) : "Житель выехал";
+const listed = o => !o.cancelled && (o.law || s.people[o.buyer]);
 
 function marketQuotes() {
   const quotes = new Map(Object.keys(s.stock).map(key =>
@@ -8,14 +9,14 @@ function marketQuotes() {
   for (const [id, order] of Object.entries(s.market.orders)) {
     const quote = quotes.get(order.resource);
     quote.orders.push({...order, id: escapeText(id)});
-    if (order.cancelled || !s.people[order.buyer]) continue;
+    if (!listed(order)) continue;
     quote.demand += order.remaining;
     quote.price = Math.max(quote.price, order.price);
   }
   return [...quotes.values()].sort((a, b) => b.demand - a.demand);
 }
 
-function deliveryOptions(key, id) {
+function deliveryOptions({resource: key, id, law, author}) {
   const jobs = [...(basicSources[key] || []), ...Object.entries(s.recipes)
     .filter(([, recipe]) => Object.hasOwn(flows(recipe).outputs, key)).map(([role]) => role)];
   const routes = [];
@@ -31,23 +32,24 @@ function deliveryOptions(key, id) {
       if (send) routes.push(`${escapeText(p.name)} · пример <code>trade ${site} ${escapeText(send)} ${escapeText(key)} for ${id}</code>`);
     }
   }
-  routes.push(`Заказчик <code>cancel ${id}</code>`);
-  return `<details><summary>Как выполнить или снять заказ</summary>
+  if (!law) routes.push(`Заказчик <code>cancel ${id}</code>`);
+  return `<details><summary>${law ? "Как выполнить госзаказ" : "Как выполнить или снять заказ"}</summary>
+    ${law ? `<p>Автор инициативы · ${trader(author)}. Автор не может быть исполнителем. Госзаказ нельзя снять.</p>` : ""}
     ${routes.map(text => `<div>${text}</div>`).join("")}
     <p>Один исполнитель за смену. Проверьте сырьё и резерв. Вознаграждение зависит от фактического выпуска.</p></details>`;
 }
 
 function orderCard(o) {
-  const withdrawn = o.cancelled || !s.people[o.buyer];
+  const withdrawn = !listed(o);
   const status = o.booking ? "Исполнитель · " + trader(o.booking.uid) :
     withdrawn ? "Снят" : o.opens > s.turn ? "Со смены " + o.opens : "Свободен";
   const delivered = o.quantity - o.remaining;
   return `<article class="order">
-    <div><b>№${o.id} · ${trader(o.buyer)}</b><span>${status}</span></div>
+    <div><b>№${o.id} · ${o.law ? "Госзаказ " + escapeText(o.law) : trader(o.buyer)}</b><span>${status}</span></div>
     <div class="order-terms"><strong>${o.price} мон./ед.</strong>До конца смены ${o.closes}</div>
     <progress max="${o.quantity}" value="${delivered}" aria-label="Поставлено"></progress>
     <div>Поставлено ${delivered} из ${o.quantity}<b>В резерве ${o.remaining * o.price} мон.</b></div>
-    ${withdrawn || o.booking || o.opens > s.turn ? "" : deliveryOptions(o.resource, o.id)}
+    ${withdrawn || o.booking || o.opens > s.turn ? "" : deliveryOptions(o)}
   </article>`;
 }
 
@@ -57,6 +59,7 @@ function receiptsFor(key) {
   const rows = s.history.slice().reverse().flatMap(h => (h.market || [])
     .filter(e => e.resource === key).map(e => `<div><span>Смена ${h.turn} · №${escapeText(e.id)} · ${labels[e.status]}</span>
       ${e.supplier ? `<b>${trader(e.supplier)} · ${e.amount} ед. × ${e.price} = ${e.paid} мон.</b>` : ""}
+      ${e.law ? `<b>Госзаказ ${escapeText(e.law)}${e.released ? ` · освобождено ${e.released} мон.` : ""}</b>` : ""}
       ${e.refund ? `<b>${trader(e.buyer)} · возврат ${e.refund} мон.</b>` : ""}</div>`));
   return rows.length ? `<h3>Последние расчёты</h3>${rows.slice(0, 5).join("")}` : "";
 }
@@ -77,7 +80,7 @@ function renderMarket(opening = false) {
     if (dialog.open) dialog.close();
     return;
   }
-  const total = Object.values(s.market.orders).filter(o => !o.cancelled && s.people[o.buyer]).length;
+  const total = Object.values(s.market.orders).filter(listed).length;
   $("order-count").textContent = total;
   $("market").classList.toggle("has-orders", total > 0);
   if (!opening && !dialog.open) return;

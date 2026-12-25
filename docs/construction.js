@@ -9,9 +9,9 @@ function renderProjects() {
   $("civic-tabs").hidden = !s.construction;
   if (!s.construction) return;
   $("council").hidden = !s.construction.voting;
-  const polls = Object.values(s.initiatives).filter(awaitingDecision);
-  $("vote-count").textContent = polls.length;
-  $("council").classList.toggle("has-votes", polls.length > 0);
+  const count = Object.values(s.initiatives).filter(awaitingDecision).length + lawCount();
+  $("vote-count").textContent = count;
+  $("council").classList.toggle("has-votes", count > 0);
   $("project-count").textContent = Object.keys(s.initiatives).length;
   // Fill the original municipal seats first. Extra seats use the new buildings.
   const posts = new Map();

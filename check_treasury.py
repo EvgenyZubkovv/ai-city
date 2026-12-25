@@ -27,9 +27,13 @@ def audit(s, actions, totals):
     assert report["collecting"] == collecting
     assert sum(report["payers"].values()) == report["taxes"]
     assert collecting or not report["taxes"]
-    assert t["taxes"] == sum(max(0, n - t["allowance"]) // t["tax_unit"] for n in t["earned"].values())
+    assert t["taxes"] == sum(t.get("assessed", {}).get(uid, max(0, n - t["allowance"]) * 10) // 100
+                             for uid, n in t["earned"].items())
     holds = sum(p["funding"]["budget"] - p["funding"]["paid"] for p in s["initiatives"].values()
                 if "funding" in p and not p.get("completed"))
+    holds += sum(p["budget"] for p in s["laws"]["proposals"].values())
+    holds += sum(a.get("remaining", 0) for a in s["laws"]["active"].values())
+    holds += sum(o["remaining"] * o["price"] for o in s["market"]["orders"].values() if "law" in o)
     assert holds == t["reserved"]
     assert start + report["taxes"] + report["fees"] - report["spent"] == t["available"] + holds
     assert t["taxes"] + t["fees"] - t["spent"] == t["available"] + holds

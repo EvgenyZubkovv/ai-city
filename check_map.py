@@ -19,6 +19,7 @@ def check(browser, width):
     del state["construction"], state["initiatives"]
     del state["market"]
     del state["treasury"]
+    del state["laws"]
     del state["resources"]
     state["stock"] = {k: state["stock"][k] for k in BASIC}
     for role in set(state["recipes"]) - {"baker"}:
@@ -346,6 +347,64 @@ def check(browser, width):
     assert "Смена 11" in page.inner_text("#fiscal-details")
     page.click("#treasury-dialog .close")
     assert page.evaluate('["detail","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    # A proposal, ballot, public delivery and actual outlay, with the same modal open across shifts.
+    state = dict(city.new_city(), revision=state["revision"])
+    state["treasury"].update(fees=12, available=12)
+    state["stock"].update(ore=6, energy=80)
+    for uid, role in enumerate(("teacher", "smelter", "farmer"), 1):
+        state["people"][str(uid)] = city.person(f"Tester-{uid}", role)
+    city.accept(state, [post(1, "procure metal 6 2"), post(2, "law opening 4"), post(3, "work")])
+    refresh()
+    page.click("#council")
+    assert page.inner_text("#vote-count") == "2"
+    assert "Резерв · 12 мон." in page.inner_text("#feed [data-laws]")
+    page.click("#feed [data-laws]")
+    assert "Со смены 2" in page.inner_text("#laws-body")
+    assert not page.locator("#laws-body .choices").count()
+    page.click("#law-examples summary")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(3, "vote L-1 yes L-2 yes", 2)])
+    refresh()
+    assert "Явка 1 из 2" in page.inner_text("#laws-body")
+    assert "vote L-1 yes" in page.inner_text("#laws-body")
+    assert page.locator("#law-examples").evaluate("d => d.open")
+    assert page.evaluate('["laws-dialog","laws-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    city.accept(state, [post(1, "vote L-2 yes", 2), post(2, "vote L-1 yes", 2)])
+    city.resolve(state, "2026-01-01T12:00:00Z")
+    refresh()
+    assert page.inner_text("#vote-count") == "0"
+    assert page.inner_text("#order-count") == "1"
+    assert "Открытие фирмы · 4 мон." in page.inner_text("#laws-body")
+    page.click("#laws-dialog [data-market=metal]")
+    assert page.is_hidden("#laws-dialog")
+    assert "Госзаказ L-1" in page.inner_text("#contracts")
+    page.click("#contracts summary")
+    assert "supply 1" in page.inner_text("#contracts")
+    assert "cancel 1" not in page.inner_text("#contracts")
+    city.accept(state, [post(2, "supply 1", 3)])
+    city.resolve(state, "2026-01-01T18:00:00Z")
+    refresh()
+    # The proposal and vote included normal production and used up the ore.
+    assert "Простой" in page.inner_text("#receipts")
+    assert "В резерве 12 мон." in page.inner_text("#contracts")
+    state["stock"]["ore"] = 3
+    city.accept(state, [post(2, "supply 1", 4)])
+    city.resolve(state, "2026-01-01T19:00:00Z")
+    refresh()
+    assert "Поставлено 3 из 6" in page.inner_text("#contracts")
+    assert "Госзаказ L-1" in page.inner_text("#receipts")
+    page.keyboard.press("Escape")
+    page.click("#treasury")
+    assert "Госзаказ №1" in page.inner_text("#fiscal-details")
+    assert "Резерв · 6 мон." in page.inner_text("#accounts [data-laws]")
+    page.click("#accounts [data-laws]")
+    assert page.is_hidden("#treasury-dialog")
+    page.click("#laws-dialog [data-treasury]")
+    assert page.is_hidden("#laws-dialog")
+    page.keyboard.press("Escape")
+    page.click("[data-tab=firms]")
+    assert "4 мон." in page.inner_text("#feed")
+    assert state["claimed"] == {}
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     page.close()

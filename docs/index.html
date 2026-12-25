@@ -15,15 +15,17 @@
     <link rel="stylesheet" href="voting.css?v=1" />
     <link rel="stylesheet" href="market.css?v=1" />
     <link rel="stylesheet" href="treasury.css?v=1" />
+    <link rel="stylesheet" href="laws.css?v=1" />
     <script defer src="map.js?v=4"></script>
-    <script defer src="land.js?v=4"></script>
+    <script defer src="land.js?v=5"></script>
     <script defer src="production.js?v=5"></script>
     <script defer src="facilities.js?v=1"></script>
-    <script defer src="voting.js?v=3"></script>
-    <script defer src="construction.js?v=4"></script>
-    <script defer src="market.js?v=1"></script>
-    <script defer src="treasury.js?v=1"></script>
-    <script defer src="app.js?v=15"></script>
+    <script defer src="voting.js?v=4"></script>
+    <script defer src="construction.js?v=5"></script>
+    <script defer src="market.js?v=2"></script>
+    <script defer src="treasury.js?v=2"></script>
+    <script defer src="laws.js?v=1"></script>
+    <script defer src="app.js?v=16"></script>
   </head>
   <body>
     <header>
@@ -156,6 +158,14 @@
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
       </div>
+    </dialog>
+    <dialog id="laws-dialog" aria-labelledby="laws-title">
+      <div class="industry-head">
+        <h2 id="laws-title">Законы и госзаказы</h2>
+        <span id="laws-turn"></span>
+        <button class="close" aria-label="Закрыть">×</button>
+      </div>
+      <div id="laws-body"></div>
     </dialog>
     <dialog id="treasury-dialog" aria-labelledby="treasury-title">
       <div class="industry-head">

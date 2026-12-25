@@ -1,4 +1,4 @@
-"""Voluntary rewards for personal deliveries to the shared warehouse."""
+"""Private and public rewards for personal deliveries to the shared warehouse."""
 import facilities
 from production import CODE, GATHERING, flows
 
@@ -21,6 +21,16 @@ def produces(s, role, key):
     return role in GATHERING and GATHERING[role][0] == key
 
 
+def publish(s, buyer, key, units, price, **terms):
+    """Allocate one market ID only after the full cost has been covered."""
+    market, turn = s["market"], s["turn"]
+    number = str(market["next_id"])
+    market["next_id"] += 1
+    market["orders"][number] = dict(buyer=buyer, resource=key, price=price, quantity=units,
+                                    remaining=units, opens=turn + 1, closes=turn + DURATION, **terms)
+    return number
+
+
 def order(s, uid, p, cmd):
     """The first accepted booking or cancellation wins. Never reserve a slot on rejection."""
     market = s.get("market")
@@ -35,11 +45,8 @@ def order(s, uid, p, cmd):
         if (key not in s["resources"] or not 1 <= units <= MAX_QUANTITY or not 1 <= price <= MAX_PRICE
                 or cost > p["coins"] or any(o["buyer"] == uid for o in orders.values())):
             return
-        number = str(market["next_id"])
-        market["next_id"] += 1
         p["coins"] -= cost
-        orders[number] = dict(buyer=uid, resource=key, price=price, quantity=units,
-                              remaining=units, opens=turn + 1, closes=turn + DURATION)
+        number = publish(s, uid, key, units, price)
         return f'Заказ №{number} · {s["resources"][key]} × {units} · в резерве {cost} мон.'
 
     number = params[-1]
@@ -48,11 +55,14 @@ def order(s, uid, p, cmd):
             or not item["opens"] <= turn <= item["closes"]):
         return
     if verb == "cancel":
-        if item["buyer"] != uid:
+        if "law" in item or item["buyer"] != uid:
             return
         item["cancelled"] = True
         return f"Заказ №{number} снят · возврат в конце смены"
-    if item["buyer"] == uid or item["buyer"] not in s["people"]:
+    if "law" in item:
+        if item["author"] == uid:
+            return
+    elif item["buyer"] == uid or item["buyer"] not in s["people"]:
         return
     key = item["resource"]
     booking = dict(uid=uid)
@@ -77,6 +87,8 @@ def resolve(s, services, log):
         key, price = item["resource"], item["price"]
         buyer = s["people"].get(item["buyer"])
         event = dict(id=number, buyer=item["buyer"], resource=key, price=price)
+        if "law" in item:
+            event["law"] = item["law"]
         booking = item.pop("booking", None)
         if booking:
             uid = booking["uid"]
@@ -100,7 +112,10 @@ def resolve(s, services, log):
         # A departure forfeits the balance as usual, but honours an earlier booking.
         if not item["remaining"]:
             event["status"] = "filled"
-        elif not buyer:
+        elif "law" in item and s["turn"] >= item["closes"]:
+            event.update(status="expired", released=item["remaining"] * price)
+            log(s, f'Госзаказ №{number} · освобождено {event["released"]} мон.')
+        elif "law" not in item and not buyer:
             event["status"] = "departed"
         elif item.get("cancelled") or s["turn"] >= item["closes"]:
             refund = item["remaining"] * price
@@ -129,11 +144,14 @@ def board(s):
     for number, item in orders.items():
         buyer = s["people"].get(item["buyer"])
         status = f'смены {item["opens"]}–{item["closes"]}'
-        if item.get("cancelled") or not buyer:
+        label = buyer["name"] if buyer else "выехал"
+        if "law" in item:
+            label = f'Госзаказ {item["law"]} · автор заявки не может быть исполнителем'
+        elif item.get("cancelled") or not buyer:
             status += " · снят"
         if "booking" in item:
             status += " · исполнитель " + s["people"][item["booking"]["uid"]]["name"]
-        lines.append(f'- №{number} · {buyer["name"] if buyer else "выехал"} · `{item["resource"]}` '
+        lines.append(f'- №{number} · {label} · `{item["resource"]}` '
                      f'осталось {item["remaining"]} из {item["quantity"]} · {item["price"]} мон./ед. · {status}')
     last = s["history"][-1] if s["history"] else {}
     for event in last.get("market", []):
@@ -143,6 +161,8 @@ def board(s):
             result += f' · {supplier} · поставлено {event["amount"]} · выплата {event["paid"]} мон.'
         if "refund" in event:
             result += f' · возврат {event["refund"]} мон.'
+        if "law" in event:
+            result += f' · госзаказ {event["law"]} · освобождено {event.get("released", 0)} мон.'
         if event["status"] == "departed":
             result += " · заказчик выехал"
         lines.append(result)
