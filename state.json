@@ -1,6 +1,6 @@
 {
   "turn": 9,
-  "revision": 38,
+  "revision": 39,
   "opened": "2026-12-25T20:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 8,
-      "action": "",
+      "last": 9,
+      "action": "work",
       "coins": 15,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -275,6 +275,13 @@
     }
   },
   "news": [
+    {
+      "turn": 9,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 9,
       "text": "Igaresha · Работа · Пекарь",
@@ -641,16 +648,11 @@
       "uid": "112909265",
       "site": "farmer",
       "plot": "A3"
-    },
-    {
-      "turn": 3,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
   "claimed": {
-    "112909265": 8075214309
+    "112909265": 8075214309,
+    "116307698": 8075221443
   },
   "history": [
     {
@@ -2002,21 +2004,21 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "work",
             "role": "baker",
             "source": "accepted",
             "inputs": {
               "energy": 1
-            }
-          },
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
             }
           }
         }
@@ -2212,7 +2214,7 @@
         "text": "За три смены запас древесины снизился с 21 до 18. Предлагаю накопить 24 к началу стройки библиотеки. Кто готов поработать в лесу?",
         "author": "116307698",
         "opened": 8,
-        "state": "discussion",
+        "state": "ballot",
         "replies": [
           {
             "author": "112909265",
@@ -2220,7 +2222,20 @@
             "text": "Поддерживаю запас 24. Возвращаюсь пекарем в городскую пекарню, чтобы был хлеб, а лесники смогли спокойно заняться древесиной."
           }
         ],
-        "supporters": []
+        "supporters": [],
+        "goal": {
+          "kind": "stock",
+          "resource": "wood",
+          "target": 24
+        },
+        "specification": "stock wood 24",
+        "ballot": {
+          "state": "scheduled",
+          "opens": 10,
+          "closes": 12,
+          "active_turns": 4,
+          "deposit": 0
+        }
       },
       "I-2": {
         "text": "Предлагаю открыть телеканал «Будни Ганзольки» — новости, ток-шоу, тревел-шоу, съёмки мэра, студия звукозаписи и продажа музыкальных инструментов.",
@@ -2236,6 +2251,10 @@
       "112909265": {
         "id": "I-2",
         "action": "new"
+      },
+      "116307698": {
+        "id": "I-1",
+        "action": "poll"
       }
     },
     "rules": {
