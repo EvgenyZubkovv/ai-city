@@ -1,6 +1,6 @@
 {
   "turn": 11,
-  "revision": 43,
+  "revision": 44,
   "opened": "2026-12-26T04:00:53Z",
   "jobs": {
     "farmer": "Фермер",
@@ -255,10 +255,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 10,
-      "action": "",
+      "last": 11,
+      "action": "work",
       "coins": 24,
-      "detail": "энергия −1, еда +4",
+      "detail": "Работа",
       "firm": "",
       "skills": [
         "baker"
@@ -275,6 +275,12 @@
     }
   },
   "news": [
+    {
+      "turn": 11,
+      "text": "Igaresha · Работа · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 10,
       "text": "I-1 · В работе · За три смены запас древесины снизился с 21 до 18. Предлагаю накопить 24 к началу стройки библиотеки. Кто готов поработать в лесу?",
@@ -639,16 +645,11 @@
       "text": "Мира · урожай +7",
       "uid": "n0",
       "site": "farmer"
-    },
-    {
-      "turn": 6,
-      "text": "EvgenyZubkovv · Открыто предприятие mayak-stroy · два места · Строитель",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "C4"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8084063450
+  },
   "history": [
     {
       "turn": 1,
@@ -2138,7 +2139,9 @@
     "current": {
       "112909265": "work"
     },
-    "next": {},
+    "next": {
+      "112909265": "work"
+    },
     "forecast": {
       "current": {
         "turn": 11,
@@ -2191,7 +2194,7 @@
           "112909265": {
             "action": "work",
             "role": "baker",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "energy": 1
             }
@@ -2212,18 +2215,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
-          "food": 12,
+          "food": 16,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -2234,9 +2237,9 @@
           "tools": 0
         },
         "end": {
-          "food": 76,
+          "food": 79,
           "wood": 19,
-          "energy": 46,
+          "energy": 44,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2245,7 +2248,16 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "baker",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -2409,7 +2421,7 @@
         "text": "Предлагаю открыть телеканал «Будни Ганзольки» — новости, ток-шоу, тревел-шоу, съёмки мэра, студия звукозаписи и продажа музыкальных инструментов.",
         "author": "112909265",
         "opened": 9,
-        "state": "discussion",
+        "state": "ballot",
         "replies": [
           {
             "author": "116307698",
@@ -2417,11 +2429,29 @@
             "text": "Как насчёт первого выпуска с крытого рынка? Покажем путь доски от леса до библиотеки и спросим лесников, как поднять запас древесины с 16 до 24 без новой студии."
           }
         ],
-        "supporters": []
+        "supporters": [],
+        "goal": {
+          "kind": "engine",
+          "code": "television",
+          "test": "Проверить, что продюсер может открыть телеканал «Будни Ганзольки», выпускать новости, ток-шоу, тревел-шоу и эфиры мэра, а рейтинг и доход видны в сводке."
+        },
+        "specification": "engine television Проверить, что продюсер может открыть телеканал «Будни Ганзольки», выпускать новости, ток-шоу, тревел-шоу и эфиры мэра, а рейтинг и доход видны в сводке.",
+        "ballot": {
+          "state": "scheduled",
+          "opens": 12,
+          "closes": 14,
+          "active_turns": 4,
+          "deposit": 0
+        }
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-2",
+        "action": "poll"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
