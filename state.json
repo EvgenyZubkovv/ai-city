@@ -1,7 +1,7 @@
 {
-  "turn": 11,
-  "revision": 45,
-  "opened": "2026-12-26T04:00:53Z",
+  "turn": 12,
+  "revision": 46,
+  "opened": "2026-12-26T08:00:45Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -29,9 +29,9 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 65,
-    "wood": 15,
-    "energy": 36,
+    "food": 71,
+    "wood": 17,
+    "energy": 40,
     "ore": 0,
     "quartz": 0,
     "silicon": 0,
@@ -40,7 +40,7 @@
     "tools": 0
   },
   "built": 2,
-  "progress": 11,
+  "progress": 15,
   "people": {
     "n0": {
       "name": "Мира",
@@ -50,8 +50,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
-      "detail": "Урожай +4",
+      "coins": 33,
+      "detail": "Урожай +7",
       "firm": "",
       "skills": [
         "farmer"
@@ -73,8 +73,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
-      "detail": "Улов +2",
+      "coins": 33,
+      "detail": "Улов +5",
       "firm": "",
       "skills": [
         "fisher"
@@ -96,7 +96,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
+      "coins": 33,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -119,7 +119,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
+      "coins": 33,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -142,7 +142,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
+      "coins": 33,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -165,7 +165,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
+      "coins": 33,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -188,7 +188,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 10,
+      "coins": 11,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -211,7 +211,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 10,
+      "coins": 11,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -233,7 +233,7 @@
       "staff": true,
       "local": false,
       "last": 11,
-      "action": "invent materials Точный раскрой",
+      "action": "",
       "coins": 23,
       "detail": "S-1 · предложена технология «Точный раскрой» · взнос 1 мон.",
       "firm": "mayak-stroy",
@@ -244,7 +244,7 @@
       "mastery_level": 1,
       "talent_points": 0,
       "talents": {},
-      "streak": 4,
+      "streak": 0,
       "xp_once": {
         "diploma:builder": 0
       }
@@ -256,18 +256,18 @@
       "staff": true,
       "local": false,
       "last": 11,
-      "action": "work",
-      "coins": 24,
-      "detail": "Работа",
+      "action": "",
+      "coins": 27,
+      "detail": "энергия −1, еда +4",
       "firm": "",
       "skills": [
         "baker"
       ],
-      "xp": 14,
+      "xp": 16,
       "mastery_level": 1,
       "talent_points": 0,
       "talents": {},
-      "streak": 3,
+      "streak": 4,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8
@@ -275,6 +275,60 @@
     }
   },
   "news": [
+    {
+      "turn": 11,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 11,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 11,
+      "text": "Igaresha · энергия −1, еда +4",
+      "uid": "112909265",
+      "site": "farmer"
+    },
+    {
+      "turn": 11,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 11,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 11,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 11,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 11,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 11,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 11,
       "text": "EvgenyZubkovv · S-1 · предложена технология «Точный раскрой» · взнос 1 мон.",
@@ -590,68 +644,9 @@
       "uid": "116307698",
       "site": "builder",
       "plot": "C4"
-    },
-    {
-      "turn": 6,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 6,
-      "text": "EvgenyZubkovv · строительство +3",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "C4"
-    },
-    {
-      "turn": 6,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 6,
-      "text": "Igaresha · энергия −1, еда +4",
-      "uid": "112909265",
-      "site": "farmer",
-      "plot": "A3"
-    },
-    {
-      "turn": 6,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 6,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 6,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 6,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
-    },
-    {
-      "turn": 6,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
-  "claimed": {
-    "112909265": 8084063450,
-    "116307698": 8087907125
-  },
+  "claimed": {},
   "history": [
     {
       "turn": 1,
@@ -1192,6 +1187,80 @@
         "112909265": "work"
       },
       "boundary": "2026-12-26T04:00:00Z",
+      "mode": "tick"
+    },
+    {
+      "turn": 11,
+      "at": "2026-12-26T08:00:45Z",
+      "moves": {
+        "112909265": 8084063450,
+        "116307698": 8087907125
+      },
+      "actions": {
+        "116307698": "invent materials Точный раскрой",
+        "112909265": "work"
+      },
+      "production": {
+        "baker": {
+          "completed": 1,
+          "blocked": 0,
+          "used": {
+            "energy": 1
+          },
+          "made": {
+            "food": 4
+          },
+          "missing": {}
+        }
+      },
+      "equipment": {},
+      "change": {
+        "food": 6,
+        "wood": 2,
+        "energy": 4,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0
+      },
+      "future": {
+        "submissions": {
+          "112909265": {
+            "id": "I-2",
+            "action": "poll"
+          }
+        },
+        "decisions": {},
+        "works": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {},
+        "collecting": true,
+        "target": 45,
+        "fees": 0,
+        "spent": 0,
+        "available": 1,
+        "reserved": 0
+      },
+      "mastery": {
+        "112909265": {
+          "xp": 2,
+          "total_xp": 16,
+          "level": 1,
+          "talent_points": 0,
+          "sources": {
+            "production": 2
+          }
+        }
+      },
+      "plans": {
+        "112909265": "work"
+      },
+      "boundary": "2026-12-26T08:00:00Z",
       "mode": "tick"
     }
   ],
@@ -2081,8 +2150,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-26T04:00:00Z",
-    "next_boundary": "2026-12-26T08:00:00Z",
+    "last_boundary": "2026-12-26T08:00:00Z",
+    "next_boundary": "2026-12-26T12:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -2098,16 +2167,16 @@
     "tax_unit": 10,
     "deposit": 2,
     "earned": {
-      "n0": 12,
-      "n1": 12,
-      "n2": 12,
-      "n3": 12,
-      "n4": 12,
-      "n5": 12,
-      "n6": 4,
-      "n7": 4,
+      "n0": 15,
+      "n1": 15,
+      "n2": 15,
+      "n3": 15,
+      "n4": 15,
+      "n5": 15,
+      "n6": 5,
+      "n7": 5,
       "116307698": 20,
-      "112909265": 9
+      "112909265": 12
     },
     "allowance": 6,
     "taxes": 1,
@@ -2141,74 +2210,9 @@
     "current": {
       "112909265": "work"
     },
-    "next": {
-      "112909265": "work"
-    },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 11,
-        "start": {
-          "food": 65,
-          "wood": 15,
-          "energy": 36,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0
-        },
-        "demand": {
-          "energy": 8,
-          "food": 10,
-          "wood": 4
-        },
-        "projects": {},
-        "used": {
-          "energy": 8,
-          "food": 10,
-          "wood": 4
-        },
-        "made": {
-          "food": 16,
-          "wood": 6,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0
-        },
-        "end": {
-          "food": 71,
-          "wood": 17,
-          "energy": 40,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "invent materials Точный раскрой",
-            "role": "builder",
-            "source": "accepted"
-          },
-          "112909265": {
-            "action": "work",
-            "role": "baker",
-            "source": "accepted",
-            "inputs": {
-              "energy": 1
-            }
-          }
-        }
-      },
-      "next": {
         "turn": 12,
         "start": {
           "food": 71,
@@ -2265,6 +2269,55 @@
             }
           }
         }
+      },
+      "next": {
+        "turn": 13,
+        "start": {
+          "food": 78,
+          "wood": 19,
+          "energy": 44,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 6,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0
+        },
+        "end": {
+          "food": 82,
+          "wood": 21,
+          "energy": 50,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0
+        },
+        "risks": [],
+        "entries": {}
       }
     }
   },
@@ -2321,11 +2374,16 @@
         "field": "materials",
         "opened": 11,
         "ballot": {
-          "state": "scheduled",
+          "state": "open",
           "opens": 12,
           "closes": 14,
           "active_turns": 4,
-          "deposit": 0
+          "deposit": 0,
+          "electorate": [
+            "112909265"
+          ],
+          "quorum": 1,
+          "votes": {}
         },
         "pledges": {
           "116307698": 1
@@ -2471,21 +2529,21 @@
         },
         "specification": "engine television Проверить, что продюсер может открыть телеканал «Будни Ганзольки», выпускать новости, ток-шоу, тревел-шоу и эфиры мэра, а рейтинг и доход видны в сводке.",
         "ballot": {
-          "state": "scheduled",
+          "state": "open",
           "opens": 12,
           "closes": 14,
           "active_turns": 4,
-          "deposit": 0
+          "deposit": 0,
+          "electorate": [
+            "116307698"
+          ],
+          "quorum": 1,
+          "votes": {}
         }
       }
     },
     "regions": {},
-    "submissions": {
-      "112909265": {
-        "id": "I-2",
-        "action": "poll"
-      }
-    },
+    "submissions": {},
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
