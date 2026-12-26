@@ -1,6 +1,6 @@
 {
   "turn": 10,
-  "revision": 41,
+  "revision": 42,
   "opened": "2026-12-26T00:00:10Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 9,
-      "action": "",
+      "last": 10,
+      "action": "work",
       "coins": 20,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -275,6 +275,13 @@
     }
   },
   "news": [
+    {
+      "turn": 10,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 10,
       "text": "Igaresha · Работа · Пекарь",
@@ -641,16 +648,11 @@
       "text": "Лев · улов +2",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 5,
-      "text": "Мира · урожай +4",
-      "uid": "n0",
-      "site": "farmer"
     }
   ],
   "claimed": {
-    "112909265": 8079614980
+    "112909265": 8079614980,
+    "116307698": 8080177272
   },
   "history": [
     {
@@ -2056,15 +2058,15 @@
           "tools": 0
         },
         "demand": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 10,
@@ -2078,9 +2080,9 @@
           "tools": 0
         },
         "end": {
-          "food": 66,
-          "wood": 18,
-          "energy": 39,
+          "food": 65,
+          "wood": 15,
+          "energy": 36,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2090,6 +2092,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "work",
             "role": "baker",
@@ -2103,9 +2114,9 @@
       "next": {
         "turn": 11,
         "start": {
-          "food": 66,
-          "wood": 18,
-          "energy": 39,
+          "food": 65,
+          "wood": 15,
+          "energy": 36,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2136,9 +2147,9 @@
           "tools": 0
         },
         "end": {
-          "food": 73,
-          "wood": 20,
-          "energy": 43,
+          "food": 72,
+          "wood": 17,
+          "energy": 40,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2326,7 +2337,13 @@
         "author": "112909265",
         "opened": 9,
         "state": "discussion",
-        "replies": [],
+        "replies": [
+          {
+            "author": "116307698",
+            "turn": 10,
+            "text": "Как насчёт первого выпуска с крытого рынка? Покажем путь доски от леса до библиотеки и спросим лесников, как поднять запас древесины с 16 до 24 без новой студии."
+          }
+        ],
         "supporters": []
       }
     },
@@ -2335,6 +2352,10 @@
       "112909265": {
         "id": "I-1",
         "action": "vote"
+      },
+      "116307698": {
+        "id": "I-2",
+        "action": "reply"
       }
     },
     "rules": {
