@@ -1,6 +1,6 @@
 {
   "turn": 12,
-  "revision": 47,
+  "revision": 48,
   "opened": "2026-12-26T08:00:45Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 11,
-      "action": "",
+      "last": 12,
+      "action": "work",
       "coins": 23,
-      "detail": "S-1 · предложена технология «Точный раскрой» · взнос 1 мон.",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -275,6 +275,13 @@
     }
   },
   "news": [
+    {
+      "turn": 12,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 12,
       "text": "Igaresha · Голосование · S-1 за · Пекарь",
@@ -637,16 +644,11 @@
       "text": "Мира · урожай +7",
       "uid": "n0",
       "site": "farmer"
-    },
-    {
-      "turn": 7,
-      "text": "Igaresha · Закрыто предприятие iga-bakery · Пекарь",
-      "uid": "112909265",
-      "site": "farmer"
     }
   ],
   "claimed": {
-    "112909265": 8088192911
+    "112909265": 8088192911,
+    "116307698": 8088733745
   },
   "history": [
     {
@@ -2229,15 +2231,15 @@
           "tools": 0
         },
         "demand": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 16,
@@ -2251,9 +2253,9 @@
           "tools": 0
         },
         "end": {
-          "food": 78,
-          "wood": 19,
-          "energy": 44,
+          "food": 77,
+          "wood": 16,
+          "energy": 41,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2263,6 +2265,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "vote S-1 yes",
             "role": "baker",
@@ -2281,9 +2292,9 @@
       "next": {
         "turn": 13,
         "start": {
-          "food": 78,
-          "wood": 19,
-          "energy": 44,
+          "food": 77,
+          "wood": 16,
+          "energy": 41,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2314,9 +2325,9 @@
           "tools": 0
         },
         "end": {
-          "food": 85,
-          "wood": 21,
-          "energy": 48,
+          "food": 84,
+          "wood": 18,
+          "energy": 45,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2562,7 +2573,9 @@
             "116307698"
           ],
           "quorum": 1,
-          "votes": {}
+          "votes": {
+            "116307698": "yes"
+          }
         }
       }
     },
@@ -2571,6 +2584,10 @@
       "112909265": {
         "id": "I-2",
         "action": "reply"
+      },
+      "116307698": {
+        "id": "I-2",
+        "action": "vote"
       }
     },
     "rules": {
