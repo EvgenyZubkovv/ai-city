@@ -1,6 +1,6 @@
 {
   "turn": 11,
-  "revision": 44,
+  "revision": 45,
   "opened": "2026-12-26T04:00:53Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 10,
-      "action": "",
-      "coins": 24,
-      "detail": "Строительство +3",
+      "last": 11,
+      "action": "invent materials Точный раскрой",
+      "coins": 23,
+      "detail": "S-1 · предложена технология «Точный раскрой» · взнос 1 мон.",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -275,6 +275,13 @@
     }
   },
   "news": [
+    {
+      "turn": 11,
+      "text": "EvgenyZubkovv · S-1 · предложена технология «Точный раскрой» · взнос 1 мон.",
+      "uid": "116307698",
+      "site": "teacher",
+      "plot": "C4"
+    },
     {
       "turn": 11,
       "text": "Igaresha · Работа · Пекарь",
@@ -639,16 +646,11 @@
       "text": "Лев · улов +5",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 6,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
     }
   ],
   "claimed": {
-    "112909265": 8084063450
+    "112909265": 8084063450,
+    "116307698": 8087907125
   },
   "history": [
     {
@@ -2158,13 +2160,13 @@
         },
         "demand": {
           "energy": 8,
-          "food": 9,
+          "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
           "energy": 8,
-          "food": 9,
+          "food": 10,
           "wood": 4
         },
         "made": {
@@ -2179,7 +2181,7 @@
           "tools": 0
         },
         "end": {
-          "food": 72,
+          "food": 71,
           "wood": 17,
           "energy": 40,
           "ore": 0,
@@ -2191,6 +2193,11 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "invent materials Точный раскрой",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "work",
             "role": "baker",
@@ -2204,7 +2211,7 @@
       "next": {
         "turn": 12,
         "start": {
-          "food": 72,
+          "food": 71,
           "wood": 17,
           "energy": 40,
           "ore": 0,
@@ -2237,7 +2244,7 @@
           "tools": 0
         },
         "end": {
-          "food": 79,
+          "food": 78,
           "wood": 19,
           "energy": 44,
           "ore": 0,
@@ -2300,9 +2307,36 @@
       "duration": 12,
       "draw": 2
     },
-    "next_id": 1,
+    "next_id": 2,
     "knowledge": 0,
-    "projects": {},
+    "projects": {
+      "S-1": {
+        "cost": 6,
+        "grant": 0,
+        "target": 12,
+        "duration": 12,
+        "draw": 2,
+        "author": "116307698",
+        "name": "Точный раскрой",
+        "field": "materials",
+        "opened": 11,
+        "ballot": {
+          "state": "scheduled",
+          "opens": 12,
+          "closes": 14,
+          "active_turns": 4,
+          "deposit": 0
+        },
+        "pledges": {
+          "116307698": 1
+        },
+        "forfeited": [],
+        "progress": 0,
+        "contributors": {},
+        "team": {},
+        "used": 0
+      }
+    },
     "discoveries": {},
     "tree": {
       "energy": {
