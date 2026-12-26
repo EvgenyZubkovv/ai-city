@@ -1,6 +1,6 @@
 {
   "turn": 12,
-  "revision": 46,
+  "revision": 47,
   "opened": "2026-12-26T08:00:45Z",
   "jobs": {
     "farmer": "Фермер",
@@ -255,10 +255,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 11,
-      "action": "",
+      "last": 12,
+      "action": "vote S-1 yes",
       "coins": 27,
-      "detail": "энергия −1, еда +4",
+      "detail": "Голосование · S-1 за",
       "firm": "",
       "skills": [
         "baker"
@@ -275,6 +275,12 @@
     }
   },
   "news": [
+    {
+      "turn": 12,
+      "text": "Igaresha · Голосование · S-1 за · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 11,
       "text": "Соня · строительство +1",
@@ -637,16 +643,11 @@
       "text": "Igaresha · Закрыто предприятие iga-bakery · Пекарь",
       "uid": "112909265",
       "site": "farmer"
-    },
-    {
-      "turn": 7,
-      "text": "EvgenyZubkovv · Работа · Строитель",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "C4"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8088192911
+  },
   "history": [
     {
       "turn": 1,
@@ -2210,7 +2211,9 @@
     "current": {
       "112909265": "work"
     },
-    "next": {},
+    "next": {
+      "112909265": "work"
+    },
     "forecast": {
       "current": {
         "turn": 12,
@@ -2261,13 +2264,18 @@
         "risks": [],
         "entries": {
           "112909265": {
-            "action": "work",
+            "action": "vote S-1 yes",
             "role": "baker",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "energy": 1
             }
           }
+        },
+        "science": {
+          "knowledge": 0,
+          "gained": 0,
+          "progress": {}
         }
       },
       "next": {
@@ -2284,18 +2292,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
-          "food": 12,
+          "food": 16,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -2306,9 +2314,9 @@
           "tools": 0
         },
         "end": {
-          "food": 82,
+          "food": 85,
           "wood": 21,
-          "energy": 50,
+          "energy": 48,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2317,7 +2325,16 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "baker",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -2383,7 +2400,9 @@
             "112909265"
           ],
           "quorum": 1,
-          "votes": {}
+          "votes": {
+            "112909265": "yes"
+          }
         },
         "pledges": {
           "116307698": 1
@@ -2519,6 +2538,11 @@
             "author": "116307698",
             "turn": 10,
             "text": "Как насчёт первого выпуска с крытого рынка? Покажем путь доски от леса до библиотеки и спросим лесников, как поднять запас древесины с 16 до 24 без новой студии."
+          },
+          {
+            "author": "112909265",
+            "turn": 12,
+            "text": "Отличный пилот для «Будней Ганзольки». Готова помочь с хлебным сюжетом и рассказать, как пекарня зависит от энергии. Сейчас поддерживаю S-1, чтобы вырос запас древесины."
           }
         ],
         "supporters": [],
@@ -2543,7 +2567,12 @@
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-2",
+        "action": "reply"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
