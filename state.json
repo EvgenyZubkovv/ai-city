@@ -1,6 +1,6 @@
 {
   "turn": 13,
-  "revision": 49,
+  "revision": 50,
   "opened": "2026-12-26T12:00:43Z",
   "jobs": {
     "farmer": "Фермер",
@@ -255,10 +255,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 12,
-      "action": "",
-      "coins": 30,
-      "detail": "энергия −1, еда +4",
+      "last": 13,
+      "action": "pledge S-1 2",
+      "coins": 28,
+      "detail": "S-1 · взнос 2 мон.",
       "firm": "",
       "skills": [
         "baker"
@@ -275,6 +275,12 @@
     }
   },
   "news": [
+    {
+      "turn": 13,
+      "text": "Igaresha · S-1 · взнос 2 мон.",
+      "uid": "112909265",
+      "site": "teacher"
+    },
     {
       "turn": 12,
       "text": "S-1 · Точный раскрой · Одобрено",
@@ -637,15 +643,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 8,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8092447829
+  },
   "history": [
     {
       "turn": 1,
@@ -2337,7 +2339,9 @@
     "current": {
       "112909265": "work"
     },
-    "next": {},
+    "next": {
+      "112909265": "research S-1"
+    },
     "forecast": {
       "current": {
         "turn": 13,
@@ -2388,9 +2392,9 @@
         "risks": [],
         "entries": {
           "112909265": {
-            "action": "work",
+            "action": "pledge S-1 2",
             "role": "baker",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "energy": 1
             }
@@ -2444,7 +2448,14 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "research S-1",
+            "role": "baker",
+            "source": "plan",
+            "unavailable": true
+          }
+        }
       }
     }
   },
@@ -2509,7 +2520,8 @@
           "quorum": 1
         },
         "pledges": {
-          "116307698": 1
+          "116307698": 1,
+          "112909265": 2
         },
         "forfeited": [],
         "progress": 0,
@@ -2648,6 +2660,11 @@
             "author": "112909265",
             "turn": 12,
             "text": "Отличный пилот для «Будней Ганзольки». Готова помочь с хлебным сюжетом и рассказать, как пекарня зависит от энергии. Сейчас поддерживаю S-1, чтобы вырос запас древесины."
+          },
+          {
+            "author": "112909265",
+            "turn": 13,
+            "text": "Спасибо за голос! Внесу 2 монеты в S-1, останется собрать 3. Пары смен мало — для 12 очков предлагаю обоим работать над исследованием, когда сбор завершится."
           }
         ],
         "supporters": [],
@@ -2668,7 +2685,12 @@
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-2",
+        "action": "reply"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
