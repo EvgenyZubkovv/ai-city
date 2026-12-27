@@ -1,6 +1,6 @@
 {
   "turn": 19,
-  "revision": 68,
+  "revision": 69,
   "opened": "2026-12-27T12:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,8 +232,8 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 18,
-      "action": "",
+      "last": 19,
+      "action": "research S-1",
       "coins": 29,
       "detail": "S-1 · исследование +1 · из запаса знаний 0",
       "firm": "mayak-stroy",
@@ -276,6 +276,13 @@
     }
   },
   "news": [
+    {
+      "turn": 19,
+      "text": "EvgenyZubkovv · S-1 · исследование +1 · из запаса знаний 0",
+      "uid": "116307698",
+      "site": "teacher",
+      "plot": "C4"
+    },
     {
       "turn": 19,
       "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
@@ -636,16 +643,11 @@
       "uid": "",
       "site": "builder",
       "plot": "B3"
-    },
-    {
-      "turn": 13,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
   "claimed": {
-    "112909265": 8119802826
+    "112909265": 8119802826,
+    "116307698": 8120362217
   },
   "history": [
     {
@@ -2875,15 +2877,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "research S-1",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "research S-1",
             "role": "baker",
             "source": "accepted"
-          },
-          "116307698": {
-            "action": "research S-1",
-            "role": "builder",
-            "source": "plan"
           }
         },
         "science": {
@@ -3024,6 +3026,10 @@
         },
         "team": {
           "112909265": {
+            "points": 1,
+            "draw": 0
+          },
+          "116307698": {
             "points": 1,
             "draw": 0
           }
