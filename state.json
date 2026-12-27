@@ -1,6 +1,6 @@
 {
   "turn": 17,
-  "revision": 61,
+  "revision": 62,
   "opened": "2026-12-27T04:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -255,8 +255,8 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 16,
-      "action": "",
+      "last": 17,
+      "action": "research S-1",
       "coins": 30,
       "detail": "S-1 · исследование +1 · из запаса знаний 0",
       "firm": "",
@@ -275,6 +275,12 @@
     }
   },
   "news": [
+    {
+      "turn": 17,
+      "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
+      "uid": "112909265",
+      "site": "teacher"
+    },
     {
       "turn": 16,
       "text": "S-1 · Точный раскрой · Прогресс 6/12",
@@ -636,15 +642,11 @@
       "uid": "116307698",
       "site": "builder",
       "plot": "C4"
-    },
-    {
-      "turn": 12,
-      "text": "Igaresha · Голосование · S-1 за · Пекарь",
-      "uid": "112909265",
-      "site": "farmer"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8111384438
+  },
   "history": [
     {
       "turn": 1,
@@ -2654,7 +2656,9 @@
       "112909265": "research S-1",
       "116307698": "research S-1"
     },
-    "next": {},
+    "next": {
+      "112909265": "research S-1"
+    },
     "forecast": {
       "current": {
         "turn": 17,
@@ -2707,7 +2711,7 @@
           "112909265": {
             "action": "research S-1",
             "role": "baker",
-            "source": "plan"
+            "source": "accepted"
           },
           "116307698": {
             "action": "research S-1",
@@ -2737,14 +2741,14 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -2759,9 +2763,9 @@
           "tools": 0
         },
         "end": {
-          "food": 89,
+          "food": 88,
           "wood": 25,
-          "energy": 68,
+          "energy": 67,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2770,7 +2774,20 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "research S-1",
+            "role": "baker",
+            "source": "plan"
+          }
+        },
+        "science": {
+          "knowledge": 0,
+          "gained": 0,
+          "progress": {
+            "S-1": 1
+          }
+        }
       }
     }
   },
@@ -2844,7 +2861,12 @@
           "112909265": 3,
           "116307698": 3
         },
-        "team": {},
+        "team": {
+          "112909265": {
+            "points": 1,
+            "draw": 0
+          }
+        },
         "used": 0,
         "deadline": 24
       }
