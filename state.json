@@ -1,6 +1,6 @@
 {
   "turn": 20,
-  "revision": 71,
+  "revision": 72,
   "opened": "2026-12-27T16:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,18 +232,20 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 19,
-      "action": "",
+      "last": 20,
+      "action": "talent back",
       "coins": 29,
-      "detail": "S-1 · исследование +1 · из запаса знаний 0",
+      "detail": "Талант «Крепкая спина» · ранг 1",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
       ],
       "xp": 38,
       "mastery_level": 2,
-      "talent_points": 1,
-      "talents": {},
+      "talent_points": 0,
+      "talents": {
+        "back": 1
+      },
       "streak": 8,
       "xp_once": {
         "diploma:builder": 0,
@@ -278,6 +280,13 @@
     }
   },
   "news": [
+    {
+      "turn": 20,
+      "text": "EvgenyZubkovv · Талант «Крепкая спина» · ранг 1 · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 20,
       "text": "Igaresha · Талант «Золотые руки» · ранг 1 · Пекарь",
@@ -637,16 +646,11 @@
       "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
       "uid": "112909265",
       "site": "teacher"
-    },
-    {
-      "turn": 14,
-      "text": "S-1 · Точный раскрой · Прогресс 2/12",
-      "uid": "",
-      "site": "teacher"
     }
   ],
   "claimed": {
-    "112909265": 8124467652
+    "112909265": 8124467652,
+    "116307698": 8125042815
   },
   "history": [
     {
@@ -2908,7 +2912,8 @@
       "112909265": "research S-1"
     },
     "next": {
-      "112909265": "work"
+      "112909265": "work",
+      "116307698": "work"
     },
     "forecast": {
       "current": {
@@ -2925,13 +2930,13 @@
           "tools": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 7,
           "wood": 4
         },
@@ -2947,7 +2952,7 @@
           "tools": 0
         },
         "end": {
-          "food": 86,
+          "food": 85,
           "wood": 29,
           "energy": 77,
           "ore": 0,
@@ -2959,6 +2964,11 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "talent back",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "talent hands",
             "role": "baker",
@@ -2969,7 +2979,7 @@
       "next": {
         "turn": 21,
         "start": {
-          "food": 86,
+          "food": 85,
           "wood": 29,
           "energy": 77,
           "ore": 0,
@@ -2980,15 +2990,15 @@
           "tools": 0
         },
         "demand": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 16,
@@ -3002,9 +3012,9 @@
           "tools": 0
         },
         "end": {
-          "food": 93,
-          "wood": 31,
-          "energy": 81,
+          "food": 91,
+          "wood": 28,
+          "energy": 78,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -3020,6 +3030,15 @@
             "source": "plan",
             "inputs": {
               "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
             }
           }
         }
@@ -3399,7 +3418,13 @@
       "116307698": {
         "start": 24,
         "target": 52,
-        "effects": {}
+        "effects": {
+          "back": {
+            "rate": 95,
+            "next": 0,
+            "remaining": 11
+          }
+        }
       },
       "112909265": {
         "start": 24,
