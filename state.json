@@ -1,6 +1,6 @@
 {
   "turn": 18,
-  "revision": 65,
+  "revision": 66,
   "opened": "2026-12-27T08:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,8 +232,8 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 17,
-      "action": "",
+      "last": 18,
+      "action": "research S-1",
       "coins": 29,
       "detail": "S-1 · исследование +1 · из запаса знаний 0",
       "firm": "mayak-stroy",
@@ -275,6 +275,13 @@
     }
   },
   "news": [
+    {
+      "turn": 18,
+      "text": "EvgenyZubkovv · S-1 · исследование +1 · из запаса знаний 0",
+      "uid": "116307698",
+      "site": "teacher",
+      "plot": "C4"
+    },
     {
       "turn": 18,
       "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
@@ -635,16 +642,11 @@
       "text": "S-1 · Точный раскрой · Одобрено",
       "uid": "",
       "site": "teacher"
-    },
-    {
-      "turn": 12,
-      "text": "I-2 · Нужен PR · Предлагаю открыть телеканал «Будни Ганзольки» — новости, ток-шоу, тревел-шоу, съёмки мэра, студия звукозаписи и продажа музыкальных инструментов.",
-      "uid": "",
-      "site": "square"
     }
   ],
   "claimed": {
-    "112909265": 8115400873
+    "112909265": 8115400873,
+    "116307698": 8115948824
   },
   "history": [
     {
@@ -2731,7 +2733,8 @@
       "116307698": "research S-1"
     },
     "next": {
-      "112909265": "research S-1"
+      "112909265": "research S-1",
+      "116307698": "research S-1"
     },
     "forecast": {
       "current": {
@@ -2782,15 +2785,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "research S-1",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "research S-1",
             "role": "baker",
             "source": "accepted"
-          },
-          "116307698": {
-            "action": "research S-1",
-            "role": "builder",
-            "source": "plan"
           }
         },
         "science": {
@@ -2815,13 +2818,13 @@
           "tools": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 7,
           "wood": 4
         },
@@ -2837,7 +2840,7 @@
           "tools": 0
         },
         "end": {
-          "food": 90,
+          "food": 89,
           "wood": 27,
           "energy": 72,
           "ore": 0,
@@ -2853,13 +2856,18 @@
             "action": "research S-1",
             "role": "baker",
             "source": "plan"
+          },
+          "116307698": {
+            "action": "research S-1",
+            "role": "builder",
+            "source": "plan"
           }
         },
         "science": {
           "knowledge": 0,
           "gained": 0,
           "progress": {
-            "S-1": 1
+            "S-1": 2
           }
         }
       }
@@ -2937,6 +2945,10 @@
         },
         "team": {
           "112909265": {
+            "points": 1,
+            "draw": 0
+          },
+          "116307698": {
             "points": 1,
             "draw": 0
           }
