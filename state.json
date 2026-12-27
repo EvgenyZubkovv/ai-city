@@ -1,6 +1,6 @@
 {
   "turn": 20,
-  "revision": 70,
+  "revision": 71,
   "opened": "2026-12-27T16:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -256,18 +256,20 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 19,
-      "action": "",
+      "last": 20,
+      "action": "talent hands",
       "coins": 30,
-      "detail": "S-1 · исследование +1 · из запаса знаний 0",
+      "detail": "Талант «Золотые руки» · ранг 1",
       "firm": "",
       "skills": [
         "baker"
       ],
       "xp": 34,
       "mastery_level": 2,
-      "talent_points": 1,
-      "talents": {},
+      "talent_points": 0,
+      "talents": {
+        "hands": 1
+      },
       "streak": 12,
       "xp_once": {
         "diploma:baker": 0,
@@ -276,6 +278,12 @@
     }
   },
   "news": [
+    {
+      "turn": 20,
+      "text": "Igaresha · Талант «Золотые руки» · ранг 1 · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 19,
       "text": "Материалы · уровень 1 со следующей смены",
@@ -635,15 +643,11 @@
       "text": "S-1 · Точный раскрой · Прогресс 2/12",
       "uid": "",
       "site": "teacher"
-    },
-    {
-      "turn": 14,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8124467652
+  },
   "history": [
     {
       "turn": 1,
@@ -2903,7 +2907,9 @@
     "current": {
       "112909265": "research S-1"
     },
-    "next": {},
+    "next": {
+      "112909265": "work"
+    },
     "forecast": {
       "current": {
         "turn": 20,
@@ -2919,14 +2925,14 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -2941,9 +2947,9 @@
           "tools": 0
         },
         "end": {
-          "food": 87,
+          "food": 86,
           "wood": 29,
-          "energy": 78,
+          "energy": 77,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2954,19 +2960,18 @@
         "risks": [],
         "entries": {
           "112909265": {
-            "action": "research S-1",
+            "action": "talent hands",
             "role": "baker",
-            "source": "plan",
-            "unavailable": true
+            "source": "accepted"
           }
         }
       },
       "next": {
         "turn": 21,
         "start": {
-          "food": 87,
+          "food": 86,
           "wood": 29,
-          "energy": 78,
+          "energy": 77,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -2975,18 +2980,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
-          "food": 12,
+          "food": 16,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -2997,9 +3002,9 @@
           "tools": 0
         },
         "end": {
-          "food": 91,
+          "food": 93,
           "wood": 31,
-          "energy": 84,
+          "energy": 81,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -3008,7 +3013,16 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "baker",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -3221,6 +3235,11 @@
             "author": "112909265",
             "turn": 13,
             "text": "Спасибо за голос! Внесу 2 монеты в S-1, останется собрать 3. Пары смен мало — для 12 очков предлагаю обоим работать над исследованием, когда сбор завершится."
+          },
+          {
+            "author": "112909265",
+            "turn": 20,
+            "text": "Раскрой готов, спасибо за шесть смен! Беру «Золотые руки» и возвращаюсь к пекарне."
           }
         ],
         "supporters": [],
@@ -3241,7 +3260,12 @@
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-2",
+        "action": "reply"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -3380,7 +3404,13 @@
       "112909265": {
         "start": 24,
         "target": 52,
-        "effects": {}
+        "effects": {
+          "hands": {
+            "rate": 95,
+            "next": 0,
+            "remaining": 11
+          }
+        }
       }
     }
   }
