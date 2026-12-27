@@ -1,6 +1,6 @@
 {
   "turn": 16,
-  "revision": 59,
+  "revision": 60,
   "opened": "2026-12-27T00:00:42Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,8 +232,8 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 15,
-      "action": "",
+      "last": 16,
+      "action": "research S-1",
       "coins": 29,
       "detail": "S-1 · исследование +1 · из запаса знаний 0",
       "firm": "mayak-stroy",
@@ -275,6 +275,13 @@
     }
   },
   "news": [
+    {
+      "turn": 16,
+      "text": "EvgenyZubkovv · S-1 · исследование +1 · из запаса знаний 0",
+      "uid": "116307698",
+      "site": "teacher",
+      "plot": "C4"
+    },
     {
       "turn": 16,
       "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
@@ -635,17 +642,11 @@
       "text": "Мира · урожай +7",
       "uid": "n0",
       "site": "farmer"
-    },
-    {
-      "turn": 11,
-      "text": "EvgenyZubkovv · S-1 · предложена технология «Точный раскрой» · взнос 1 мон.",
-      "uid": "116307698",
-      "site": "teacher",
-      "plot": "C4"
     }
   ],
   "claimed": {
-    "112909265": 8106962328
+    "112909265": 8106962328,
+    "116307698": 8107519603
   },
   "history": [
     {
@@ -2582,7 +2583,8 @@
       "116307698": "research S-1"
     },
     "next": {
-      "112909265": "research S-1"
+      "112909265": "research S-1",
+      "116307698": "research S-1"
     },
     "forecast": {
       "current": {
@@ -2633,15 +2635,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "research S-1",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "research S-1",
             "role": "baker",
             "source": "accepted"
-          },
-          "116307698": {
-            "action": "research S-1",
-            "role": "builder",
-            "source": "plan"
           }
         },
         "science": {
@@ -2666,13 +2668,13 @@
           "tools": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 7,
           "wood": 4
         },
@@ -2688,7 +2690,7 @@
           "tools": 0
         },
         "end": {
-          "food": 86,
+          "food": 85,
           "wood": 23,
           "energy": 62,
           "ore": 0,
@@ -2704,13 +2706,18 @@
             "action": "research S-1",
             "role": "baker",
             "source": "plan"
+          },
+          "116307698": {
+            "action": "research S-1",
+            "role": "builder",
+            "source": "plan"
           }
         },
         "science": {
           "knowledge": 0,
           "gained": 0,
           "progress": {
-            "S-1": 1
+            "S-1": 2
           }
         }
       }
@@ -2788,6 +2795,10 @@
         },
         "team": {
           "112909265": {
+            "points": 1,
+            "draw": 0
+          },
+          "116307698": {
             "points": 1,
             "draw": 0
           }
