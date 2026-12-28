@@ -1,6 +1,6 @@
 {
   "turn": 22,
-  "revision": 77,
+  "revision": 78,
   "opened": "2026-12-28T00:00:45Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 21,
-      "action": "",
+      "last": 22,
+      "action": "work",
       "coins": 34,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -286,6 +286,13 @@
     }
   },
   "news": [
+    {
+      "turn": 22,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 22,
       "text": "Igaresha · Работа · Пекарь",
@@ -646,16 +653,11 @@
       "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
       "uid": "112909265",
       "site": "teacher"
-    },
-    {
-      "turn": 16,
-      "text": "S-1 · Точный раскрой · Прогресс 6/12",
-      "uid": "",
-      "site": "teacher"
     }
   ],
   "claimed": {
-    "112909265": 8133784599
+    "112909265": 8133784599,
+    "116307698": 8133796827
   },
   "history": [
     {
@@ -3066,7 +3068,8 @@
       "116307698": "work"
     },
     "next": {
-      "112909265": "work"
+      "112909265": "work",
+      "116307698": "work"
     },
     "forecast": {
       "current": {
@@ -3117,21 +3120,21 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "work",
             "role": "baker",
             "source": "accepted",
             "inputs": {
               "energy": 1
-            }
-          },
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
             }
           }
         }
@@ -3150,15 +3153,15 @@
           "tools": 0
         },
         "demand": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 16,
@@ -3172,9 +3175,9 @@
           "tools": 0
         },
         "end": {
-          "food": 104,
-          "wood": 30,
-          "energy": 83,
+          "food": 103,
+          "wood": 27,
+          "energy": 80,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -3190,6 +3193,15 @@
             "source": "plan",
             "inputs": {
               "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
             }
           }
         },
