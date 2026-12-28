@@ -1,6 +1,6 @@
 {
   "turn": 24,
-  "revision": 83,
+  "revision": 84,
   "opened": "2026-12-28T08:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -232,10 +232,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 23,
-      "action": "",
+      "last": 24,
+      "action": "work",
       "coins": 43,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -286,6 +286,13 @@
     }
   },
   "news": [
+    {
+      "turn": 24,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "C4"
+    },
     {
       "turn": 24,
       "text": "Igaresha · Работа · Пекарь",
@@ -648,16 +655,11 @@
       "uid": "116307698",
       "site": "teacher",
       "plot": "C4"
-    },
-    {
-      "turn": 19,
-      "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
-      "uid": "112909265",
-      "site": "teacher"
     }
   ],
   "claimed": {
-    "112909265": 8143617391
+    "112909265": 8143617391,
+    "116307698": 8144313296
   },
   "history": [
     {
@@ -3303,21 +3305,21 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "work",
             "role": "baker",
             "source": "accepted",
             "inputs": {
               "energy": 1
-            }
-          },
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
             }
           }
         }
