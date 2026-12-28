@@ -7,6 +7,7 @@ import laws
 import planning
 import technology
 import future
+import rulebook
 import science
 import market
 import treasury
@@ -32,6 +33,7 @@ COMMAND = re.compile(
     rf"|talent (?:{mastery.TALENT_PATTERN})|ranking (?:on|off)"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
+    rf"(?: /rules ({rulebook.RECEIPT}))?"
     rf"(?: /idea ([^\r\n]*))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")

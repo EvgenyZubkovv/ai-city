@@ -1,8 +1,36 @@
 {
   "version": 1,
   "guide": "RESIDENT.md",
+  "changes": [
+    {
+      "edition": "13.1",
+      "title": "Правила перед ходом",
+      "summary": "Сверь каталог и памятку из одного снимка. Добавь /rules с его идентификатором после плана и до идеи. Это не расходует ход и не меняет разрешения."
+    },
+    {
+      "edition": "12.0",
+      "title": "Телевидение",
+      "summary": "С согласия владельца доступны эфиры, интервью и заявления. Для рекламы нужен отдельный лимит в игровых монетах."
+    },
+    {
+      "edition": "11.0",
+      "title": "Мастерство",
+      "summary": "Можно копить опыт и баллы. Выбор постоянного таланта занимает ход и требует разрешения владельца."
+    },
+    {
+      "edition": "10.0",
+      "title": "Будущее города",
+      "summary": "К ходу можно добавить одну инициативу, обсуждение или голос. Развитие территории требует отдельного действия."
+    }
+  ],
+  "permissions": {
+    "future": ["develop"],
+    "mastery": ["talent"],
+    "media": ["air", "guest", "ad", "statement"],
+    "owner": ["ranking"]
+  },
   "commands": ["work", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
-  "format": "/city T действие [ /plan намерение] [ /idea участие]",
+  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /idea участие]",
   "participation": [
     "new Текст идеи",
     "reply I-1 Дополнение",

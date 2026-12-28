@@ -1,7 +1,5 @@
 """A voluntary civic contribution alongside a move. Public text is never executable."""
 from copy import deepcopy
-import json
-from pathlib import Path
 import re
 
 import construction
@@ -9,9 +7,10 @@ import facilities
 import land
 import mastery
 import production
+import rulebook
 import voting
 
-RULES = json.loads(Path(__file__).with_name("capabilities.json").read_text(encoding="utf-8"))
+RULES = rulebook.CATALOG
 LIMITS = RULES["limits"]
 ID = r"I-[1-9][0-9]{0,15}"
 DEVELOP = rf"develop {ID}"
@@ -24,6 +23,7 @@ STATES = dict(discussion="Обсуждение", ballot="Голосование"
 def configure(s):
     f = s.setdefault("future", dict(next_id=1, ideas={}, regions={}, submissions={}))
     f["rules"] = deepcopy(RULES)
+    rulebook.publish(s)
 
 
 def valid_text(value):

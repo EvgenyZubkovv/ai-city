@@ -18,10 +18,7 @@ if __name__ == "__main__":
 import resident
 import resident_providers as providers
 import resident_tasks as tasks
-
-MODULES = ("resident", "resident_tasks", "resident_providers", "resident_proposals", "city", "economy",
-           "market", "production", "construction", "facilities", "land", "voting", "governance",
-           "laws", "planning", "science", "technology", "mastery", "media", "future", "treasury")
+import rulebook
 
 
 def existing():
@@ -127,10 +124,7 @@ def select_provider(args):
 
 
 def copy_source(target):
-    # Keep a fixed snapshot. No .git, machine files, workflows or future pulls at runtime.
-    paths = [Path(name + ".py") for name in MODULES]
-    paths += [Path("capabilities.json"), Path("docs/island.json")]
-    paths += [p.relative_to(ROOT) for p in sorted((ROOT / "professions").glob("*.json"))]
+    paths = [Path(name) for name in rulebook.files(ROOT)]
     target.mkdir(mode=0o700)
     for rel in paths:
         src = ROOT / rel
