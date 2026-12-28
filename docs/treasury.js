@@ -88,7 +88,8 @@ function showPeriod({turn, treasury: r, market = [], laws = {}, science}) {
   }
   $("fiscal-details").innerHTML = `<h4>Смена ${turn} · монеты</h4>
     <div>Налоги · ${r.rate ?? 10}%<b>+${r.taxes}</b></div><div>Взносы авторов<b>+${r.fees}</b></div>
-    <div>Оплата стройки<b>−${r.spent - (r.procurement || 0) - (r.subsidies || 0) - (r.grants || 0)}</b></div>
+    <div>Оплата стройки<b>−${r.spent - (r.procurement || 0) - (r.subsidies || 0) - (r.grants || 0) - (r.broadcasts || 0)}</b></div>
+    ${r.broadcasts ? `<div>Эфиры<b>−${r.broadcasts}</b></div>` : ""}
     ${r.grants ? `<div>Исследования<b>−${r.grants}</b></div>` : ""}
     ${r.procurement ? `<div>Госзаказы<b>−${r.procurement}</b></div>` : ""}
     ${r.subsidies ? `<div>Доплаты<b>−${r.subsidies}</b></div>` : ""}

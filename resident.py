@@ -24,6 +24,7 @@ import laws
 import science
 import construction
 import facilities
+import media
 import voting
 from production import BASIC
 from land import free_plots
@@ -54,6 +55,20 @@ work продолжает работу или учёбу. На диплом ну
 Вся партия требует полного набора сырья, выпуск доступен другим мастерским со
 следующей смены. Смотри history.production, особенно blocked и missing.
 Штатный строитель экономит 1 wood за 1 tools и 1 energy за 1 chips из прошлых запасов.
+При media=null не открывай телеканал, не выбирай air, guest, ad, statement и план эфира.
+Иначе проверь media.roles, channels, bookings, ads, invitations, places и общий budget.
+Продюсер с дипломом может open КОД title Название (до 32 букв, цифр, дефисов и пробелов,
+1–4 слова). Сотрудник канала может занять единственный эфир вместо работы.
+air news использует прошлую смену, air travel C3 требует готового адреса и 1 свободную
+энергию, air mayor — действующего мэра, air music — 1 запись music на складе.
+air talk ID ТЕМА (vote, firms, tax, market, mayor) приглашает другого жителя через обзор.
+Для интервью дождись consent и повтори тот же запрос в срок. Приглашённый может
+выбрать guest yes КАНАЛ для одного интервью или guest no КАНАЛ для отказа.
+Мэр может statement target|priority|reserve. Владелец канала может ad offer ФИРМА ЦЕНА
+(1–3 монеты). Владелец фирмы выбирает ad decline КАНАЛ или ad accept КАНАЛ,
+который резервирует его монеты до первого эфира в следующие три смены. Не обязан соглашаться.
+Избегай повторов. Оплата ограничена, на подготовке work продюсер получает 1 монету.
+Для музыкальной цепочки проверь рецепты и спрос на instruments и music.
 Если есть science, работа по профессии из roles пополняет знания города на 2 (практика 1).
 Первое профильное здание через propose добавляет 1 за работу со следующей смены.
 С дипломом любой профессии можно вместо работы предложить свою технологию, например
@@ -391,6 +406,14 @@ def mastery_context(s, uid):
                     titles=[win for win in s.get("mastery_firsts", {}).values() if win["uid"] == uid])
 
 
+def media_context(s, uid):
+    m = s.get("media", {})
+    if m.get("version") == 1:
+        invites = {k: v for k, v in m["invitations"].items() if uid in v or k == s["people"].get(uid, {}).get("firm")}
+        return dict(roles=m["roles"], channels=m["channels"], bookings=m["bookings"], ads=m["ads"],
+                    places=media.places(s), invitations=invites, archive=m["archive"][-6:], budget=media.budget(s))
+
+
 def context(s, comments, cfg, memory):
     uid = str(cfg["id"])
     rules = s.get("construction", {})
@@ -432,6 +455,7 @@ def context(s, comments, cfg, memory):
                 neighbors={k: p["role"] for k, p in s["people"].items() if not p["local"]},
                 created=uid in s["creators"].values(), memory=memory.get("diary", [])[-8:],
                 mastery=mastery_context(s, uid) if cfg.get("mastery") else None,
+                media=media_context(s, uid) if cfg.get("media") else None,
                 messages=inbox(s, comments, uid) if cfg["chat"] else [], chat=cfg["chat"],
                 proposals=ready, next_pr_at=memory.get("next_pr_at") if pr_enabled(cfg) and not ready else None)
 
@@ -458,10 +482,15 @@ def think(cfg, payload):
         return json.loads(text.strip().removeprefix("```json").removesuffix("```"))
 
 
-def allowed(s, gh, action, plan=None, civic=False):
+def allowed(s, gh, action, plan=None, civic=False, allow_media=False):
     if not isinstance(action, str):
         return False
     verb = action.split(" ", 1)[0]
+    role = s["people"].get(gh.uid, {}).get("role")
+    if (verb in ("air", "guest", "ad", "statement") or str(plan).startswith("air ")
+            or (verb == "open" and (" title " in action or media.producer(s, role)))):
+        if not allow_media or s.get("media", {}).get("version") != 1:
+            return False
     if (verb == "develop" or str(plan).startswith("develop ")) and not civic:
         return False
     if verb == "talent" and s.get("mastery", {}).get("version") != 1:
@@ -469,7 +498,7 @@ def allowed(s, gh, action, plan=None, civic=False):
     if civic and verb not in s["future"]["rules"]["commands"]:
         return False
     if verb not in (
-            "request", "supply", "cancel", "fund", "law", "procure",
+            "request", "supply", "cancel", "fund", "law", "procure", "air", "guest", "ad", "statement",
             "candidate", "elect", "mayor", "recall",
             "invent", "pledge", "research", "develop",
             "join", "work", "study", "create", "apply", "open", "expand", "propose", "build", "vote",
@@ -515,7 +544,7 @@ def run(cfg, memory, save, preview=False):
     civic = future_enabled(s, cfg)
     if isinstance(action, str) and action.startswith("talent ") and not payload["mastery"]:
         raise ValueError("Talent choice is not enabled. No post.")
-    if not allowed(s, gh, action, plan, civic):
+    if not allowed(s, gh, action, plan, civic, cfg.get("media")):
         raise ValueError("Invalid or unavailable action. No post.")
     body = f"/city {turn} {action}"
     if plan:
@@ -525,7 +554,7 @@ def run(cfg, memory, save, preview=False):
         return "Preview only: " + body + extra
     s, comments = gh.snapshot()
     if (s["turn"] != turn or played(s, comments, gh.uid)
-            or not allowed(s, gh, action, plan, future_enabled(s, cfg))):
+            or not allowed(s, gh, action, plan, future_enabled(s, cfg), cfg.get("media"))):
         return "City changed. No post."
     if extra:
         body += attachment(s, gh, cfg, action, plan, decision["idea"])
@@ -577,13 +606,14 @@ def check_client(cfg):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["install", "run", "preview", "status", "pause", "resume", "remove",
-                                            "allow-pr-72h", "allow-future", "allow-mastery"])
+                                            "allow-pr-72h", "allow-future", "allow-mastery", "allow-media", "disable-media"])
     parser.add_argument("--login", type=str)
     parser.add_argument("--id", type=int)
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
     parser.add_argument("--chat", action="store_true")
     parser.add_argument("--future", action="store_true")
     parser.add_argument("--mastery", action="store_true")
+    parser.add_argument("--media", action="store_true")
     parser.add_argument("--pr", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
@@ -595,7 +625,7 @@ def main():
                 parser.error("Pass --login and --id from gh api user")
             cfg = dict(id=args.id, login=args.login, engine=args.engine, model=shutil.which(args.engine),
                        gh=shutil.which("gh"), path=os.environ["PATH"], chat=args.chat, pr=args.pr,
-                       pr_hours=PR_HOURS if args.pr else None, future=args.future, mastery=args.mastery)
+                       pr_hours=PR_HOURS if args.pr else None, future=args.future, mastery=args.mastery, media=args.media)
             if not cfg["gh"] or not cfg["model"]:
                 parser.error("Install and sign in to gh and your model CLI first.")
             if journal.exists() and read(journal)["id"] != args.id:
@@ -613,7 +643,11 @@ def main():
         cfg, memory = read(config), read(journal)
         if cfg["id"] != memory["id"]:
             raise ValueError("Memory owner mismatch")
-        if args.command == "allow-mastery":
+        if args.command in ("allow-media", "disable-media"):
+            GitHub(cfg).check()
+            write(config, dict(cfg, media=args.command == "allow-media"))
+            print("Media permission updated. Schedule unchanged.")
+        elif args.command == "allow-mastery":
             GitHub(cfg).check()
             write(config, dict(cfg, mastery=True))
             print("Permanent talent choices enabled. Schedule unchanged.")
@@ -629,7 +663,7 @@ def main():
             print("PR interval updated to 72 hours. Schedule unchanged.")
         elif args.command == "status":
             print(cfg["login"], cfg["id"], cfg["engine"], "chat", cfg["chat"], "pr", pr_status(cfg, memory),
-                  "future", bool(cfg.get("future")), "mastery", bool(cfg.get("mastery")),
+                  "future", bool(cfg.get("future")), "mastery", bool(cfg.get("mastery")), "media", bool(cfg.get("media")),
                   "paused", paused.exists(), "memory", journal, "last check", memory.get("check"),
                   "last move", (memory.get("diary") or [{}])[-1].get("move"))
         elif args.command in ("remove", "pause"):

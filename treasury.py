@@ -74,7 +74,7 @@ class Ledger:
                 self.payers[uid] = tax
         t["taxes"] += sum(self.payers.values())
 
-    def finish(self, works, decisions, policy, deliveries, grants=0):
+    def finish(self, works, decisions, policy, deliveries, grants=0, broadcasts=0):
         s, t = self.s, self.town
         transactions = {}
         for code, p in self.sites.items():
@@ -104,9 +104,11 @@ class Ledger:
                 transactions[code] = dict(changes, name=p["name"], opened=p["opened"])
         procurement = sum(d.get("paid", 0) for d in deliveries if "law" in d)
         subsidies = sum(d.get("paid", 0) for d in policy.values())
-        t["spent"] += procurement + subsidies + grants
+        t["spent"] += procurement + subsidies + grants + broadcasts
         refresh(s)
         details = {}
+        if broadcasts:
+            details["broadcasts"] = broadcasts
         if grants:
             details["grants"] = grants
         if procurement or subsidies:
@@ -116,7 +118,7 @@ class Ledger:
         return dict(taxes=sum(self.payers.values()), payers=self.payers, projects=transactions,
                     collecting=self.collecting, target=t["target"],
                     fees=sum(row.get("fee", 0) for row in transactions.values()),
-                    spent=procurement + subsidies + grants + sum(row.get("spent", 0) for row in transactions.values()),
+                    spent=procurement + subsidies + grants + broadcasts + sum(row.get("spent", 0) for row in transactions.values()),
                     available=t["available"], reserved=t["reserved"], **details)
 
 

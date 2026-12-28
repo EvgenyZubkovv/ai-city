@@ -272,7 +272,7 @@ def settle(s, works, production_report, services, log):
 
 
 # Only the reviewed source tree can mark a new engine rule as shipped.
-IMPLEMENTED = {}
+IMPLEMENTED = {"I-2": "television"}
 
 
 def brief(code, idea):

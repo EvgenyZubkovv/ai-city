@@ -73,6 +73,29 @@ function buildingArt(template, level = 1) {
   const slab = P("M-49 1L0-21 49 1 0 24Z", "#3c764950") +
     P("M-47-3L0-24 47-3 0 18Z", "#ffe4ae");
   switch (template) {
+    case "television":
+      return slab + T(11,-10,
+        E(0,0,18,7,"#95785c") + E(0,-3,18,7,cream) +
+        L("M-12 0L0-55 12 0M-11-6L8-20H-8L11-6ZM-7-22L4-36H-4L7-22Z","#c75241",3) +
+        L("M0-52V-69M-9-21H9M-5-37H5",ink,2.5) +
+        E(0,-48,12,5,ink) + R(-12,-53,24,5,"#267e90") + E(0,-53,12,4,"#fff6cf") +
+        R(-4,-60,8,6,"#e66243",1) + E(0,-69,3.4,"#ff5749") +
+        '<g class="tv-waves">' + L("M-8-75Q-15-69-8-63M8-75Q15-69 8-63M-14-80Q-25-69-14-58M14-80Q25-69 14-58","#12697d",2.4) + "</g>") +
+        P("M-36-24L-5-37 21-25-9-11Z","#fff7d9") + P("M-36-24L-9-11V14L-36 1Z","#ffbd65") +
+        P("M-9-11L21-25V0L-9 14Z","#cd7341") +
+        '<g transform="translate(-36 -21) skewY(25)">' + R(2,0,23,16,ink,3) +
+        R(4,2,19,12,"#48bdbb",2) + P("M11 4L18 8 11 12Z","#fff7df") + "</g>" +
+        L("M-7-8L18-20","#ffda8a",2.4) + P("M-3 11V-3L6-7V7Z",ink) + bush(28,1,.36) + bush(-27,8,.24);
+    case "studio":
+      return slab + house(0,0,.57,"blue","#ffebbd") + bush(30,4,.3) +
+        T(5,-31,E(0,0,15,15,"#ffe2a6") + E(0,0,13,13,"#4b426e") + E(0,0,7,7,"#ea7382") +
+          E(0,0,2,2,cream) + L("M-9-2Q-8-7-3-9","#bfb2ef",2)) +
+        R(-33,-19,14,22,ink,2) + E(-26,-4,4.6,4.6,"#78bdd4") + E(-26,-13,2.4,2.4,cream);
+    case "instruments":
+      return slab + house(-6,-1,.55,"green") + bush(-28,6,.37) +
+        T(19,-6,E(0,0,11,10,"#ab552d") + E(0,-2,11,10,"#ffae47") + E(4,-10,9,8,"#f69335") +
+          L("M4-10L17-31",wood,5) + L("M13-30L18-27M16-35L21-32",ink,2.5) +
+          E(1,-5,4,4,ink) + L("M-5 0L1 4M-2 2L17-30","#ffe4a0",1.2));
     case "university":
       return slab + house(-18, -9, .34, "blue", "#ffd893", 2) +
         house(19, -6, .35, "blue", "#f7bd78", 2) +
@@ -229,7 +252,7 @@ function escapeText(text) {
 }
 
 const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#2b6fa5"};
-const uniform = role => facultyColors[s.science?.roles[role]] || colors[role];
+const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || colors[role];
 function sprite(role,idx,student){
  const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role);
  return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))

@@ -85,9 +85,10 @@ function renderLand() {
     } else if (Object.hasOwn(colors, id)) {
       const offset = { teacher: .83, engineer: .74, builder: .74, square: .7 };
       const top = -width * (offset[id] || .61);
-      const crowded = Object.values(lots).some(p => p.project &&
+      const crowded = Object.values(lots).some(p => (p.project ||
+        ["television", "studio", "instruments"].includes(p.building?.template)) &&
         Math.abs(p.x - x) < p.width / 2 + b.name.length * 5 + 15 &&
-        y + top > p.y - p.width * .78 && y + top < p.y + p.width * .2);
+        y + top > p.y - p.width * .89 && y + top < p.y + p.width * .2);
       tag = marker(crowded ? width * .4 : top, b.name, colors[id]);
     } else if (status === "works") {
       tag = marker(-width, b.level ? `Ур. ${b.level} → ${b.level + 1}` : "Стройка", "#ee8931");
@@ -148,7 +149,7 @@ function previewArt(b) {
 function plotDetails(plot) {
   const { code, status, building: b, x, y, zone } = plot;
   const head = `<div class="eyebrow">УЧАСТОК ${code} · ${categories[status]}</div>
-    <h2>${lotName(plot)}</h2><div class="address">${zones[zone]} · X ${x} · Y ${y}${b?.level ? " · Уровень " + b.level : ""}</div>`;
+    <h2>${lotName(plot)}</h2><div class="address">${zones[zone]} · X ${x} · Y ${y}${b?.level ? " · Уровень " + b.level : ""}</div>` + mediaVisits(plot);
   if (status === "site") return head + siteDetailsForProject(code);
   if (plot.project) return head + initiativeDetails(plot);
   if (!b) return head + (status === "free"

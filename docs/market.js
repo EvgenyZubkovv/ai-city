@@ -64,6 +64,20 @@ function receiptsFor(key) {
   return rows.length ? `<h3>Последние расчёты</h3>${rows.slice(0, 5).join("")}` : "";
 }
 
+// One shift of visibility for the sponsor, without fictitious purchases or price changes.
+function advertised(key) {
+  const last = s.history.at(-1);
+  if (last?.turn !== s.turn - 1) return "";
+  return Object.values(last.media?.shows || {}).map(show => {
+    const firm = show.sponsor && s.firms[show.sponsor];
+    if (!firm || firm.owner !== show.sponsor_owner) return "";
+    const recipe = s.recipes[firm.role];
+    if (!(basicSources[key]?.includes(firm.role) || (recipe && flows(recipe).outputs[key]))) return "";
+    return `<p class="tv-spot">Реклама · ${escapeText(show.name)} · смена ${Number(show.turn)}<br>
+      <button data-firm="${escapeText(show.sponsor)}">${escapeText(show.sponsor)} · ${escapeText(s.jobs[firm.role])} →</button></p>`;
+  }).join("");
+}
+
 function previewRequest() {
   const qty = $("order-qty"), price = $("order-price");
   const valid = qty.validity.valid && price.validity.valid;
@@ -96,6 +110,7 @@ function renderMarket(opening = false) {
   const orders = current.orders.sort((a, b) => b.price - a.price);
   $("contracts").innerHTML = `<div class="market-good">${resourceIcon(key)}<h3>${resourceName(key)}</h3>
     <button data-material="${escapeText(key)}">На складе · ${s.stock[key]} →</button></div>` +
+    advertised(key) +
     (orders.map(orderCard).join("") || `<p class="no-orders">Заказов пока нет. Если городу нужен этот ресурс, житель может предложить награду за поставку на общий склад.</p>`);
   $("order-qty").max = s.market.max_quantity;
   $("order-price").max = s.market.max_price;

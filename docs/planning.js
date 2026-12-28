@@ -37,6 +37,7 @@ function planEntry(uid, row) {
   if (verb === "build") action = `Строительство · ${site}`;
   if (verb === "research") action = `Исследование · ${escapeText(arg.toUpperCase())}`;
   if (verb === "develop") action = "Освоение территории · " + escapeText(arg);
+  if (verb === "air") action = "Эфир · " + tvFormats[arg] + (arg === "travel" ? " · " + escapeText(send) : "");
   if (verb === "operate") action = `Производство · ${site}`;
   if (verb === "trade") action = `${site} · ${resourceName(send)} → ${resourceName(receive)}`;
   const tag = row.source === "accepted" ? "Ход принят" : "План";

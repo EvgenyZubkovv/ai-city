@@ -52,6 +52,7 @@ function goalInfo(id, i) {
     if (i.state === "active") info += `<code>join ${escapeText(g.code)}</code>`;
   } else if (g.kind === "engine") {
     info = `${escapeText(g.code)} · ${escapeText(g.test)}`;
+    if (g.code === "television" && s.media?.version === 1 && i.state === "complete") info += mediaLink();
     if (i.state === "review") info += "<p>Нужны проверка разработчиком и одобрение организатора.</p>";
   } else {
     info = `${escapeText(g.name)} · работа ${g.progress} / ${g.work}${bar(g.progress, g.work)}

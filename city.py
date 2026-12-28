@@ -23,6 +23,7 @@ import science
 import technology
 import future
 import market
+import media
 import treasury
 import construction
 import facilities
@@ -145,7 +146,8 @@ def resolve(s, now, *, projection=None):
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     def on_duty(p):
-        return p["action"] != "close" and not p["action"].startswith(PROJECT_ACTIONS + ("talent ",))
+        return p["action"] != "close" and not p["action"].startswith(
+            PROJECT_ACTIONS + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
@@ -179,6 +181,11 @@ def resolve(s, now, *, projection=None):
         elif role == "builder":
             builders.append((uid, p))
             continue
+        elif media.producer(s, role):
+            # Preparation cannot earn a broadcast fee, turnover or dividends.
+            text, site = "Подготовка редакции · 1 мон.", "square"
+            p["coins"] += 1
+            mastery.note(s, uid, "work", 1)
         elif role in s["science"]["roles"]:
             text = science.work(s, p)
             worked[uid] = True
@@ -276,8 +283,10 @@ def resolve(s, now, *, projection=None):
     if projection:
         for code, result in services.items():
             projection.charge(result["uid"], loads[code], result.get("missing", {}), hungry)
+    broadcast = media.settle(s, hungry, production, services, log, projection)
     mastery.pay_bonuses(s)
     ledger.collect()
+    media.expire_ads(s, broadcast)
     deliveries = market.resolve(s, services, log)
     effects = technology.produce(s, gathered, production, services)
     civic_work = future.settle(s, expansion, production, services, log)
@@ -305,6 +314,8 @@ def resolve(s, now, *, projection=None):
                  production=production, equipment=spent,
                  change={k: r[k] - start[k] for k in r})
     s["history"].append(event)
+    if broadcast:
+        event["media"] = broadcast
     if works:
         s["history"][-1]["construction"] = works
     if services:
@@ -324,7 +335,8 @@ def resolve(s, now, *, projection=None):
         s["history"][-1]["science"] = research
     technology.settle(s, effects, research, log)
     grants = sum(event.get("grant", 0) for event in research.get("projects", {}).values())
-    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries, grants)
+    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries, grants,
+                                                broadcast.get("public", 0))
     civic = governance.settle(s, log)
     if civic:
         s["history"][-1]["governance"] = civic
@@ -499,6 +511,7 @@ def board(s):
     lines += voting.board(s)
     lines += science.board(s)
     lines += future.board(s)
+    lines += media.board(s)
     lines += governance.board(s)
     lines += laws.board(s)
     lines += market.board(s)
