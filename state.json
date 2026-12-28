@@ -1,6 +1,6 @@
 {
   "turn": 24,
-  "revision": 84,
+  "revision": 85,
   "opened": "2026-12-28T08:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -17,7 +17,10 @@
     "toolsmith": "Кузнец",
     "scientist": "Учёный",
     "researcher": "Исследователь",
-    "inventor": "Изобретатель"
+    "inventor": "Изобретатель",
+    "producer": "Продюсер",
+    "luthier": "Инструментальщик",
+    "soundproducer": "Звукорежиссёр"
   },
   "capacity": 2,
   "projects": [
@@ -37,7 +40,9 @@
     "silicon": 0,
     "metal": 0,
     "chips": 0,
-    "tools": 0
+    "tools": 0,
+    "instruments": 0,
+    "music": 0
   },
   "built": 5,
   "progress": 6,
@@ -2384,6 +2389,35 @@
       "resources": {
         "tools": "Инструменты"
       }
+    },
+    "luthier": {
+      "name": "Инструментальщик",
+      "site": "engineer",
+      "inputs": {
+        "wood": 2,
+        "metal": 1,
+        "tools": 1
+      },
+      "outputs": {
+        "instruments": 2
+      },
+      "resources": {
+        "instruments": "Музыкальные инструменты"
+      }
+    },
+    "soundproducer": {
+      "name": "Звукорежиссёр",
+      "site": "engineer",
+      "inputs": {
+        "energy": 1,
+        "chips": 1
+      },
+      "outputs": {
+        "music": 2
+      },
+      "resources": {
+        "music": "Музыка"
+      }
     }
   },
   "creators": {},
@@ -2412,7 +2446,10 @@
     "toolsmith": 1,
     "scientist": 1,
     "researcher": 1,
-    "inventor": 1
+    "inventor": 1,
+    "producer": 1,
+    "luthier": 1,
+    "soundproducer": 1
   },
   "land": {
     "plots": {
@@ -2680,7 +2717,9 @@
     "silicon": "Кремний",
     "metal": "Металл",
     "chips": "Микрочипы",
-    "tools": "Инструменты"
+    "tools": "Инструменты",
+    "instruments": "Музыкальные инструменты",
+    "music": "Музыка"
   },
   "initiatives": {},
   "construction": {
@@ -3120,6 +3159,116 @@
             }
           }
         ]
+      },
+      "producer": {
+        "name": "Телецентр",
+        "template": "television",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "metal": 2,
+              "chips": 1,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      "luthier": {
+        "name": "Мастерская инструментов",
+        "template": "instruments",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "wood": 3,
+              "tools": 1,
+              "energy": 1
+            }
+          }
+        ],
+        "service": {
+          "kind": "make",
+          "inputs": {
+            "wood": 2,
+            "metal": 1,
+            "tools": 1
+          },
+          "outputs": {
+            "instruments": 2
+          },
+          "pay": 2
+        }
+      },
+      "soundproducer": {
+        "name": "Студия звукозаписи",
+        "template": "studio",
+        "coastal": false,
+        "stages": [
+          {
+            "name": "Фундамент",
+            "cost": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
+          {
+            "name": "Каркас",
+            "cost": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
+          {
+            "name": "Оснащение",
+            "cost": {
+              "metal": 1,
+              "chips": 1,
+              "energy": 2
+            }
+          }
+        ],
+        "service": {
+          "kind": "make",
+          "inputs": {
+            "energy": 1,
+            "chips": 1
+          },
+          "outputs": {
+            "music": 2
+          },
+          "pay": 2
+        }
       }
     },
     "services": {
@@ -3132,7 +3281,9 @@
         "silicon": 3,
         "metal": 3,
         "chips": 6,
-        "tools": 3
+        "tools": 3,
+        "instruments": 5,
+        "music": 4
       },
       "port": {
         "name": "Морской торговый порт",
@@ -3173,7 +3324,9 @@
             "silicon": 2,
             "metal": 2,
             "chips": 1,
-            "tools": 2
+            "tools": 2,
+            "instruments": 1,
+            "music": 1
           },
           "exports": {
             "food": 7,
@@ -3183,7 +3336,9 @@
             "silicon": 3,
             "metal": 3,
             "chips": 2,
-            "tools": 3
+            "tools": 3,
+            "instruments": 2,
+            "music": 2
           }
         }
       },
@@ -3268,7 +3423,9 @@
           "silicon": 0,
           "metal": 0,
           "chips": 0,
-          "tools": 0
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
         },
         "demand": {
           "energy": 11,
@@ -3290,7 +3447,9 @@
           "silicon": 0,
           "metal": 0,
           "chips": 0,
-          "tools": 0
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
         },
         "end": {
           "food": 109,
@@ -3301,7 +3460,9 @@
           "silicon": 0,
           "metal": 0,
           "chips": 0,
-          "tools": 0
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
         },
         "risks": [],
         "entries": {
@@ -3335,7 +3496,9 @@
           "silicon": 0,
           "metal": 0,
           "chips": 0,
-          "tools": 0
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
         },
         "demand": {
           "energy": 8,
@@ -3357,7 +3520,9 @@
           "silicon": 0,
           "metal": 0,
           "chips": 0,
-          "tools": 0
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
         },
         "end": {
           "food": 110,
@@ -3368,7 +3533,9 @@
           "silicon": 0,
           "metal": 0,
           "chips": 0,
-          "tools": 0
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
         },
         "risks": [],
         "entries": {
@@ -3651,7 +3818,11 @@
         "research",
         "develop",
         "talent",
-        "ranking"
+        "ranking",
+        "air",
+        "guest",
+        "ad",
+        "statement"
       ],
       "format": "/city T действие [ /plan намерение] [ /idea участие]",
       "participation": [
@@ -3772,5 +3943,21 @@
         }
       }
     }
+  },
+  "media": {
+    "version": 1,
+    "roles": {
+      "producer": "producer",
+      "luthier": "luthier",
+      "soundproducer": "soundproducer"
+    },
+    "channels": {},
+    "archive": [],
+    "firsts": {},
+    "places": {},
+    "ads": {},
+    "invitations": {},
+    "bookings": {},
+    "approval": {}
   }
 }
