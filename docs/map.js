@@ -65,6 +65,31 @@ function island(){
  }
  return out;
 }
+function oreCart(x, y) {
+  return T(x, y, E(0, 2, 17, 4, "#785f5944") +
+    P("M-13-10L-9-21-2-17 3-23 11-19 14-9Z", "#748897") +
+    P("M0-11L4-23 8-19 7-12ZM-11-14L-6-21-4-13Z","#bef4e8") +
+    P("M-16-15H16L12-3H-11Z", "#b45e36") + R(-16,-15,32,4,"#ffad48",1) +
+    many(2,i=>T(i*15-7,-2,E(0,0,4,4,ink)+E(0,0,1.6,1.6,cream))));
+}
+
+function chimney(x, y, color) {
+  return T(x, y, P("M-7 0L-5-33H5L7 0Z", color) + R(-5,-26,10,5,cream) +
+    R(-7,-35,14,5,ink,1) + E(0,-35,7,2,cream) + E(0,-35,5,1.4,ink));
+}
+
+function breadSign(x, y) {
+  return T(x, y, R(-21,-11,42,22,"#97482e",9) + R(-19,-10,38,18,"#fff3c5",8) +
+    R(-15,-7,30,12,"#e08c30",6) + many(3,i=>L(`M${i*7-9}-6l3 5`,"#ffe89b",2.4)));
+}
+
+function tent(color, shade) {
+  return P("M-42-1L-18-40 10-52 36-11 6 16Z",color) +
+    P("M-18-40L10-52 36-11 6 16Z",shade) + P("M-33 2L-18-33-7 10Z",ink) +
+    L("M-42-1L-18-40 10-52M-18-40L6 16",cream,3) +
+    L("M-40-2L-48 4M6 13L15 21M-2-45L22-5",wood,2);
+}
+
 // All templates draw around the plot centre, normalized to 100 map units.
 // Unknown kinds still get a clickable building, never custom SVG from state.
 function buildingArt(template, level = 1) {
@@ -73,6 +98,53 @@ function buildingArt(template, level = 1) {
   const slab = P("M-49 1L0-21 49 1 0 24Z", "#3c764950") +
     P("M-47-3L0-24 47-3 0 18Z", "#ffe4ae");
   switch (template) {
+    case "prospecting":
+      return slab + tent("#ffe59b","#ee9032") + oreCart(20,8) +
+        L("M-38 4L-27-26",wood,4) + L("M-39-27Q-27-30-18-19",ink,4);
+    case "mine":
+      return slab + P("M-47-5L-42-27-31-33-25-49-5-57 8-47 17-54 35-37 44-5 4 14Z","#8595a0") +
+        P("M-47-5L-31-33-24-26-7-55 0-35 16-39 6 1Z","#b9c6c3") +
+        P("M8-47L17-54 21-29 35-37 44-5 4 14Z","#586e7b") +
+        P("M-28 2V-14A18 18 0 0 1 8-14V12Z",ink) +
+        L("M-30 2V-33L11-26V9M-30-19L-19-31M-1-27L11-15",wood,6) +
+        L("M-35-35L15-27M-32-33V1M10-26V9","#ffbf63",3) +
+        L("M-14-3L-34 7M-3 0L-20 12","#71828a",3) +
+        R(-14,-27,8,8,"#ffda60",2) + E(-10,-23,2,3,"#fffbe1") +
+        T(-6,-54,flag(0,0),.72) + oreCart(22,8) + bush(-36,4,.23);
+    case "oven":
+      return slab + chimney(15,-21,"#bd6044") + E(0,-5,33,26,"#b45d3c") +
+        P("M-34 0Q-26-54 21-24L7 5Z","#ee9551") + R(-23,-15,27,22,ink,8) +
+        P("M-20 3L-14-9-10-2-4-11 0 3Z","#ffbe38") + breadSign(-6,-31);
+    case "bakery":
+      return slab + house(-3,-1,.57,"red","#ffe59a") + chimney(19,-29,"#b55b40") +
+        many(6,i=>T(-38+i*7,-17+i*2.8,P("M0 0L6-9 13-6 7 3V7Q3 9 0 4Z",i%2 ? "#ffedc8" : "#d94d44"))) +
+        breadSign(-14,-33) + bush(29,2,.35);
+    case "industrial":
+    case "craft":
+      return slab + tent(template === "craft" ? "#84d5b0" : "#b0d8e5",
+        template === "craft" ? "#288a77" : "#427a91") +
+        R(6,-9,29,17,wood,2) + R(3,-13,36,7,"#ffbf64",2) +
+        L("M10-20L28-37","#98472b",5) + L("M21-41L33-30",ink,8);
+    case "fieldstudio":
+      return slab + tent("#ffcdac","#d96459") +
+        L("M22-21L13 6M22-21L29 6M22-21L22 9",ink,3) +
+        R(9,-33,25,17,ink,3) + P("M8-29L-3-34V-15L8-20Z",ink) +
+        E(28,-28,3,3,"#ff764d") + E(17,-25,5,5,cream);
+    case "silicon":
+    case "foundry":
+    case "forge": {
+      const cool = template === "silicon";
+      const forge = template === "forge";
+      return slab + chimney(22,-29,cool ? "#3b8ca2" : "#bf6549") +
+        (forge ? "" : chimney(6,-25,cool ? "#6dbdc5" : "#e8884c")) +
+        P("M-35 0V-33L-11-22V-35L10-23 34-34V-3L4 12Z",cool ? "#77b9cf" : "#d78151") +
+        P("M4-19L34-34V-3L4 12Z",cool ? "#427794" : "#844436") +
+        L("M-35-33L-11-22V-35L5-25 34-34",cream,3) +
+        many(3,i=>T(9+i*8,-17-i*4,R(0,0,5,10,"#ffdf99",1))) +
+        R(-28,-17,22,20,ink,5) + (cool ? P("M-24-8L-17-15-10-8-17 0Z","#b2f3fc") :
+          P("M-25 1L-24-9-20-5-17-14-9 1Z","#ffbb3b")) +
+        (forge ? T(18,9,R(-8,-9,16,11,ink)+P("M-16-15H16L9-7H-9Z",ink)) : bush(23,6,.27));
+    }
     case "television":
       return slab + T(11,-10,
         E(0,0,18,7,"#95785c") + E(0,-3,18,7,cream) +
@@ -252,9 +324,10 @@ function escapeText(text) {
 }
 
 const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#2b6fa5"};
-const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || colors[role];
+const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a"};
+const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || tradeColors[role] || colors[role];
 function sprite(role,idx,student){
  const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role);
- return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))
+ return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"||role==="miner"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))
 }
 function avatar(role,idx,student){return `<span class="ava" style="background:${uniform(role)}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}

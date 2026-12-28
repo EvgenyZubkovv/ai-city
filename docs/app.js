@@ -19,14 +19,15 @@ const status = (p) =>
     : p.level === 2
       ? "Выпускник"
       : "Ученик " + p.level + "/2";
-const siteFor = (role) => s.recipes?.[role]?.site || role;
-// Each science profession has its own uniform but shares the academy.
-const workplace = (role) => s.science?.roles[role] ? "teacher" :
-  s.media?.roles[role] === "producer" ? "square" : siteFor(role);
-const siteName = id => escapeText(s.land.buildings[id].name);
+const siteFor = role => Object.hasOwn(tradeColors, role) ? role : s.recipes?.[role]?.site || role;
+// Older snapshots predate workplace assignments.
+const workplace = role => s.workplaces?.roles[role]?.site || (s.science?.roles[role] ? "teacher" :
+  s.media?.roles[role] === "producer" ? "square" : s.recipes?.[role]?.site || role);
+const campFor = id => s.workplaces?.temporary[id];
+const siteName = id => escapeText((campFor(id) || s.land.buildings[id])?.name || "Городская площадь");
 const target = p => projectTargets.get(p) || (p.level < 2 ? "teacher" :
   s.firms?.[p.firm]?.plot ? "firm-" + p.firm : workplace(p.role));
-const plotFor = id => lots[s.land.buildings[id].plot];
+const plotFor = id => campFor(id) || lots[s.land.buildings[id].plot];
 const limit = (id) => s.limits?.[id] ?? s.capacity;
 const vacant = (id) =>
   limit(id) -
@@ -139,16 +140,25 @@ function render() {
         `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
     )
     .join("");
+  const arrivals = new Map();
   actors = [...document.querySelectorAll(".citizen")].map((e, i) => {
     const p = s.people[e.dataset.id],
       dest = target(p);
     // The north/south streets pass behind city hall. Walk the ring there.
     const end = {teacher: "engineer", fisher: "builder"}[dest] || "square";
-    const [x, y] = entrance(plotFor(dest));
+    let [x, y] = entrance(plotFor(dest));
+    const onSite = campFor(dest) || s.land.buildings[dest]?.initiative || s.land.buildings[dest]?.firm;
+    if (onSite) {
+      // Leave the entrance and the plot number visible between the first two workers.
+      const n = arrivals.get(dest) || 0;
+      arrivals.set(dest, n + 1);
+      x += (n % 2 ? 1 : -1) * (campFor(dest) ? 23 : 30);
+      y += Math.floor(n / 2) % 3 * 10;
+    }
     const [cx, cy] = entrance(plotFor(end));
     const distance = Math.max(1, Math.hypot(cx - x, cy - y));
     const start = end === "square" ? 0 : .18;
-    const finish = Math.max(start, 1 - 80 / distance);
+    const finish = Math.max(start, Math.min(1 - 80 / distance, onSite ? 27 / distance : 1));
     const at = k => [x + (cx - x) * k, y + (cy - y) * k];
     return {
       e,
@@ -241,7 +251,7 @@ function firmDetails(id) {
 function siteDetails(id) {
   const people = Object.entries(s.people).filter(([, p]) => target(p) === id);
   const title = id === "square" ? "Городская площадь" : s.jobs[id] + " · свободно " + vacant(id) + "/" + limit(id);
-  const roles = Object.keys(s.recipes || {}).filter(k => siteFor(k) === id);
+  const roles = Object.keys(s.recipes || {}).filter(k => workplace(k) === id);
   return `<p><b>${title}</b><br>${tasks[id]}</p>${people.map(([uid]) => row(uid)).join("")}
     ${id === "square" && s.treasury ? '<button class="secondary" data-treasury>Городская казна →</button>' : ""}
     ${id === "square" && s.laws ? '<button class="secondary" data-laws>Законы и госзаказы →</button>' : ""}
@@ -253,7 +263,9 @@ function siteDetails(id) {
 }
 function detail(type, id) {
   if (!s) return;
-  if (type === "site") return detail("plot", s.land.buildings[id].plot);
+  if (type === "site" && !campFor(id)) {
+    return s.land.buildings[id] ? detail("plot", s.land.buildings[id].plot) : hide();
+  }
   if (type === "firm" && s.firms?.[id]?.plot) return detail("plot", s.firms[id].plot);
   const box = $("detail"),
     p = s.people[id];
@@ -266,10 +278,12 @@ function detail(type, id) {
   highlightPlot(type === "plot" ? id : null);
   if (type === "id" && p) {
     html = residentProfile(id, p);
+  } else if (type === "site") {
+    html = campDetails(id);
   } else if (type === "firm" && s.firms?.[id]) {
     html = `<span class="eyebrow">ОБЩАЯ ПЛОЩАДКА</span><h2>${id}</h2>${firmDetails(id)}`;
   } else if (type === "role" && s.jobs[id]) {
-    html = `<span class="eyebrow">ГОРОДСКИЕ МЕСТА · СВОБОДНО ${vacant(id)}/${limit(id)}</span><h2>${s.jobs[id]}</h2><p>${desc(id)}</p>${productionLink(id)}${Object.keys(
+    html = `<span class="eyebrow">ГОРОДСКИЕ МЕСТА · СВОБОДНО ${vacant(id)}/${limit(id)}</span><h2>${s.jobs[id]}</h2><p>${desc(id)}</p>${workplaceCard(id)}${productionLink(id)}${Object.keys(
       s.people,
     )
       .filter((uid) => s.people[uid].role === id)

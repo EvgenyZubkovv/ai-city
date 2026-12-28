@@ -30,6 +30,7 @@ import construction
 import facilities
 import mastery
 import voting
+import workplaces
 from land import PROJECTS, current_project, free_plots, refresh
 from production import GATHERING, describe, flows, make, record_delivery
 from economy import (COMMAND, capacity, hiring, location, migrate,
@@ -80,6 +81,7 @@ def process(s, uid, name, cmd, plan=None):
         if not p:
             return False
         key = release(s, uid)
+        workplaces.publish(s)
         log(s, name + " покидает город." + (f" Закрыто предприятие {key}." if key else ""))
         return True
     if not p:
@@ -89,9 +91,10 @@ def process(s, uid, name, cmd, plan=None):
         return False
     p.update(name=name, action=cmd, last=s["turn"], detail=text)
     s["people"][uid] = p
+    workplaces.publish(s)
     if plan is not None:
         s["planning"]["next"][uid] = plan
-    site = location(s, p["role"]) if p["level"] == 2 else "teacher"
+    site = location(s, p["role"], uid)
     if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
         log(s, f"{name} · {text}", uid, "teacher")
     elif cmd.startswith(PROJECT_ACTIONS):
@@ -185,17 +188,17 @@ def resolve(s, now, *, projection=None):
             continue
         elif media.producer(s, role):
             # Preparation cannot earn a broadcast fee, turnover or dividends.
-            text, site = "Подготовка редакции · 1 мон.", "square"
+            text, site = "Подготовка редакции · 1 мон.", location(s, role, uid)
             p["coins"] += 1
             mastery.note(s, uid, "work", 1)
         elif role in s["science"]["roles"]:
             text = science.work(s, p)
             worked[uid] = True
-            site = "teacher"
+            site = location(s, role, uid)
             pay(s, p, uid)
             mastery.note(s, uid, "work", 1)
         else:
-            site = role
+            site = location(s, role, uid)
             worked[uid] = True
             if role == "teacher":
                 text = "Практика и стипендии для учеников"
@@ -237,7 +240,7 @@ def resolve(s, now, *, projection=None):
                 projection.charge(uid, inputs, {})
             else:
                 projection.batch(uid, inputs, available)
-        log(s, f'{p["name"]} · {text}', uid, location(s, p["role"]))
+        log(s, f'{p["name"]} · {text}', uid, location(s, p["role"], uid))
     required = len(active)
     if projection:
         projection.households(r, required)
@@ -276,7 +279,7 @@ def resolve(s, now, *, projection=None):
             if equipment:
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
-        log(s, p["name"] + " · " + text.lower(), uid, "builder")
+        log(s, p["name"] + " · " + text.lower(), uid, location(s, "builder", uid))
     works = construction.resolve(s, crews, hungry, production, log, projection=projection)
     expansion = future.develop(s, hungry, production, projection)
     if projection:
@@ -510,6 +513,7 @@ def board(s):
     if "planning" in s:
         lines += planning.board(s, s["planning"].get("forecast") or forecast(s))
     lines += construction.board(s)
+    lines += workplaces.board(s)
     lines += voting.board(s)
     lines += science.board(s)
     lines += future.board(s)
@@ -525,12 +529,15 @@ def board(s):
     for key, firm in s["firms"].items():
         owner = s["people"][firm["owner"]]["name"]
         lines.append(f'- `{key}` · {owner} · {firm["role"]} · свободно {hiring(s,key)}/{firm["size"]} · оборот {firm["revenue"]} · {firm.get("plot", "общая площадка")}')
-    lines += ["", "## Жители", "", "| Имя | Профессия | Статус | Монеты | Компания | Ход |", "|---|---|---|---|---|---|"]
-    for p in s["people"].values():
+    lines += ["", "## Жители", "", "| Имя | Профессия | Статус | Монеты | Компания | Площадка | Ход |",
+              "|---|---|---|---|---|---|---|"]
+    for uid, p in s["people"].items():
         status = "Специалист" if p["staff"] else "Выпускник" if p["level"] == 2 else f'Ученик {p["level"]}/2'
         if not p["local"] and not p["action"] and p["last"] < s["turn"] - 1:
             status += " · временно неактивен"
-        lines.append(f'| {p["name"]} | {s["jobs"][p["role"]]} | {status} | {p["coins"]} | {p["firm"] or "—"} | {p["action"] or "—"} |')
+        place = workplaces.address(s, location(s, p["role"], uid))
+        lines.append(f'| {p["name"]} | {s["jobs"][p["role"]]} | {status} | {p["coins"]} | '
+                     f'{p["firm"] or "—"} | {place} | {p["action"] or "—"} |')
     lines += mastery.board(s)
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     return "\n".join(lines) + "\n"

@@ -17,6 +17,7 @@ import land
 import mastery
 import media
 import voting
+from workplaces import location
 from land import EXPANSION
 from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
 
@@ -72,14 +73,6 @@ def capacity(s):
     for project in s.get("initiatives", {}).values():
         if project.get("completed"):
             s["limits"][project["role"]] += 1
-
-
-def location(s, role):
-    if media.producer(s, role):
-        return "square"
-    if role in s.get("science", {}).get("roles", {}):
-        return "teacher"
-    return s["recipes"][role]["site"] if role in s["recipes"] else role
 
 
 def seats(s, role):

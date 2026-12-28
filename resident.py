@@ -256,6 +256,7 @@ def mastery_context(s, uid):
     rules = s.get("mastery", {})
     if rules.get("version") == 1:
         return dict(talents=rules["talents"], progress=rules["profiles"].get(uid),
+                    first_bonus_cap=rules.get("first_bonus_cap"),
                     unit=rules["unit"], crown=s.get("mastery_crown", ""),
                     titles=[win for win in s.get("mastery_firsts", {}).values() if win["uid"] == uid])
 
@@ -302,6 +303,7 @@ def context(s, comments, cfg, memory):
                 reserve=facilities.reserve(active + 1),
                 resources=s.get("resources", BASIC),
                 construction=rules, initiatives=initiatives, free_sites=sites,
+                workplaces=s.get("workplaces"),
                 jobs=s["jobs"], recipes=s["recipes"], projects=s["projects"],
                 built=s["built"], progress=s["progress"], history=s["history"][-3:],
                 free_plots=free_plots(s),

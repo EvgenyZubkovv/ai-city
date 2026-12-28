@@ -7,6 +7,7 @@ import treasury
 import land
 import mastery
 import voting
+import workplaces
 from production import CODE, describe, unallocated
 
 # No markup, links, mentions or multiline titles in public commands.
@@ -30,6 +31,8 @@ def design(role, name, specialty=None):
         "farmer": ("Тепличный комплекс", "garden", {"wood": 2, "energy": 2}),
         "teacher": ("Учебный центр", "library", {"wood": 3, "energy": 1}),
     }.get(role, (f"Мастерская «{name}»", "workshop", {"wood": 2, "energy": 2}))
+    if role in workplaces.PROFILES:
+        label, art, _ = workplaces.PROFILES[role]
     if specialty:
         label, art, equipment = {
             "scientist": ("Университет", "university", {"wood": 4, "energy": 2}),
