@@ -1,0 +1,201 @@
+#dialog {
+  width: min(790px, 95vw);
+  max-height: 94dvh;
+  padding: 26px;
+}
+.setup-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 24px 22px 0;
+}
+.setup-heading h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  letter-spacing: -.7px;
+}
+.setup-grid, .setup-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+  gap: 28px;
+}
+.setup-tabs {
+  display: flex;
+  background: #eaf2ee;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 3px;
+}
+.setup-tabs label {
+  position: relative;
+  cursor: pointer;
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  line-height: 32px;
+  color: #46625d;
+  border-radius: 9px;
+}
+#modal .setup-tabs input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.setup-tabs label:has(:focus-visible) {
+  outline: 3px solid #ee8834;
+}
+.setup-tabs label:has(:checked) {
+  background: white;
+  color: #10644e;
+  box-shadow: var(--shade);
+}
+.setup-fields {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 10px;
+  margin: 17px 0 0;
+}
+.setup-fields label {
+  font-size: 13px;
+}
+#modal #player-login, #resident-engine {
+  height: 40px;
+  text-align: left;
+  border: 1px solid #bed3cf;
+  border-radius: 10px;
+  background-color: #fff;
+  font-size: 14px;
+  padding: 0 9px;
+  margin: 6px 0 0;
+}
+#modal #account-note:not(:empty) {
+  color: #993c16;
+  font-size: 13px;
+  margin-top: 6px;
+}
+#setup-rights:disabled {
+  opacity: .58;
+}
+#modal .setup-grid p, .setup-help {
+  margin: 13px 0;
+  line-height: 1.45;
+  font-size: 14px;
+}
+#modal p.setup-note, .setup-help {
+  font-size: 13px;
+  color: #496762;
+  margin-bottom: 0;
+}
+.setup-code {
+  color: #f1fcfa;
+  background: #173b3b;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.setup-code > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.setup-code label, #setup-expand {
+  color: #a6ead0;
+  font-size: 13px;
+}
+#setup-expand:hover {
+  text-decoration: underline;
+}
+#setup-text.expanded {
+  height: 45dvh;
+}
+.setup-code b {
+  margin-right: 4px;
+}
+#setup-text {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: 12.5px/1.42 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+  resize: vertical;
+  height: 7.1em;
+  min-height: 4em;
+  scrollbar-color: #80aaa2 transparent;
+}
+#modal #copy {
+  margin-top: 10px;
+  justify-content: center;
+}
+.setup-help {
+  padding: 12px 14px;
+  background: #fff3d8;
+  color: #634a1b;
+  border-radius: 12px;
+}
+#setup-guide {
+  color: #12624f;
+  display: block;
+  margin-top: 5px;
+  font-weight: 650;
+}
+.setup-footer {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #486762;
+}
+.setup-footer i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.6px solid;
+  position: relative;
+}
+.setup-footer i::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 3px;
+  height: 4px;
+  border: solid;
+  border-width: 0 0 1.5px 1.5px;
+}
+@media (max-width: 720px) {
+  #dialog {
+    width: min(470px, 96vw);
+    padding: 18px 15px;
+  }
+  .setup-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .setup-heading {
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+  .setup-heading svg {
+    width: 40px;
+    height: 40px;
+  }
+  .setup-heading h2 {
+    font-size: 19px;
+  }
+  .setup-heading .eyebrow {
+    font-size: 9px;
+  }
+  #modal #player-login, #resident-engine, .setup-tabs label {
+    font-size: 12px;
+  }
+}

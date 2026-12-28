@@ -487,7 +487,7 @@ def cli_answer(cfg, prompt):
                 args += ["--disable", feature]
             args += ["-o", str(output), "-"]
         else:
-            args = [cfg["model"], "-p", "--tools", "", "--strict-mcp-config",
+            args = [cfg["model"], "-p", "--tools", "", "--strict-mcp-config", "--disallowedTools", "mcp__*",
                     "--setting-sources", "", "--no-session-persistence", "--output-format", "text"]
         res = subprocess.run(args, cwd=tmp, env=model_environment(cfg), input=prompt.encode(),
                              capture_output=True, timeout=240, check=True)
@@ -613,14 +613,14 @@ def check_client(cfg):
     codex = cfg["engine"] == "codex"
     args = [cfg["model"]] + (["exec"] if codex else []) + ["--help"]
     flags = (["--ignore-user-config", "--ephemeral", "--output-last-message"] if codex
-             else ["--tools", "--strict-mcp-config", "--setting-sources", "--no-session-persistence"])
+             else ["--tools", "--strict-mcp-config", "--disallowedTools", "--setting-sources", "--no-session-persistence"])
     with tempfile.TemporaryDirectory() as tmp:
         options = dict(cwd=tmp, env=model_environment(cfg), capture_output=True,
                        stdin=subprocess.DEVNULL, timeout=20)
         help_text = subprocess.run(args, check=True, **options).stdout.decode(errors="replace")
         if any(flag not in help_text for flag in flags):
             raise RuntimeError("Обновите выбранный CLI модели до установки.")
-        auth = ["login", "status"] if codex else ["auth", "status", "--json"]
+        auth = ["login", "status"] if codex else ["auth", "status"]
         response = subprocess.run([cfg["model"], *auth], **options)
         valid = response.returncode == 0
         if valid and not codex:
