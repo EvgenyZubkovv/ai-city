@@ -75,6 +75,7 @@ function residentProfile(id, p) {
       ${level ? `<b>Уровень мастера ${Number(level)}</b>` : ""}
       <span class="sub">${escapeText(job(p))} · ${status(p)}</span>
     </div></div>
+    ${ruleStatus(id, true)}
     ${level ? `<div class="master-xp">${progress}
       <div>Свободные баллы · ${Number(p.talent_points || 0)} · Серия ${Number(p.streak || 0)}</div></div>` : ""}
     <p>${escapeText(p.detail || "")} · Монеты ${Number(p.coins)}</p>

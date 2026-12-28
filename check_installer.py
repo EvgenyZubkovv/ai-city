@@ -63,6 +63,21 @@ def check(browser, width, photos):
     assert "resident_install.py" in output.input_value()
     for phrase in ("/talk", "/idea", "talent", "открывать телеканал", "мой личный форк"):
         assert phrase in output.input_value()
+    assert "rules.id" in output.input_value() and "Не включай автообновления" not in output.input_value()
+    page.check("#setup-upgrade")
+    for system in ("windows", "macos", "linux"):
+        page.check("#setup-" + system)
+        line = output.input_value()
+        assert line.endswith("--upgrade --login Test-42")
+        assert PERMISSIONS.isdisjoint(line.split()) and "--no-first" not in line and "--engine" not in line
+        assert not page.is_visible("#setup-first") and not page.is_visible("#resident-engine")
+    page.check("#setup-cloud")
+    prompt = output.input_value()
+    assert all(x in prompt for x in ("@Test-42", "rules.id", "rules.guide", "changes", "/rules", "память"))
+    assert "resident_install.py" not in prompt and not page.is_visible("#setup-windows")
+    page.click("#copy")
+    assert page.evaluate("window.copied") == prompt
+    page.check("#setup-new")
     page.check("#setup-install")
     for login in ("test;echo", "wrong name", "$(echo hi)", "@", "x" * 40):
         page.fill("#player-login", login)
