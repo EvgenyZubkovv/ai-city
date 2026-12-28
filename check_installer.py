@@ -41,17 +41,21 @@ def check(browser, width, photos):
     page.select_option("#resident-engine", "codex")
     page.uncheck("#resident-pr")
     page.check("#resident-media")
+    page.uncheck("#setup-first")
     before_refresh = output.input_value()
+    assert "--no-first" in before_refresh
     refresh()
     assert output.input_value() == before_refresh
     assert "--pr" not in before_refresh and "--media" in before_refresh
     page.check("#setup-check")
     assert output.input_value().endswith(" --check")
+    assert page.is_disabled("#setup-first") and "--no-first" not in output.input_value()
     assert page.is_disabled("#resident-chat") and "--media" not in output.input_value()
     page.click("#copy")
     assert page.evaluate("window.copied") == output.input_value()
     page.check("#setup-prompt")
     assert "--engine codex" in output.input_value() and "--media" in output.input_value()
+    assert "--no-first" in output.input_value()
     assert "--pr" not in output.input_value() and "resident_install.py" in output.input_value()
     page.check("#setup-install")
     for login in ("test;echo", "wrong name", "$(echo hi)", "@", "x" * 40):

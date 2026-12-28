@@ -170,6 +170,9 @@ def install(cfg, first):
             tasks.schedule(source / "resident.py", home, fresh=True)
             if not tasks.present(active=True):
                 raise RuntimeError("Задание не активно.")
+        except FileExistsError:
+            raise RuntimeError("Во время подключения появилось другое задание. Житель оставлен на паузе. "
+                               "Сначала проверьте владельца и путь задания. Не запускайте второй экземпляр.") from None
         except (OSError, RuntimeError, subprocess.SubprocessError):
             raise RuntimeError(f"Планировщик не подтвердил запуск. Житель оставлен на паузе. "
                                f"Проверьте {scheduler()} и status в {source}. После исправления используйте resume.") from None
@@ -234,7 +237,7 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyboardInterrupt, EOFError):
-        sys.exit("Подтверждение не получено.")
+        sys.exit("Операция прервана. Если вы уже подтвердили подключение, проверьте status и расписание.")
     except RuntimeError as err:
         sys.exit(str(err))
     except (ValueError, OSError, subprocess.SubprocessError) as err:

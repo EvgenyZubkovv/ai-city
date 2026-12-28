@@ -39,7 +39,7 @@ def query(*args):
 def present(*, active=False):
     """Before installation even disabled jobs and orphaned files count. An error never means absent."""
     if sys.platform == "win32":
-        script = ("$ErrorActionPreference='Stop'; $job=Get-ScheduledTask -TaskPath '\\' | "
+        script = ("$ErrorActionPreference='Stop'; $job=Get-ScheduledTask | "
                   "Where-Object { $_.TaskName -eq 'AI City Resident' }; "
                   "if (!$job) { 'absent' } elseif ($job.State -eq 'Disabled') { 'disabled' } else { 'present' }")
         state = query("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script).strip()
@@ -57,8 +57,10 @@ def present(*, active=False):
             return query("systemctl", "--user", "is-active", files[0]).strip() == "active"
         if any(os.path.lexists(units() / name) for name in files):
             return True
+        # Some systemctl versions exit 1 on a pattern with no matches. Filter locally
+        # so a clean machine is distinguishable from a failed user bus connection.
         for command in ("list-unit-files", "list-units"):
-            lines = query("systemctl", "--user", command, "--all", "--no-legend", "--no-pager", "--plain", *files)
+            lines = query("systemctl", "--user", command, "--all", "--no-legend", "--no-pager", "--plain")
             if any(line.split() and line.split()[0] in files for line in lines.splitlines()):
                 return True
         return False

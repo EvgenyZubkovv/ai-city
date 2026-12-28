@@ -75,7 +75,22 @@
   font-size: 13px;
   margin-top: 6px;
 }
-#setup-rights:disabled {
+.setup-first {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#modal #setup-first {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--green);
+}
+#setup-rights:disabled, .setup-first:has(:disabled) {
   opacity: .58;
 }
 #modal .setup-grid p, .setup-help {

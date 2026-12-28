@@ -147,6 +147,13 @@ class WizardTests(unittest.TestCase):
         self.assertEqual(r.read(self.home / "memory.json"), dict(id=42, diary=[]))
         self.first.assert_not_called()
 
+    def test_job_created_concurrently_is_not_overwritten(self):
+        self.register.side_effect = FileExistsError
+        with self.assertRaisesRegex(RuntimeError, "другое задание"):
+            wizard.main(self.args)
+        self.assertTrue((self.home / "paused").exists())
+        self.first.assert_not_called()
+
 
 class PreflightTests(unittest.TestCase):
     def test_identity_rejects_env_bot_and_mismatch(self):
@@ -234,12 +241,16 @@ class SchedulerTests(unittest.TestCase):
 
     @patch.object(sys, "platform", "linux")
     def test_linux_unit_loaded_or_just_installed(self):
-        self.query.side_effect = [jobs.UNIT + ".timer disabled", "", jobs.UNIT + ".service loaded", "", "", "active"]
+        self.query.side_effect = [jobs.UNIT + ".timer disabled", "", jobs.UNIT + ".service loaded",
+                                  "another.timer enabled", "another.service loaded", "active"]
         self.assertTrue(jobs.present())
         self.assertTrue(jobs.present())
         jobs.schedule(self.script, self.tmp, fresh=True)
         self.assertTrue(jobs.present(active=True))
         self.assertTrue(jobs.present())
+        for call in self.query.call_args_list:
+            if call.args[2].startswith("list-"):
+                self.assertTrue(all(arg.startswith("--") for arg in call.args[3:]))
         self.assertIn(jobs.systemd_arg(str(self.script.resolve())), (jobs.units() / (jobs.UNIT+".service")).read_text())
 
     def test_no_scheduler_does_not_mean_no_job(self):
