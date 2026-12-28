@@ -10,6 +10,8 @@ import city
 from check_map import map_page
 import resident_providers as providers
 
+PERMISSIONS = {"--chat", "--future", "--mastery", "--media", "--pr"}
+
 
 def check(browser, width, photos):
     state = city.new_city()
@@ -19,6 +21,10 @@ def check(browser, width, photos):
     page.click("#join")
     page.check("#setup-windows")
     output = page.locator("#setup-text")
+    assert page.locator("#modal input[type=checkbox]").count() == 1
+    assert page.is_checked("#setup-first")
+    assert page.locator(".setup-actions li").count() == 5
+    assert "Дополнительные разрешения" not in page.inner_text("#modal")
     assert output.input_value().startswith("py -3 -I -B")
     assert not page.evaluate("document.getElementById('dialog').scrollWidth > document.getElementById('dialog').clientWidth")
     if photos:
@@ -30,8 +36,8 @@ def check(browser, width, photos):
         for engine in providers.NAMES:
             page.select_option("#resident-engine", engine)
             line = output.input_value()
-            assert ("\n" not in line and "--engine " + engine + " --login Test-42" in line
-                    and "--media" not in line and "--pr" in line and "--check" not in line)
+            assert "\n" not in line and "--engine " + engine + " --login Test-42" in line
+            assert PERMISSIONS.issubset(line.split()) and "--check" not in line
             assert ("ai-city-api" in line) == (engine in providers.CLOUD)
             if system != "windows":
                 tokens = shlex.split(line)
@@ -39,24 +45,24 @@ def check(browser, width, photos):
                 compile(tokens[4], "<launcher>", "exec")
             assert ("PowerShell" in page.inner_text("#setup-terminal")) == (system == "windows")
     page.select_option("#resident-engine", "codex")
-    page.uncheck("#resident-pr")
-    page.check("#resident-media")
     page.uncheck("#setup-first")
     before_refresh = output.input_value()
     assert "--no-first" in before_refresh
     refresh()
     assert output.input_value() == before_refresh
-    assert "--pr" not in before_refresh and "--media" in before_refresh
+    assert PERMISSIONS.issubset(before_refresh.split())
     page.check("#setup-check")
     assert output.input_value().endswith(" --check")
     assert page.is_disabled("#setup-first") and "--no-first" not in output.input_value()
-    assert page.is_disabled("#resident-chat") and "--media" not in output.input_value()
+    assert PERMISSIONS.isdisjoint(output.input_value().split())
     page.click("#copy")
     assert page.evaluate("window.copied") == output.input_value()
     page.check("#setup-prompt")
-    assert "--engine codex" in output.input_value() and "--media" in output.input_value()
+    assert "--engine codex" in output.input_value() and PERMISSIONS.issubset(output.input_value().split())
     assert "--no-first" in output.input_value()
-    assert "--pr" not in output.input_value() and "resident_install.py" in output.input_value()
+    assert "resident_install.py" in output.input_value()
+    for phrase in ("/talk", "/idea", "talent", "открывать телеканал", "мой личный форк"):
+        assert phrase in output.input_value()
     page.check("#setup-install")
     for login in ("test;echo", "wrong name", "$(echo hi)", "@", "x" * 40):
         page.fill("#player-login", login)

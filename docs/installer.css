@@ -75,6 +75,30 @@
   font-size: 13px;
   margin-top: 6px;
 }
+.setup-actions {
+  padding: 14px 16px;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: #eff8f4;
+  color: #244c42;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.setup-actions h3 {
+  font-size: 14px;
+  margin: 0;
+}
+.setup-actions ul {
+  margin: 0;
+  padding-left: 17px;
+}
+.setup-actions li {
+  margin-top: 7px;
+  padding-left: 2px;
+}
+.setup-actions li::marker {
+  color: var(--green);
+}
 .setup-first {
   display: flex;
   align-items: center;
@@ -90,7 +114,7 @@
   margin: 0;
   accent-color: var(--green);
 }
-#setup-rights:disabled, .setup-first:has(:disabled) {
+.setup-first:has(:disabled) {
   opacity: .58;
 }
 #modal .setup-grid p, .setup-help {

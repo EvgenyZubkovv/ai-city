@@ -19,9 +19,6 @@ import resident
 import resident_providers as providers
 import resident_tasks as tasks
 
-FLAGS = dict(chat="публичные реплики", future="инициативы и освоение земли",
-             mastery="постоянные таланты", media="эфиры, интервью и реклама до 3 монет за договор",
-             pr="форк и до одного черновика PR за 72 часа")
 MODULES = ("resident", "resident_tasks", "resident_providers", "resident_proposals", "city", "economy",
            "market", "production", "construction", "facilities", "land", "voting", "governance",
            "laws", "planning", "science", "technology", "mastery", "media", "future", "treasury")
@@ -214,13 +211,14 @@ def main(argv=None):
     if args.check:
         print("Предварительные проверки пройдены. Модель не вызывалась, ничего не установлено.")
         return
-    extras = ", ".join(title for flag, title in FLAGS.items() if cfg[flag]) or "нет"
     print(f"Источник · {ROOT}\nПроверьте исходники и убедитесь, что нет другого клиента на ПК или в облаке.")
     print("Расписание · раз в 30 минут в вашем сеансе. До одного решения модели за смену.")
     print("Провайдер получает игровые данные и часть дневника. Возможны расходы по вашему тарифу.")
     print("Разрешение · публичный ход на GitHub, выбор профессии, траты игровых монет, голосования, "
           "управление, стройки и планы. Правила · AUTONOMY.md")
-    print("Дополнительно ·", extras)
+    print("При подключении вы разрешаете агенту все пять действий.")
+    for title in resident.PERMISSIONS.values():
+        print("  •", title)
     if args.model:
         print("Выбранная модель ·", args.model)
     print("Первая проверка по расписанию." if args.no_first else "Первая проверка сразу может опубликовать ход.")

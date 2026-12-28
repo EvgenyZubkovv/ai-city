@@ -109,12 +109,15 @@ class WizardTests(unittest.TestCase):
             self.assertFalse((script.parent / "state.json").exists())
 
         self.register.side_effect = registration
-        wizard.main(self.args + ["--future", "--chat"])
+        wizard.main(self.args)
         self.gh.assert_called_once()
         cfg = r.read(self.home / "config.json")
         self.assertEqual((cfg["login"], cfg["id"], cfg["engine"]), ("Demo-42", 42, "claude"))
-        self.assertTrue(cfg["chat"] and cfg["future"])
-        self.assertFalse(cfg["media"] or cfg["pr"] or cfg["mastery"])
+        self.assertTrue(all(cfg[key] is True for key in ("chat", "future", "mastery", "media", "pr")))
+        self.assertTrue(r.pr_enabled(cfg))
+        self.assertEqual(cfg["pr_hours"], 72)
+        for title in r.PERMISSIONS.values():
+            self.assertIn(title, self.stdout.getvalue())
         self.assertEqual(cfg["revision"], "b"*40)
         self.assertFalse((self.home / "paused").exists())
         self.first.assert_called_once_with(cfg, {"id": 42, "diary": []}, self.home / "memory.json")
@@ -126,9 +129,28 @@ class WizardTests(unittest.TestCase):
         self.confirm.side_effect = ["ollama", "local:8b", "Demo-42"]
         with patch.object(providers, "models", return_value=["local:8b"]):
             wizard.main(["--no-first"])
-        self.assertEqual(r.read(self.home / "config.json")["model"], "local:8b")
+        cfg = r.read(self.home / "config.json")
+        self.assertEqual(cfg["model"], "local:8b")
+        self.assertTrue(all(cfg[key] for key in r.PERMISSIONS))
         self.first.assert_not_called()
         self.register.assert_called_once()
+
+    def test_old_command_with_only_some_flags_still_connects_full_profile(self):
+        wizard.main(["--engine", "codex", "--chat", "--future", "--mastery", "--pr", "--no-first"])
+        cfg = r.read(self.home / "config.json")
+        self.assertTrue(cfg["media"])
+        self.assertTrue(all(cfg[key] for key in r.PERMISSIONS))
+        self.first.assert_not_called()
+
+    def test_reconfiguring_an_older_profile_keeps_its_permissions_and_interval(self):
+        args = Mock(engine="codex")
+        old = dict(id=42, chat=False, future=True, pr=True)
+        cfg = r.configuration("Demo-42", 42, args, previous=old)
+        self.assertFalse(cfg["chat"] or cfg.get("media") or cfg.get("mastery"))
+        self.assertTrue(cfg["future"] and cfg["pr"])
+        self.assertFalse(r.pr_enabled(cfg))
+        with self.assertRaises(RuntimeError):
+            r.configuration("Demo-42", 43, args, previous=old)
 
     def test_check_catalog_does_not_ask_for_model(self):
         with patch.object(providers, "models", return_value=["demo"]), patch.object(providers, "complete") as model:

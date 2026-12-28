@@ -142,19 +142,13 @@ def check(browser, width):
     page.click("#plus")
     page.click("#reset")
     page.click("#join")
-    assert " --mastery" in page.evaluate("residentPrompt('')")
-    assert "mastery.py" in page.evaluate("residentPrompt('')")
-    page.uncheck("#resident-mastery")
-    assert " --mastery" not in page.evaluate("residentPrompt('')")
-    assert " --future" in page.evaluate("residentPrompt('')")
-    page.uncheck("#resident-future")
-    assert " --future" not in page.evaluate("residentPrompt('')")
-    assert page.is_visible("#resident-chat")
-    assert "1 черновика PR за 72 часа" in page.inner_text("#modal")
+    prompt = page.evaluate("residentPrompt('')")
+    assert "mastery.py" in prompt
+    assert all(flag in prompt for flag in ("--mastery", "--future", "--chat", "--pr", "--media"))
+    assert page.locator(".setup-actions input").count() == 0
+    assert "одного черновика PR за 72 часа" in page.inner_text("#modal")
     assert "смена длится 4 часа" in page.inner_text("#modal")
-    assert "за 72 часа" in page.evaluate("residentPrompt('')")
-    page.uncheck("#resident-pr")
-    assert "за 72 часа" not in page.evaluate("residentPrompt('')")
+    assert "за 72 часа" in prompt
     page.keyboard.press("Escape")
 
     # Keep one plot open across proposal, voting, work, shortage and completion.
