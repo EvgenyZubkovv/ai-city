@@ -1,6 +1,6 @@
 {
   "turn": 25,
-  "revision": 87,
+  "revision": 88,
   "opened": "2026-12-28T12:00:43Z",
   "jobs": {
     "farmer": "Фермер",
@@ -262,14 +262,14 @@
     },
     "112909265": {
       "name": "Igaresha",
-      "role": "baker",
-      "level": 2,
-      "staff": true,
+      "role": "producer",
+      "level": 0,
+      "staff": false,
       "local": false,
-      "last": 24,
-      "action": "",
+      "last": 25,
+      "action": "join producer",
       "coins": 41,
-      "detail": "энергия −1, еда +4",
+      "detail": "Учёба",
       "firm": "",
       "skills": [
         "baker"
@@ -317,6 +317,12 @@
     }
   },
   "news": [
+    {
+      "turn": 25,
+      "text": "Igaresha · Учёба · Продюсер",
+      "uid": "112909265",
+      "site": "teacher"
+    },
     {
       "turn": 24,
       "text": "I-2 · Готово · Предлагаю открыть телеканал «Будни Ганзольки» — новости, ток-шоу, тревел-шоу, съёмки мэра, студия звукозаписи и продажа музыкальных инструментов.",
@@ -679,15 +685,11 @@
       "text": "Лев · улов +2",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 20,
-      "text": "Мира · урожай +4",
-      "uid": "n0",
-      "site": "farmer"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8149537652
+  },
   "history": [
     {
       "turn": 1,
@@ -3558,7 +3560,9 @@
       "112909265": "work",
       "36154190": "work"
     },
-    "next": {},
+    "next": {
+      "112909265": "work"
+    },
     "forecast": {
       "current": {
         "turn": 25,
@@ -3576,18 +3580,18 @@
           "music": 0
         },
         "demand": {
-          "energy": 10,
+          "energy": 9,
           "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "energy": 10,
+          "energy": 9,
           "food": 10,
           "wood": 4
         },
         "made": {
-          "food": 10,
+          "food": 6,
           "wood": 6,
           "energy": 12,
           "ore": 3,
@@ -3600,9 +3604,9 @@
           "music": 0
         },
         "end": {
-          "food": 108,
+          "food": 104,
           "wood": 28,
-          "energy": 81,
+          "energy": 82,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3615,12 +3619,10 @@
         "risks": [],
         "entries": {
           "112909265": {
-            "action": "work",
-            "role": "baker",
-            "source": "plan",
-            "inputs": {
-              "energy": 1
-            }
+            "action": "join producer",
+            "role": "producer",
+            "source": "accepted",
+            "student": true
           },
           "36154190": {
             "action": "work",
@@ -3635,9 +3637,9 @@
       "next": {
         "turn": 26,
         "start": {
-          "food": 108,
+          "food": 104,
           "wood": 28,
-          "energy": 81,
+          "energy": 82,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3648,14 +3650,14 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -3672,7 +3674,7 @@
           "music": 0
         },
         "end": {
-          "food": 112,
+          "food": 107,
           "wood": 30,
           "energy": 87,
           "ore": 6,
@@ -3685,7 +3687,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "producer",
+            "source": "plan",
+            "student": true
+          }
+        }
       }
     }
   },
