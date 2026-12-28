@@ -1,6 +1,6 @@
 {
   "turn": 24,
-  "revision": 85,
+  "revision": 86,
   "opened": "2026-12-28T08:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -288,9 +288,36 @@
       "talent_meter": {
         "hands": 285
       }
+    },
+    "36154190": {
+      "name": "eugeneshayunov",
+      "role": "miner",
+      "level": 2,
+      "staff": true,
+      "local": false,
+      "last": 24,
+      "action": "join miner",
+      "coins": 0,
+      "detail": "Специалист",
+      "firm": "",
+      "skills": [
+        "miner"
+      ],
+      "xp": 0,
+      "mastery_level": 1,
+      "talent_points": 0,
+      "talents": {},
+      "streak": 0,
+      "xp_once": {}
     }
   },
   "news": [
+    {
+      "turn": 24,
+      "text": "eugeneshayunov · Специалист · Горняк",
+      "uid": "36154190",
+      "site": "forester"
+    },
     {
       "turn": 24,
       "text": "EvgenyZubkovv · Работа · Строитель",
@@ -653,18 +680,12 @@
       "text": "Мира · урожай +7",
       "uid": "n0",
       "site": "farmer"
-    },
-    {
-      "turn": 19,
-      "text": "EvgenyZubkovv · S-1 · исследование +1 · из запаса знаний 0",
-      "uid": "116307698",
-      "site": "teacher",
-      "plot": "C4"
     }
   ],
   "claimed": {
     "112909265": 8143617391,
-    "116307698": 8144313296
+    "116307698": 8144313296,
+    "36154190": 8144920831
   },
   "history": [
     {
@@ -3409,7 +3430,8 @@
       "116307698": "work"
     },
     "next": {
-      "112909265": "work"
+      "112909265": "work",
+      "36154190": "work"
     },
     "forecast": {
       "current": {
@@ -3428,22 +3450,22 @@
           "music": 0
         },
         "demand": {
-          "energy": 11,
-          "food": 10,
+          "energy": 13,
+          "food": 11,
           "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 11,
-          "food": 10,
+          "energy": 13,
+          "food": 11,
           "wood": 7
         },
         "made": {
           "food": 16,
           "wood": 6,
           "energy": 12,
-          "ore": 0,
-          "quartz": 0,
+          "ore": 3,
+          "quartz": 2,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3452,11 +3474,11 @@
           "music": 0
         },
         "end": {
-          "food": 109,
+          "food": 108,
           "wood": 26,
-          "energy": 81,
-          "ore": 0,
-          "quartz": 0,
+          "energy": 79,
+          "ore": 3,
+          "quartz": 2,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3482,17 +3504,25 @@
             "inputs": {
               "energy": 1
             }
+          },
+          "36154190": {
+            "action": "join miner",
+            "role": "miner",
+            "source": "accepted",
+            "inputs": {
+              "energy": 2
+            }
           }
         }
       },
       "next": {
         "turn": 25,
         "start": {
-          "food": 109,
+          "food": 108,
           "wood": 26,
-          "energy": 81,
-          "ore": 0,
-          "quartz": 0,
+          "energy": 79,
+          "ore": 3,
+          "quartz": 2,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3501,22 +3531,22 @@
           "music": 0
         },
         "demand": {
-          "energy": 8,
-          "food": 9,
+          "energy": 10,
+          "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "energy": 8,
-          "food": 9,
+          "energy": 10,
+          "food": 10,
           "wood": 4
         },
         "made": {
           "food": 10,
           "wood": 6,
           "energy": 12,
-          "ore": 0,
-          "quartz": 0,
+          "ore": 3,
+          "quartz": 2,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3525,11 +3555,11 @@
           "music": 0
         },
         "end": {
-          "food": 110,
+          "food": 108,
           "wood": 28,
-          "energy": 85,
-          "ore": 0,
-          "quartz": 0,
+          "energy": 81,
+          "ore": 6,
+          "quartz": 4,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3545,6 +3575,14 @@
             "source": "plan",
             "inputs": {
               "energy": 1
+            }
+          },
+          "36154190": {
+            "action": "work",
+            "role": "miner",
+            "source": "plan",
+            "inputs": {
+              "energy": 2
             }
           }
         }
@@ -3941,6 +3979,11 @@
             "remaining": 8
           }
         }
+      },
+      "36154190": {
+        "start": 0,
+        "target": 24,
+        "effects": {}
       }
     }
   },
