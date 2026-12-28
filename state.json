@@ -1,6 +1,6 @@
 {
   "turn": 25,
-  "revision": 88,
+  "revision": 89,
   "opened": "2026-12-28T12:00:43Z",
   "jobs": {
     "farmer": "Фермер",
@@ -296,10 +296,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 24,
-      "action": "",
+      "last": 25,
+      "action": "work",
       "coins": 3,
-      "detail": "энергия −2, руда +3, кварц +2",
+      "detail": "Работа",
       "firm": "",
       "skills": [
         "miner"
@@ -317,6 +317,12 @@
     }
   },
   "news": [
+    {
+      "turn": 25,
+      "text": "eugeneshayunov · Работа · Горняк",
+      "uid": "36154190",
+      "site": "forester"
+    },
     {
       "turn": 25,
       "text": "Igaresha · Учёба · Продюсер",
@@ -679,16 +685,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 20,
-      "text": "Лев · улов +2",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
   "claimed": {
-    "112909265": 8149537652
+    "112909265": 8149537652,
+    "36154190": 8150917182
   },
   "history": [
     {
@@ -3561,7 +3562,8 @@
       "36154190": "work"
     },
     "next": {
-      "112909265": "work"
+      "112909265": "work",
+      "36154190": "work"
     },
     "forecast": {
       "current": {
@@ -3627,7 +3629,7 @@
           "36154190": {
             "action": "work",
             "role": "miner",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "energy": 2
             }
@@ -3650,22 +3652,22 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 7,
+          "energy": 9,
+          "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 7,
+          "energy": 9,
+          "food": 10,
           "wood": 4
         },
         "made": {
           "food": 12,
           "wood": 6,
           "energy": 12,
-          "ore": 0,
-          "quartz": 0,
+          "ore": 3,
+          "quartz": 2,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3674,11 +3676,11 @@
           "music": 0
         },
         "end": {
-          "food": 107,
+          "food": 106,
           "wood": 30,
-          "energy": 87,
-          "ore": 6,
-          "quartz": 4,
+          "energy": 85,
+          "ore": 9,
+          "quartz": 6,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -3693,6 +3695,14 @@
             "role": "producer",
             "source": "plan",
             "student": true
+          },
+          "36154190": {
+            "action": "work",
+            "role": "miner",
+            "source": "plan",
+            "inputs": {
+              "energy": 2
+            }
           }
         }
       }
