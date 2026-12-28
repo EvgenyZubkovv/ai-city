@@ -91,6 +91,58 @@ def check(browser, reduced=False):
         page.wait_for_timeout(400)
         assert snapshot(SNAPSHOT) == paused
         assert page.locator("#pause").get_attribute("aria-label") == "Продолжить анимацию"
+        geometry = page.evaluate("""() => {
+          let routeInside = 0, roadInside = 0, front = 0, behind = 0, mismatch = 0;
+          const plots = Object.values(s.land.plots);
+          const inPlot = (x, y) => plots.some(p =>
+            Math.abs(x - p.x) / (p.width / 2) + Math.abs(y - p.y) / (p.width / 4) <= 1);
+          const ns = "http://www.w3.org/2000/svg";
+          for (const part of $("roads").querySelector("path").getAttribute("d").split("M").filter(Boolean)) {
+            const el = document.createElementNS(ns, "path");
+            el.setAttribute("d", "M" + part); $("roads").appendChild(el);
+            const length = el.getTotalLength();
+            for (let at = 0; at <= length; at += 2) {
+              const q = el.getPointAtLength(at), next = el.getPointAtLength(Math.min(length, at + 1));
+              const dx = next.x - q.x, dy = next.y - q.y, len = Math.hypot(dx, dy) || 1;
+              for (const side of [-12, 0, 12])
+                if (inPlot(q.x - dy / len * side, q.y + dx / len * side)) roadInside++;
+            }
+            el.remove();
+          }
+          const world = $("buildings"), buildings = [...world.children].filter(e => e.classList.contains("world-building"));
+          for (const a of actors) {
+            const pts = a.route;
+            for (let i = 0; i < pts.length - 2; i += 2) {
+              const n = Math.ceil(Math.hypot(pts[i + 2] - pts[i], pts[i + 3] - pts[i + 1]) / 2);
+              for (let j = 0; j <= n; j++) {
+                const x = pts[i] + (pts[i + 2] - pts[i]) * j / n;
+                const y = pts[i + 1] + (pts[i + 3] - pts[i + 1]) * j / n;
+                if (inPlot(x, y)) routeInside++;
+              }
+            }
+          }
+          for (let t = 0; t < 80; t += .2) {
+            timer = t; draw();
+            const index = new Map([...world.children].map((e, i) => [e, i]));
+            for (const a of actors) {
+              const ar = a.e.getBoundingClientRect(), ay = +a.e.dataset.worldY;
+              for (const b of buildings) {
+                const r = b.getBoundingClientRect(), by = +b.dataset.worldY;
+                const w = Math.min(ar.right, r.right) - Math.max(ar.left, r.left);
+                const h = Math.min(ar.bottom, r.bottom) - Math.max(ar.top, r.top);
+                if (w * h < 80 || Math.abs(ay - by) < .005) continue;
+                const after = index.get(a.e) > index.get(b);
+                if (ay > by) front++; else behind++;
+                if (after !== (ay > by)) mismatch++;
+              }
+            }
+          }
+          return {routeInside, roadInside, front, behind, mismatch};
+        }""")
+        assert geometry["routeInside"] == 0, geometry
+        assert geometry["roadInside"] == 0, geometry
+        assert geometry["behind"] > 0 and geometry["front"] > 0, geometry
+        assert geometry["mismatch"] == 0, geometry
     assert not errors, errors
     page.close()
 

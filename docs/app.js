@@ -110,6 +110,47 @@ function renderClock() {
   $("deadline").textContent = day + " · " + local + " по местному времени · " + utc + " UTC";
   clock();
 }
+function sliceRoute(points, fromDistance, toDistance) {
+  if (!Array.isArray(points) || points.length < 2) return [];
+  const lengths = [];
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const length = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    lengths.push(length); total += length;
+  }
+  if (!(total > 0)) return [points[0][0], points[0][1], points[points.length - 1][0], points[points.length - 1][1]];
+  let from = Math.max(0, Math.min(total, fromDistance));
+  let to = Math.max(from, Math.min(total, toDistance));
+  if (to - from < 1) {
+    from = Math.min(from, Math.max(0, total - 1));
+    to = Math.min(total, from + 1);
+  }
+  const at = distance => {
+    let left = Math.max(0, distance);
+    for (let i = 0; i < lengths.length; i++) {
+      if (left <= lengths[i] || i === lengths.length - 1) {
+        const t = lengths[i] ? Math.min(1, left / lengths[i]) : 0;
+        return [points[i][0] + (points[i + 1][0] - points[i][0]) * t,
+          points[i][1] + (points[i + 1][1] - points[i][1]) * t];
+      }
+      left -= lengths[i];
+    }
+    return points[points.length - 1];
+  };
+  const out = [at(from)];
+  let passed = 0;
+  for (let i = 0; i < lengths.length; i++) {
+    passed += lengths[i];
+    if (passed > from + 0.05 && passed < to - 0.05) out.push(points[i + 1]);
+  }
+  out.push(at(to));
+  const flat = [];
+  for (const point of out) {
+    if (!flat.length || Math.hypot(point[0] - flat[flat.length - 2], point[1] - flat[flat.length - 1]) > 0.05)
+      flat.push(point[0], point[1]);
+  }
+  return flat.length >= 4 ? flat : [points[0][0], points[0][1], points[points.length - 1][0], points[points.length - 1][1]];
+}
 function render() {
   $("turn").textContent = s.turn;
   if (window.CityEnvironment) CityEnvironment.sync(s);
@@ -149,7 +190,6 @@ function render() {
   actors = actorEls.map((e, i) => {
     const p = s.people[e.dataset.id],
       dest = target(p);
-    // The north/south streets pass behind city hall. Walk the ring there.
     const end = {teacher: "engineer", fisher: "builder"}[dest] || "square";
     let [x, y] = entrance(plotFor(dest));
     const onSite = campFor(dest) || s.land.buildings[dest]?.initiative || s.land.buildings[dest]?.firm;
@@ -157,15 +197,19 @@ function render() {
       // Leave the entrance and the plot number visible between the first two workers.
       const n = arrivals.get(dest) || 0;
       arrivals.set(dest, n + 1);
-      x += (n % 2 ? 1 : -1) * (campFor(dest) ? 23 : 30);
-      y += Math.floor(n / 2) % 3 * 10;
+      const offsetX = (n % 2 ? 1 : -1) * (campFor(dest) ? 23 : 30);
+      const offsetY = Math.floor(n / 2) % 3 * 10;
+      [x, y] = roadPlanner
+        ? roadPlanner.centralPoint(x + offsetX, y + offsetY)
+        : [x + offsetX, y + offsetY];
     }
     const [cx, cy] = entrance(plotFor(end));
-    const distance = Math.max(1, Math.hypot(cx - x, cy - y));
-    const start = end === "square" ? 0 : .18;
-    const finish = Math.max(start, Math.min(1 - 80 / distance, onSite ? 27 / distance : 1));
-    const at = k => [x + (cx - x) * k, y + (cy - y) * k];
-    const route = [...at(start), ...at(finish)];
+    const full = roadPlanner ? roadPlanner.viaHub([x, y], [cx, cy]) : [[x, y], [cx, cy]];
+    const total = full.slice(1).reduce((sum, point, index) =>
+      sum + Math.hypot(point[0] - full[index][0], point[1] - full[index][1]), 0);
+    const startAt = end === "square" ? 0 : total * .18;
+    const finishAt = Math.max(startAt, total - (onSite ? 27 : 80));
+    const route = sliceRoute(full, startAt, finishAt);
     const active = p.local || !!p.action;
     const limbs = Object.fromEntries(
       ["leg-left", "shin-left", "leg-right", "shin-right", "arm-left", "arm-right"].map((name) => [

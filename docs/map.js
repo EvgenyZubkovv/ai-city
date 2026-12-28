@@ -6,7 +6,7 @@ const E=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c
 const L=(d,c,w=2)=>P(d,"none",`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
 const R=(x,y,w,h,c,r=0,more="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${more}/>`;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-let seed=23, islandScenery=[];
+let seed=23, islandScenery=[], roadPlanner=null;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pine(x,y,k=1){
  const phase=(seed%997)/997;
@@ -338,16 +338,51 @@ function diamond(width) {
 }
 
 function entrance(plot) {
-  return [plot.x, plot.y + plot.width * .2];
+  return roadPlanner ? roadPlanner.gate(plot) : [plot.x, plot.y + plot.width / 4 + CityRoads.CLEARANCE + 2];
 }
 
-// Roads and walking routes share the same entrances.
+// Roads and walking routes share the same obstacle-aware paths. Every visible
+// building gets a spoke to the central square; municipal plots also form a
+// ring. A stroke never crosses a plot diamond, so houses stand beside streets.
 function roads(land) {
-  const path = ids => ids.map(id => entrance(land.plots[land.buildings[id].plot]).join(" ")).join("L");
-  const ring = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
-  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative &&
-    land.buildings[id].level && land.plots[land.buildings[id].plot].x < 1000);
-  const d = "M" + path(ring) + "Z" + ring.concat(links).map(id => "M" + path([id, "square"])).join("");
+  if (!roadPlanner) return "";
+  const ringIds = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
+  const targets = new Map();
+  for (const item of document.querySelectorAll("#buildings .poi[data-plot]")) {
+    const code = item.dataset.plot;
+    if (land.plots[code]) targets.set(code, land.plots[code]);
+  }
+  for (const id of ringIds) {
+    const code = land.buildings[id]?.plot;
+    if (land.plots[code]) targets.set(code, land.plots[code]);
+  }
+  const paths = [], seen = new Set();
+  function add(points) {
+    if (!points || points.length < 2) return;
+    const forward = points.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
+    const reverse = points.slice().reverse().map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
+    const key = forward < reverse ? forward : reverse;
+    if (seen.has(key)) return;
+    seen.add(key);
+    paths.push("M" + forward);
+  }
+  for (const shape of targets.values()) {
+    const gate = roadPlanner.gate(shape);
+    if (Math.hypot(gate[0] - roadPlanner.hub[0], gate[1] - roadPlanner.hub[1]) > 2)
+      add(roadPlanner.path(gate, roadPlanner.hub));
+  }
+  const ring = ringIds.map(id => land.plots[land.buildings[id]?.plot]).filter(Boolean);
+  if (ring.length > 2) {
+    for (let i = 0; i < ring.length; i++)
+      add(roadPlanner.path(roadPlanner.gate(ring[i]), roadPlanner.gate(ring[(i + 1) % ring.length])));
+  }
+  for (const item of document.querySelectorAll("#buildings .temporary-site[data-site]")) {
+    const camp = s.workplaces?.temporary?.[item.dataset.site];
+    if (!camp) continue;
+    add(roadPlanner.path(roadPlanner.gate(camp), roadPlanner.hub));
+  }
+  const d = paths.join("");
+  if (!d) return "";
   return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
     P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');
 }

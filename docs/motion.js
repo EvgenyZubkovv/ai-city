@@ -43,8 +43,9 @@
   }
 
   function createWalker({ route, index = 0, active = false, role = "" }) {
-    if (!Array.isArray(route) || route.length !== 4 || !route.every(Number.isFinite))
-      throw new TypeError("route must contain x, y, target-x and target-y");
+    if (!Array.isArray(route) || route.length < 4 || route.length % 2 ||
+        !route.every(Number.isFinite))
+      throw new TypeError("route must contain x,y pairs: start, target and optional waypoints");
     return { route: route.slice(), index, active: Boolean(active), role };
   }
 
@@ -57,8 +58,9 @@
    * the knee. No state from the simulation is used or changed.
    */
   function sampleWalker(walker, seconds) {
-    const [x, y, tx, ty] = walker.route;
     const gait = gaitFor(walker.role);
+    if (walker.route.length > 4) return samplePath(walker, seconds, gait);
+    const [x, y, tx, ty] = walker.route;
     if (!walker.active) {
       const breath = Math.sin(seconds * 1.45 + walker.index * 1.7) * 0.22;
       return { x, y, facing: 1, phase: 0, legLeft: 0, legRight: 0, kneeLeft: 0,
@@ -83,6 +85,58 @@
       legLeft: leg,
       legRight: -leg,
       // Knees only fold backwards (positive SVG rotation) during the forward swing.
+      kneeLeft: Math.max(0, cos) * gait.kneeBend * amplitude,
+      kneeRight: Math.max(0, -cos) * gait.kneeBend * amplitude,
+      armLeft: arm,
+      armRight: -arm,
+      bob: gait.bounce * (Math.abs(cos) - 1) * amplitude,
+      roll: -sin * gait.roll * amplitude,
+    };
+  }
+
+  function samplePath(walker, seconds, gait) {
+    const points = [];
+    for (let i = 0; i < walker.route.length; i += 2) points.push([walker.route[i], walker.route[i + 1]]);
+    const [x, y] = points[0];
+    if (!walker.active) {
+      const breath = Math.sin(seconds * 1.45 + walker.index * 1.7) * 0.22;
+      return { x, y, facing: 1, phase: 0, legLeft: 0, legRight: 0, kneeLeft: 0,
+        kneeRight: 0, armLeft: 0, armRight: 0, bob: breath, roll: 0 };
+    }
+    const lengths = [];
+    let total = 0, direction = 1, horizontalSeen = false;
+    for (let i = 1; i < points.length; i++) {
+      const dx = points[i][0] - points[i - 1][0];
+      const length = Math.hypot(dx, points[i][1] - points[i - 1][1]);
+      lengths.push(length); total += length;
+      if (!horizontalSeen && Math.abs(dx) > 0.01) {
+        direction = dx < 0 ? -1 : 1; horizontalSeen = true;
+      }
+    }
+    if (!(total > 0)) return { x, y, facing: 1, phase: 0, legLeft: 0, legRight: 0,
+      kneeLeft: 0, kneeRight: 0, armLeft: 0, armRight: 0, bob: 0, roll: 0 };
+    const duration = 3 + (walker.index % 4);
+    const t = seconds / duration + walker.index * 2.35;
+    const progress = 0.5 + 0.48 * Math.sin(t);
+    let remaining = progress * total, segment = 0;
+    while (segment < lengths.length - 1 && remaining > lengths[segment]) {
+      remaining -= lengths[segment]; segment++;
+    }
+    const local = lengths[segment] ? Math.min(1, Math.max(0, remaining / lengths[segment])) : 0;
+    const from = points[segment], to = points[segment + 1];
+    const px = from[0] + (to[0] - from[0]) * local, py = from[1] + (to[1] - from[1]) * local;
+    const phase = progress * total / gait.stride * TAU * gait.cadence;
+    const amplitude = Math.min(1, Math.abs(Math.cos(t)) * 2.4);
+    const sin = Math.sin(phase), cos = Math.cos(phase);
+    const leg = -sin * gait.legSwing * amplitude;
+    const arm = -leg / gait.legSwing * gait.armSwing;
+    return {
+      x: px,
+      y: py,
+      facing: direction * (Math.cos(t) < 0 ? -1 : 1),
+      phase,
+      legLeft: leg,
+      legRight: -leg,
       kneeLeft: Math.max(0, cos) * gait.kneeBend * amplitude,
       kneeRight: Math.max(0, -cos) * gait.kneeBend * amplitude,
       armLeft: arm,

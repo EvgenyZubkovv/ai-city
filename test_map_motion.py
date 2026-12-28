@@ -74,6 +74,34 @@ assert(largestCustom > 30 && largestCustom <= 37 + 1e-9);
 assert.throws(() => M.registerGait("", {legSwing: 20}), TypeError);
 assert.throws(() => M.registerGait("x", {notAPose: 1}), TypeError);
 assert.throws(() => M.registerGait("x", {stride: 0}), RangeError);
+
+// Roads may have corners and waypoints. A polyline walker still stays on the
+// polyline, uses the same distance-driven gait and owns its route copy.
+const path = [0, 0, 30, 0, 30, 40, 70, 40];
+const pathWalker = M.createWalker({route: path, index: 1, active: true, role: "farmer"});
+assert.notEqual(pathWalker.route, path);
+assert.deepEqual(pathWalker.route, path);
+assert.throws(() => M.createWalker({route: [0, 0, 10, 10, 20]}), TypeError);
+assert.throws(() => M.createWalker({route: [0, 0, 10, Infinity]}), TypeError);
+const usedSegments = new Set();
+let farthest = 0;
+for (let i = 0; i <= 900; i++) {
+  const pose = M.sampleWalker(pathWalker, i * .01);
+  let near = Infinity, segment = -1;
+  for (let s = 0; s < path.length - 2; s += 2) {
+    const ax = path[s], ay = path[s + 1], bx = path[s + 2], by = path[s + 3];
+    const dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((pose.x - ax) * dx + (pose.y - ay) * dy) / (dx * dx + dy * dy)));
+    const d = Math.hypot(pose.x - (ax + dx * t), pose.y - (ay + dy * t));
+    if (d < near) { near = d; segment = s / 2; }
+  }
+  farthest = Math.max(farthest, near);
+  usedSegments.add(segment);
+  assert(Math.abs(pose.facing) === 1);
+  assert(pose.kneeLeft >= 0 && pose.kneeRight >= 0);
+}
+assert(farthest < 1e-6, "walker stays exactly on the route polyline");
+assert.deepEqual([...usedSegments].sort(), [0, 1, 2], "walker visits every waypoint segment");
 """
         done = subprocess.run(
             ["node", "-e", script, str(motion)],
