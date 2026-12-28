@@ -4,12 +4,13 @@ from copy import deepcopy
 import re
 
 import future
+import media
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
 from science import RESEARCH
 
-ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}"
+ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}"
 
 
 def valid(s, plan):
@@ -19,6 +20,8 @@ def valid(s, plan):
     verb, *args = plan.split()
     if verb == "work":
         return True
+    if verb == "air":
+        return s.get("media", {}).get("version") == 1
     if verb in ("join", "study"):
         return args[0] in s["jobs"]
     if verb == "research":
@@ -105,8 +108,8 @@ class Projection:
 
 def forecast(s, order, resolve):
     """Play both horizons on one private copy, never through accept, advance or the clock."""
-    # The last report is sufficient for rules that consult the preceding shift.
-    sim = deepcopy(dict(s, news=[], history=s["history"][-1:], planning=dict(current={}, next={})))
+    # The most recent six shifts also cover the verified votes used by a talk show.
+    sim = deepcopy(dict(s, news=[], history=s["history"][-6:], planning=dict(current={}, next={})))
     result = {}
     for horizon in ("current", "next"):
         plans = s["planning"][horizon]

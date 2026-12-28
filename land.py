@@ -143,6 +143,9 @@ def refresh(s):
             f["plot"] = min(available)
             available.remove(f["plot"])
         template = "office" if f["role"] == "teacher" else "workshop"
-        buildings["firm-" + key] = dict(plot=f["plot"], firm=key, name=key,
+        kind = s.get("media", {}).get("roles", {}).get(f["role"])
+        template = {"producer": "television", "soundproducer": "studio", "luthier": "instruments"}.get(kind, template)
+        name = s.get("media", {}).get("channels", {}).get(key, {}).get("name", key)
+        buildings["firm-" + key] = dict(plot=f["plot"], firm=key, name=name,
                                         template=template, level=f["size"] - 2)
     s["land"] = dict(plots=plots, buildings=buildings, current=current_project(s)["id"])

@@ -35,6 +35,9 @@ def design(role, name, specialty=None):
             "scientist": ("Университет", "university", {"wood": 4, "energy": 2}),
             "researcher": ("Лаборатория", "lab", {"wood": 2, "energy": 3}),
             "inventor": ("Исследовательский центр", "institute", {"metal": 1, "energy": 3}),
+            "producer": ("Телецентр", "television", {"metal": 2, "chips": 1, "energy": 2}),
+            "luthier": ("Мастерская инструментов", "instruments", {"wood": 3, "tools": 1, "energy": 1}),
+            "soundproducer": ("Студия звукозаписи", "studio", {"metal": 1, "chips": 1, "energy": 2}),
         }[specialty]
     return dict(name=label, template=art, coastal=role == "fisher", stages=[
         dict(name="Фундамент", cost={"wood": 3, "energy": 1}),
@@ -45,8 +48,13 @@ def design(role, name, specialty=None):
 
 def configure(s):
     s.setdefault("initiatives", {})
-    roles = s.get("science", {}).get("roles", {})
+    roles = {**s.get("science", {}).get("roles", {}), **s.get("media", {}).get("roles", {})}
     plans = {k: design(k, v, roles.get(k)) for k, v in s["jobs"].items()}
+    for role, kind in roles.items():
+        if role in plans and kind in ("soundproducer", "luthier"):
+            rec = s["recipes"][role]
+            plans[role]["service"] = dict(kind="make", inputs=rec["inputs"].copy(),
+                                          outputs=rec["outputs"].copy(), pay=facilities.PAY)
     s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK, voting=voting.RULES.copy(),
                              sites=land.project_sites(s), plans=plans, services=facilities.catalog(s, plans))
 

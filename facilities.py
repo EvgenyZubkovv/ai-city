@@ -9,7 +9,8 @@ UNIT = rf"{CODE}:[1-8]"
 INPUTS = rf"{UNIT}(?:,{UNIT}){{0,2}}"
 OUTPUTS = rf"{UNIT}(?:,{UNIT})?"
 OPERATIONS = rf"trade {PLOT_CODE} {CODE} {CODE}|operate {PLOT_CODE}"
-VALUES = dict(food=1, wood=2, energy=2, ore=2, quartz=2, metal=3, silicon=3, tools=3, chips=6)
+VALUES = dict(food=1, wood=2, energy=2, ore=2, quartz=2, metal=3, silicon=3, tools=3, chips=6,
+              instruments=5, music=4)
 PAY = 2
 
 

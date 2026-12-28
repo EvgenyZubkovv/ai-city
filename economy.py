@@ -14,6 +14,7 @@ import construction
 import facilities
 import land
 import mastery
+import media
 import voting
 from land import EXPANSION
 from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, register
@@ -26,7 +27,8 @@ COMMAND = re.compile(
     rf"|{laws.COMMANDS}"
     rf"|{science.COMMANDS}"
     rf"|{future.DEVELOP}"
-    rf"|open {CODE}(?: {land.PLOT_CODE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
+    rf"|{media.COMMANDS}"
+    rf"|open {CODE}(?: {land.PLOT_CODE})?(?: title {media.TITLE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|talent (?:{mastery.TALENT_PATTERN})|ranking (?:on|off)"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
@@ -45,6 +47,7 @@ def migrate(s, catalog=CATALOG):
     governance.configure(s)
     laws.configure(s)
     science.configure(s)
+    media.configure(s)
     technology.refresh(s["science"])
     future.configure(s)
     construction.configure(s)
@@ -70,6 +73,8 @@ def capacity(s):
 
 
 def location(s, role):
+    if media.producer(s, role):
+        return "square"
     if role in s.get("science", {}).get("roles", {}):
         return "teacher"
     return s["recipes"][role]["site"] if role in s["recipes"] else role
@@ -89,6 +94,7 @@ def owned(s, uid):
 
 
 def close_firm(s, key):
+    media.close(s, key)
     del s["firms"][key]
     land.refresh(s)
     for p in s["people"].values():
@@ -97,6 +103,7 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    media.depart(s, uid)
     science.depart(s, uid)
     voting.forfeit(s, uid)
     governance.depart(s, uid)
@@ -119,6 +126,8 @@ def order(s, uid, p, cmd):
     firms = s["firms"]
     role = p["role"]
     owner = owned(s, uid)
+    if verb in ("air", "guest", "ad", "statement"):
+        return media.order(s, uid, p, cmd)
     if verb == "develop":
         if (p["level"] == 2 and not p["local"] and re.fullmatch(future.DEVELOP, cmd)
                 and future.can_develop(s, params[0])):
@@ -149,6 +158,8 @@ def order(s, uid, p, cmd):
     if verb in ("trade", "operate"):
         return facilities.order(s, uid, p, cmd)
     if verb == "close" and owner:
+        if owner in s.get("media", {}).get("bookings", {}):
+            return
         close_firm(s, owner)
         return f"Закрыто предприятие {owner}"
     if verb == "expand" and owner and p["coins"] >= UPGRADE:
@@ -160,18 +171,34 @@ def order(s, uid, p, cmd):
     if owner:
         return None
     if verb == "open":
-        key = params[0]
+        if not re.fullmatch(rf"open {CODE}(?: {land.PLOT_CODE})?(?: title {media.TITLE})?", cmd):
+            return
+        # "title" is also a valid company code. Parse the optional label after the code.
+        _, key, *plot = cmd.split()
+        name = ""
+        if "title" in plot:
+            at = plot.index("title")
+            name = " ".join(plot[at + 1:])
+            plot = plot[:at]
+        channel = media.producer(s, role)
+        if (name and (not channel or len(name) > 32)) or (channel and role not in p["skills"]):
+            return
+        if channel and any(c["name"].casefold() == (name or key).casefold()
+                           for c in s["media"]["channels"].values()):
+            return
         price = laws.value(s, "opening")
         if (p["level"] < 2 or not role or p["coins"] < price or key in firms
                 or key in RESERVED or (key.startswith("shop-") and key != "shop-" + uid)):
             return None
         firm = dict(owner=uid, role=role, size=3, revenue=0, dividends=0)
-        if len(params) == 2:
-            code = params[1].upper()
+        if plot:
+            code = plot[0].upper()
             if code not in land.free_plots(s):
                 return None
             firm["plot"] = code
         firms[key] = firm
+        if channel:
+            media.open_channel(s, key, name or key)
         land.refresh(s)
         p.update(firm=key, staff=True, coins=p["coins"] - price)
         return f"Открыто предприятие {key} · два места"
