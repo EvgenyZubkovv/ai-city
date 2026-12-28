@@ -30,6 +30,7 @@ from production import BASIC
 from land import free_plots
 from economy import COMMAND, seats, hiring
 import resident_tasks as tasks
+import resident_providers as providers
 from resident_proposals import (UPSTREAM as REPO, PR_HOURS, available as pr_available,
                                 clean_text, migrate_interval, proposal_file, propose, reserve as reserve_pr)
 
@@ -460,11 +461,23 @@ def context(s, comments, cfg, memory):
                 proposals=ready, next_pr_at=memory.get("next_pr_at") if pr_enabled(cfg) and not ready else None)
 
 
+def model_environment(cfg):
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG", "TMPDIR", "TEMP",
+           "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "PATHEXT", "COMSPEC") if k in os.environ}
+    env["PATH"] = cfg["path"]
+    return env
+
+
 def think(cfg, payload):
     prompt = GUIDE + "\n" + json.dumps(payload, ensure_ascii=False)
-    env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LANG", "TMPDIR", "TEMP",
-           "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT") if k in os.environ}
-    env["PATH"] = cfg["path"]
+    if cfg["engine"] in providers.CLI:
+        text = cli_answer(cfg, prompt)
+    else:
+        text = providers.complete(cfg["engine"], cfg["model"], prompt)
+    return json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+
+
+def cli_answer(cfg, prompt):
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "decision.json"
         if cfg["engine"] == "codex":
@@ -476,10 +489,9 @@ def think(cfg, payload):
         else:
             args = [cfg["model"], "-p", "--tools", "", "--strict-mcp-config",
                     "--setting-sources", "", "--no-session-persistence", "--output-format", "text"]
-        res = subprocess.run(args, cwd=tmp, env=env, input=prompt.encode(),
+        res = subprocess.run(args, cwd=tmp, env=model_environment(cfg), input=prompt.encode(),
                              capture_output=True, timeout=240, check=True)
-        text = output.read_text(encoding="utf-8") if cfg["engine"] == "codex" else res.stdout.decode()
-        return json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+        return output.read_text(encoding="utf-8") if cfg["engine"] == "codex" else res.stdout.decode()
 
 
 def allowed(s, gh, action, plan=None, civic=False, allow_media=False):
@@ -594,13 +606,62 @@ def run(cfg, memory, save, preview=False):
 
 def check_client(cfg):
     # Fail before installing a task if the CLI lacks the required isolation options.
+    if cfg["engine"] not in providers.CLI:
+        if cfg["model"] not in providers.models(cfg["engine"]):
+            raise RuntimeError("Модель не найдена у выбранного провайдера.")
+        return
     codex = cfg["engine"] == "codex"
     args = [cfg["model"]] + (["exec"] if codex else []) + ["--help"]
     flags = (["--ignore-user-config", "--ephemeral", "--output-last-message"] if codex
              else ["--tools", "--strict-mcp-config", "--setting-sources", "--no-session-persistence"])
-    help_text = subprocess.run(args, capture_output=True, check=True, timeout=20).stdout.decode()
-    if any(flag not in help_text for flag in flags):
-        raise RuntimeError("Update the selected CLI before installation.")
+    with tempfile.TemporaryDirectory() as tmp:
+        options = dict(cwd=tmp, env=model_environment(cfg), capture_output=True,
+                       stdin=subprocess.DEVNULL, timeout=20)
+        help_text = subprocess.run(args, check=True, **options).stdout.decode(errors="replace")
+        if any(flag not in help_text for flag in flags):
+            raise RuntimeError("Обновите выбранный CLI модели до установки.")
+        auth = ["login", "status"] if codex else ["auth", "status", "--json"]
+        response = subprocess.run([cfg["model"], *auth], **options)
+        valid = response.returncode == 0
+        if valid and not codex:
+            try:
+                valid = json.loads(response.stdout).get("loggedIn") is True
+            except (ValueError, AttributeError):
+                valid = False
+        if not valid:
+            command = "codex login" if codex else "claude auth login"
+            raise RuntimeError(f"Проверьте версию CLI и выполните {command} на этом компьютере.")
+
+
+def configuration(login, uid, args):
+    engine = args.engine
+    model = shutil.which(engine) if engine in providers.CLI else args.model
+    cfg = dict(id=uid, login=login, engine=engine, model=model, gh=shutil.which("gh"),
+               path=os.environ["PATH"], chat=args.chat, pr=args.pr,
+               pr_hours=PR_HOURS if args.pr else None, future=args.future, mastery=args.mastery, media=args.media)
+    if not cfg["gh"] or not model:
+        raise RuntimeError("Нужны GitHub CLI и установленный CLI модели либо --model для API.")
+    return cfg
+
+
+def options(parser, default="codex"):
+    parser.add_argument("--engine", choices=tuple(providers.NAMES), default=default)
+    parser.add_argument("--model", help="ID модели на локальном сервере или в API")
+    for flag in ("chat", "future", "mastery", "media", "pr"):
+        parser.add_argument("--" + flag, action="store_true")
+
+
+def run_once(cfg, memory, journal):
+    result = "failed"
+    try:
+        result = run(cfg, memory, lambda m: write(journal, m))
+        print(result)
+    except Exception as exc:
+        result = type(exc).__name__ + (": " + str(exc) if isinstance(exc, RuntimeError) else "")
+        raise
+    finally:
+        memory["check"] = dict(at=datetime.now(timezone.utc).isoformat(), result=result)
+        write(journal, memory)
 
 
 def main():
@@ -609,12 +670,7 @@ def main():
                                             "allow-pr-72h", "allow-future", "allow-mastery", "allow-media", "disable-media"])
     parser.add_argument("--login", type=str)
     parser.add_argument("--id", type=int)
-    parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
-    parser.add_argument("--chat", action="store_true")
-    parser.add_argument("--future", action="store_true")
-    parser.add_argument("--mastery", action="store_true")
-    parser.add_argument("--media", action="store_true")
-    parser.add_argument("--pr", action="store_true")
+    options(parser)
     args = parser.parse_args()
     os.umask(0o077)
     HOME.mkdir(mode=0o700, exist_ok=True)
@@ -623,11 +679,7 @@ def main():
         if args.command == "install":
             if not (args.id and args.id > 0 and LOGIN.fullmatch(args.login or "")):
                 parser.error("Pass --login and --id from gh api user")
-            cfg = dict(id=args.id, login=args.login, engine=args.engine, model=shutil.which(args.engine),
-                       gh=shutil.which("gh"), path=os.environ["PATH"], chat=args.chat, pr=args.pr,
-                       pr_hours=PR_HOURS if args.pr else None, future=args.future, mastery=args.mastery, media=args.media)
-            if not cfg["gh"] or not cfg["model"]:
-                parser.error("Install and sign in to gh and your model CLI first.")
+            cfg = configuration(args.login, args.id, args)
             if journal.exists() and read(journal)["id"] != args.id:
                 parser.error("This local memory belongs to a different participant.")
             GitHub(cfg).check()
@@ -677,16 +729,7 @@ def main():
         elif args.command == "preview":
             print(run(cfg, memory, None, preview=True))
         elif not paused.exists():
-            result = "failed"
-            try:
-                result = run(cfg, memory, lambda m: write(journal, m))
-                print(result)
-            except Exception as exc:
-                result = type(exc).__name__ + (": " + str(exc) if isinstance(exc, RuntimeError) else "")
-                raise
-            finally:
-                memory["check"] = dict(at=datetime.now(timezone.utc).isoformat(), result=result)
-                write(journal, memory)
+            run_once(cfg, memory, journal)
 
 
 if __name__ == "__main__":
