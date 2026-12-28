@@ -64,6 +64,8 @@ function residentProfile(id, p) {
   const talents = Object.entries(p.talents || {}).filter(([, n]) => n > 0);
   const titles = masteryTitles(id);
   const place = target(p);
+  const home = s.workplaces?.assignments[id] || place;
+  const visiting = home !== place;
   const progress = profile ? `<div class="bar-title"><b>${xp} XP</b>
     <span>До уровня ${level + 1} · ${profile.target - xp} XP</span></div>
     <div class="progress"><i style="width:${100 * (xp - profile.start) / (profile.target - profile.start)}%"></i></div>`
@@ -79,12 +81,17 @@ function residentProfile(id, p) {
     ${level ? `<div class="master-xp">${progress}
       <div>Свободные баллы · ${Number(p.talent_points || 0)} · Серия ${Number(p.streak || 0)}</div></div>` : ""}
     <p>${escapeText(p.detail || "")} · Монеты ${Number(p.coins)}</p>
+    ${visiting ? '<span class="sub">Участок текущего задания</span>' :
+      campFor(place) ? '<span class="sub">Временная площадка</span>' : ""}
     <button class="secondary" data-site="${escapeText(place)}">${siteName(place)} →</button>
+    ${visiting ? `<span class="sub">${campFor(home) ? "Временная площадка" : "Место работы"}</span>
+      <button class="secondary" data-site="${escapeText(home)}">${siteName(home)} →</button>` : ""}
     ${p.firm && !s.firms[p.firm].plot ? `<button class="secondary" data-firm="${escapeText(p.firm)}">${escapeText(p.firm)} →</button>` : ""}
     ${level && profile ? `<details data-mastery="talents"><summary>Таланты · ${talents.length}</summary>
       ${talents.map(([code, n]) => talentCard(p, profile, code, n)).join("")}
       <p>Один ранг стоит балл и занимает ход. Выбор постоянный. Баллы можно копить.</p></details>` : ""}
     ${titles.length ? `<details data-mastery="titles"><summary>Титулы · ${titles.length}</summary>
+      ${s.mastery?.first_bonus_cap ? `<p class="sub">По текущим правилам за все городские первенства вместе можно получить до ${Number(s.mastery.first_bonus_cap)} XP за смену. Каждый титул сохраняется.</p>` : ""}
       ${titles.map(t => `<p>${escapeText(t.title)} · смена ${Number(t.turn)}</p>`).join("")}</details>` : ""}
     ${p.skills?.length ? `<details data-mastery="skills"><summary>Квалификации · ${p.skills.length}</summary>
       <p>${p.skills.map(k => escapeText(s.jobs[k])).join(", ")}</p></details>` : ""}

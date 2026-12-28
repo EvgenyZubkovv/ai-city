@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+import workplaces
+
 PLAN = Path(__file__).parent / "docs" / "island.json"
 PLOT_CODE = r"[A-Za-z][1-9][0-9]?"
 SERVICES = ("farmer", "fisher", "forester", "engineer", "builder", "teacher")
@@ -143,9 +145,12 @@ def refresh(s):
             f["plot"] = min(available)
             available.remove(f["plot"])
         template = "office" if f["role"] == "teacher" else "workshop"
+        if f["role"] in workplaces.PROFILES:
+            template = workplaces.PROFILES[f["role"]][1]
         kind = s.get("media", {}).get("roles", {}).get(f["role"])
         template = {"producer": "television", "soundproducer": "studio", "luthier": "instruments"}.get(kind, template)
         name = s.get("media", {}).get("channels", {}).get(key, {}).get("name", key)
         buildings["firm-" + key] = dict(plot=f["plot"], firm=key, name=name,
                                         template=template, level=f["size"] - 2)
     s["land"] = dict(plots=plots, buildings=buildings, current=current_project(s)["id"])
+    workplaces.publish(s)

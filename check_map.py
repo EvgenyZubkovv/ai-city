@@ -724,9 +724,11 @@ def check_mastery(browser, width, screenshots=None):
     refresh()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("['feed', 'detail'].every(k => $(k).scrollWidth <= $(k).clientWidth)")
-    plot = page.evaluate('s.land.buildings[document.querySelector("#detail [data-site]").dataset.site].plot')
+    assert page.get_attribute("#detail [data-site]", "data-site") == "camp-bakery"
     page.click("#detail [data-site]")
-    assert page.evaluate("display") == ["plot", plot]
+    assert page.evaluate("display") == ["site", "camp-bakery"]
+    assert "Походная пекарня" in page.inner_text("#detail")
+    assert page.locator('#detail [data-id="1"]').count() == 1
     page.keyboard.press("Escape")
     p["ranked"] = False
     mastery.publish(state)

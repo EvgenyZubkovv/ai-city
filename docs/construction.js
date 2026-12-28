@@ -14,7 +14,21 @@ function renderProjects() {
   $("vote-count").textContent = count;
   $("council").classList.toggle("has-votes", count > 0);
   $("project-count").textContent = Object.keys(s.initiatives).length;
-  // Fill the original municipal seats first. Extra seats use the new buildings.
+  if (s.workplaces) {
+    for (const [uid, site] of Object.entries(s.workplaces.assignments)) {
+      if (s.people[uid] && (s.land.buildings[site] || campFor(site))) projectTargets.set(s.people[uid], site);
+    }
+  } else legacyPosts();
+  // A trip to a site for the current action takes priority over a home workplace.
+  for (const worker of Object.values(s.people)) {
+    const [verb, first, second] = worker.action.replace(/^fund /, "").split(" ");
+    const code = ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
+    const plot = lots[code?.toUpperCase()];
+    if (plot?.project) projectTargets.set(worker, plot.id);
+  }
+}
+
+function legacyPosts() {
   const posts = new Map();
   for (const plot of Object.values(lots)) {
     const p = plot.project;
@@ -27,12 +41,42 @@ function renderProjects() {
       .sort((a, b) => b.local - a.local)
       .slice(limit(role) - ids.length).forEach((worker, i) => projectTargets.set(worker, ids[i]));
   }
-  for (const worker of Object.values(s.people)) {
-    const [verb, first, second] = worker.action.replace(/^fund /, "").split(" ");
-    const code = ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
-    const plot = lots[code?.toUpperCase()];
-    if (plot?.project) projectTargets.set(worker, plot.id);
-  }
+}
+
+function workersAt(site) {
+  return Object.keys(s.people).filter(uid => target(s.people[uid]) === site);
+}
+
+function campDetails(id) {
+  const roles = Object.keys(s.jobs).filter(role => workplace(role) === id);
+  const workers = workersAt(id);
+  return `<span class="eyebrow">Временная площадка</span><h2>${siteName(id)}</h2>
+    <div class="plan">${previewArt(campFor(id))}<p>Общая площадка без отдельного участка. После завершения стройки специалисты перейдут в своё здание.</p></div>
+    ${workers.map(row).join("")}
+    ${roles.length ? '<p class="sub">Профессии и проекты</p>' : '<p>Специалисты уже переехали.</p>'}
+    ${roles.map(role => `<button class="secondary" data-role="${escapeText(role)}">${escapeText(s.jobs[role])} →</button>`).join("")}`;
+}
+
+function workplaceCard(role) {
+  const info = s.workplaces?.roles[role];
+  if (!info || !s.construction) return "";
+  const {site, ready, pending, temporary, proposal} = info;
+  const links = [...ready, ...pending].map(code => {
+    const p = s.initiatives[code];
+    const state = p.completed ? "Открыто" : awaitingDecision(p) ? "Голосование" : `${p.progress} / ${totalWork(p)}`;
+    return `<button class="secondary" data-plot="${escapeText(code)}">${escapeText(p.name)} · ${code} · ${state} →</button>`;
+  }).join("");
+  const plan = s.construction.plans[role];
+  return `<div class="workplace-card">
+    <span class="sub">${temporary ? "Временная площадка" : "Городские рабочие места"}</span>
+    ${site.startsWith("site-") ? "" : `<button class="secondary" data-site="${escapeText(site)}">${siteName(site)} →</button>`}
+    ${links}
+    ${proposal ? `<div class="plan">${previewArt(plan)}<div><b>${escapeText(plan.name)}</b>
+      <span class="sub">+1 место · залог ${s.construction.fee} мон.</span></div></div>
+      <code class="project-command">${escapeText(proposal)}</code>
+      <p>Пример хода для свободного участка. Житель с дипломом может предложить проект на голосование.</p>` :
+      temporary && !pending.length ? "<p>Свободных участков для строительства пока нет.</p>" : ""}
+  </div>`;
 }
 
 function siteMarker(attrs, code, width) {
@@ -104,7 +148,7 @@ function projectList() {
         ${s.governance?.mayor?.priority === code ? '<small class="grant-label">Приоритет мэрии</small>' : ""}
         ${projectBar(p)}</div></button>`;
   }).join("");
-  const examples = ["fisher", "engineer", "chipmaker"].filter(k => rules.plans[k]).map(k => {
+  const examples = ["fisher", "miner", "baker", "engineer", "chipmaker"].filter(k => rules.plans[k]).map(k => {
     const plan = rules.plans[k];
     return `<button class="project-card example" data-role="${k}">${previewArt(plan)}
       <div><b>${escapeText(plan.name)}</b><span class="sub">+1 место · ${escapeText(s.jobs[k])}</span></div></button>`;
@@ -167,6 +211,7 @@ function initiativeDetails(plot) {
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
     ${fundingDetails(p)}
+    ${p.completed ? workersAt(plot.id).map(row).join("") : ""}
     ${s.governance?.mayor?.priority === code ? '<button class="secondary" data-hall>Приоритет мэрии →</button>' : ""}
     ${serviceDetails(code, p)}
     ${!p.service && s.science?.roles[p.role] ? "<p>Первое профильное здание даёт +1 к выпуску знаний за работу со следующей смены.</p>" + scienceLink() : ""}
@@ -176,5 +221,5 @@ function initiativeDetails(plot) {
     <p>${note}</p>
     ${p.completed ? "" : `<code class="project-command">build ${code}</code>`}
     <button class="secondary" data-role="${escapeText(p.role)}">${escapeText(s.jobs[p.role])} · вакансии →</button>
-    ${Object.keys(s.people).filter(id => target(s.people[id]) === plot.id).map(row).join("")}`;
+    ${p.completed ? "" : workersAt(plot.id).map(row).join("")}`;
 }

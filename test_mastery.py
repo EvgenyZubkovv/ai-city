@@ -100,7 +100,7 @@ class MasteryTest(unittest.TestCase):
         self.send(99, "join baker")
         p = self.s["people"]["99"]
         self.close()
-        self.assertEqual((p["xp"], p["coins"], p["mastery_level"]), (18, 3, 1))
+        self.assertEqual((p["xp"], p["coins"], p["mastery_level"]), (13, 3, 1))
         self.assertEqual(self.s["mastery_firsts"]["diploma:baker"]["uid"], "99")
         self.assertEqual(self.s["mastery_firsts"]["product:food"]["uid"], "99")
 
@@ -326,7 +326,7 @@ class MasteryTest(unittest.TestCase):
         event = self.close()
         self.assertIn("miller", p["skills"])
         self.assertEqual(event["mastery"]["1"]["sources"],
-                         {"production": 2, "create_profession": 10, "diploma": 3, "first_achievement": 10})
+                         {"production": 2, "create_profession": 10, "diploma": 3, "first_achievement": 5})
         self.assertEqual(self.s["mastery_firsts"]["creator"]["uid"], "1")
         self.assertEqual(self.s["mastery_firsts"]["diploma:miller"]["uid"], "1")
 
@@ -517,7 +517,7 @@ class MasteryTest(unittest.TestCase):
                 self.close()
                 for key in ("product:food", "diploma:baker", "level:2"):
                     self.assertEqual(self.s["mastery_firsts"][key]["uid"], "2")
-                self.assertEqual(self.s["people"]["2"]["xp"], 41)
+                self.assertEqual(self.s["people"]["2"]["xp"], 36)
                 self.send(2, "leave")
                 self.assertEqual(self.s["mastery_firsts"]["product:food"]["uid"], "2")
 

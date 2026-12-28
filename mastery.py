@@ -18,6 +18,7 @@ TALENTS = dict(
 TALENT_CODES = tuple(TALENTS)
 TALENT_PATTERN = "|".join(TALENT_CODES)
 INCOME_KINDS = frozenset(("work", "production", "trade", "construction"))
+FIRST_BONUS_CAP = 5
 
 
 def need(level):
@@ -105,7 +106,7 @@ def profile(p):
 def publish(s):
     """Serve the exact thresholds and rates used by the engine to all clients."""
     update_crown(s)
-    s["mastery"] = dict(version=1, unit=UNIT, talents={
+    s["mastery"] = dict(version=1, unit=UNIT, first_bonus_cap=FIRST_BONUS_CAP, talents={
         code: dict(name=name, step=step, effect=EFFECTS[code])
         for code, (name, step) in TALENTS.items()
     }, profiles={uid: profile(p) for uid, p in s["people"].items() if not p.get("local")})
@@ -328,13 +329,11 @@ def finish(s, turn, actions):
         p = s["people"].get(uid)
         if not p or p.get("local"):
             continue
-        first_bonus = 0
         for key in event.get("first", []):
             if key not in s["mastery_firsts"]:
                 s["mastery_firsts"][key] = {"uid": uid, "turn": turn, "title": first_title(s, key)}
-                first_bonus += 5
-        if first_bonus:
-            sources[uid]["first_achievement"] += first_bonus
+                # All firsts retain their titles. The XP bonus belongs to the resident's shift.
+                sources[uid]["first_achievement"] = FIRST_BONUS_CAP
         if amount:
             sources[uid][kind] += amount
             if event.get("active"):

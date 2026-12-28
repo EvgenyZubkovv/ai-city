@@ -99,6 +99,17 @@ function renderLand() {
     if (tag) markers.push(T(x, y, `<g data-plot="${code}" class="poi ${plot.project ? "project-label" : "land-label"}" aria-hidden="true">${tag}</g>`));
     structures.push(T(x, y, `<g ${attrs} class="poi"><title>${label}</title>${ground}${art}</g>`));
   }
+  for (const [id, camp] of Object.entries(s.workplaces?.temporary || {})) {
+    const workers = workersAt(id);
+    if (!workers.length || ![camp.x, camp.y, camp.width].every(Number.isFinite)) continue;
+    const label = `${siteName(id)} · временная площадка · жителей ${workers.length}`;
+    const attrs = `data-site="${escapeText(id)}" class="poi temporary-site"`;
+    structures.push(T(camp.x, camp.y, `<g ${attrs} role="button" tabindex="0" aria-label="${label}">
+      <title>${label}</title>${P(diamond(camp.width), "none", 'class="outline"')}
+      ${T(0, 0, buildingArt(camp.template), camp.width / 100)}</g>`));
+    const offset = {oven: -24, industrial: 20, craft: -24, fieldstudio: 46, prospecting: 28};
+    markers.push(T(camp.x, camp.y, `<g ${attrs} aria-hidden="true">${T(offset[camp.template] || 0, -50, marker(0, camp.name, "#bf721e"), .81)}</g>`));
+  }
   $("buildings").innerHTML = structures.join("");
   $("markers").innerHTML = markers.join("");
   $("parcels").innerHTML = parcels.join("");
