@@ -1,6 +1,6 @@
 {
   "turn": 24,
-  "revision": 82,
+  "revision": 83,
   "opened": "2026-12-28T08:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -261,10 +261,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 23,
-      "action": "",
+      "last": 24,
+      "action": "work",
       "coins": 38,
-      "detail": "энергия −1, еда +4",
+      "detail": "Работа",
       "firm": "",
       "skills": [
         "baker"
@@ -286,6 +286,12 @@
     }
   },
   "news": [
+    {
+      "turn": 24,
+      "text": "Igaresha · Работа · Пекарь",
+      "uid": "112909265",
+      "site": "farmer"
+    },
     {
       "turn": 23,
       "text": "Готов новый объект · Зимний сад",
@@ -648,15 +654,11 @@
       "text": "Igaresha · S-1 · исследование +1 · из запаса знаний 0",
       "uid": "112909265",
       "site": "teacher"
-    },
-    {
-      "turn": 18,
-      "text": "S-1 · Точный раскрой · Прогресс 10/12",
-      "uid": "",
-      "site": "teacher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8143617391
+  },
   "history": [
     {
       "turn": 1,
@@ -3249,7 +3251,9 @@
       "112909265": "work",
       "116307698": "work"
     },
-    "next": {},
+    "next": {
+      "112909265": "work"
+    },
     "forecast": {
       "current": {
         "turn": 24,
@@ -3302,7 +3306,7 @@
           "112909265": {
             "action": "work",
             "role": "baker",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "energy": 1
             }
@@ -3332,18 +3336,18 @@
           "tools": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
-          "food": 6,
+          "food": 10,
           "wood": 6,
           "energy": 12,
           "ore": 0,
@@ -3354,9 +3358,9 @@
           "tools": 0
         },
         "end": {
-          "food": 107,
+          "food": 110,
           "wood": 28,
-          "energy": 87,
+          "energy": 85,
           "ore": 0,
           "quartz": 0,
           "silicon": 0,
@@ -3365,7 +3369,16 @@
           "tools": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "work",
+            "role": "baker",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
