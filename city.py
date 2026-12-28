@@ -7,9 +7,11 @@ import sys
 
 STATE = Path(".world/state.json")
 BOARD = STATE.with_name("CITY.md")
-PERIOD = dt.timedelta(hours=6)
+PERIOD = dt.timedelta(hours=4)
+OLD_PERIOD = dt.timedelta(hours=6)
 MIN_SHIFT = dt.timedelta(hours=1)
-ANCHOR = dt.datetime(1970, 1, 1, 0, 17, tzinfo=dt.timezone.utc)
+ANCHOR = dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)
+OLD_ANCHOR = ANCHOR.replace(minute=17)
 JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
@@ -17,17 +19,21 @@ if __name__ == "__main__":
 import governance
 import laws
 import planning
+import science
+import technology
+import future
 import market
 import treasury
 import construction
 import facilities
+import mastery
 import voting
 from land import PROJECTS, current_project, free_plots, refresh
 from production import GATHERING, describe, flows, make, record_delivery
 from economy import (COMMAND, capacity, hiring, location, migrate,
                      order, pay, qualify, release, seats)
 
-PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ")
+PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate ", "invent ", "research ", "develop ")
 
 
 def log(s, text, uid="", site="square", plot=None):
@@ -42,9 +48,10 @@ def log(s, text, uid="", site="square", plot=None):
 
 
 def person(name, role, local=False, level=2, staff=True):
-    return dict(name=name, role=role, level=level, staff=staff, local=local,
-                last=0, action="", coins=0, detail="На месте", firm="",
-                skills=[role] if role and level == 2 else [])
+    return mastery.init_person(dict(
+        name=name, role=role, level=level, staff=staff, local=local,
+        last=0, action="", coins=0, detail="На месте", firm="",
+        skills=[role] if role and level == 2 else []))
 
 
 def new_city():
@@ -83,7 +90,9 @@ def process(s, uid, name, cmd, plan=None):
     if plan is not None:
         s["planning"]["next"][uid] = plan
     site = location(s, p["role"]) if p["level"] == 2 else "teacher"
-    if cmd.startswith(PROJECT_ACTIONS):
+    if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
+        log(s, f"{name} · {text}", uid, "teacher")
+    elif cmd.startswith(PROJECT_ACTIONS):
         words = cmd.removeprefix("fund ").split()
         code = words[2 if words[0] == "propose" else 1].upper()
         if words[0] in ("propose", "design"):
@@ -95,6 +104,7 @@ def process(s, uid, name, cmd, plan=None):
 
 
 def accept(s, comments):
+    before = len(s["claimed"])
     for c in sorted(comments, key=lambda x: x["id"]):
         u = c.get("user") or {}
         if u.get("type") != "User" or not isinstance(u.get("id"), int):
@@ -111,42 +121,70 @@ def accept(s, comments):
             continue
         if process(s, uid, name, m[2], m[3]):
             s["claimed"][uid] = c["id"]
+            if m[4] is not None and m[2] != "leave":
+                future.submit(s, uid, m[4])
             s.get("planning", {}).pop("forecast", None)
             s.get("rejected", {}).pop(uid, None)
         else:
             s.setdefault("rejected", {})[uid] = c["id"]
             log(s, f"{name} · заявка #{c['id']} отклонена. Проверьте условия и подайте другую.")
+    if "mastery" in s and len(s["claimed"]) != before:
+        mastery.publish(s)
 
 
 def resolve(s, now, *, projection=None):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
+    mastery.start(s)
     start = r.copy()
     ledger = treasury.Ledger(s)
+    initial_knowledge = s["science"]["knowledge"]
+    if "future" not in s:  # Older snapshots can also be simulated directly by resident clients.
+        future.configure(s)
+    gathered = set()
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
-    mentoring = any(p["role"] == "teacher" and p["level"] == 2
-                    and not p["action"].startswith(PROJECT_ACTIONS) for _, p in active)
+    def on_duty(p):
+        return p["action"] != "close" and not p["action"].startswith(PROJECT_ACTIONS + ("talent ",))
+
+    working = [(uid, p) for uid, p in active if on_duty(p)]
+    mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
+    mentors = mastery.mentors(s, working)
     builders, makers, crews = [], [], []
     for uid, p in active:
         role = p["role"]
-        if p["action"] == "close" or p["action"].startswith(PROJECT_ACTIONS):
+        if not on_duty(p):
             if p["action"].startswith("build "):
                 crews.append((uid, p))
             continue
         if p["level"] < 2:
+            old_level = p["level"]
             p["level"] += 1
-            if p["level"] == 2:
+            graduated = old_level < 2 and p["level"] == 2
+            if graduated:
                 qualify(p, role)
             text = "Занятие 1 из 2" if p["level"] == 1 else "Диплом · " + s["jobs"][role].lower()
             p["coins"] += int(mentoring)
             site = "teacher"
+            if not p["local"]:
+                mastery.note(s, uid, "lesson", 1, active=True)
+            mentor = mentors.get(uid)
+            if graduated:
+                mastery.award_diploma(s, uid, role, (mentor,) if mentor else ())
+            if mentor:
+                mastery.note(s, mentor, "teaching", 1, student=uid)
         elif role in s["recipes"]:
             makers.append((uid, p))
             continue
         elif role == "builder":
             builders.append((uid, p))
             continue
+        elif role in s["science"]["roles"]:
+            text = science.work(s, p)
+            worked[uid] = True
+            site = "teacher"
+            pay(s, p, uid)
+            mastery.note(s, uid, "work", 1)
         else:
             site = role
             worked[uid] = True
@@ -158,10 +196,17 @@ def resolve(s, now, *, projection=None):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
+                amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
                 record_delivery(s, p, {key: amount})
+                if amount:
+                    gathered.add(key)
                 text = f"{title} +{amount}"
-            pay(s, p)
+            pay(s, p, uid)
+            if role == "teacher":
+                mastery.note(s, uid, "work", 1, active=True)
+            else:
+                mastery.note_production(s, uid, 1, [key])
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, site)
 
@@ -169,9 +214,12 @@ def resolve(s, now, *, projection=None):
     available = r.copy()
     production = {}
     for uid, p in makers:
-        success, text = make(s, p, available, production)
+        success, text = make(s, p, available, production, mastery.output_bonus(p))
         if success:
-            pay(s, p)
+            mastery.bonus(p, "hands", apply=True)
+            pay(s, p, uid)
+            inputs, outputs = flows(s["recipes"][p["role"]])
+            mastery.note_production(s, uid, 1 + len(inputs), list(outputs))
         p["detail"] = text
         worked[uid] = success
         if projection:
@@ -211,35 +259,52 @@ def resolve(s, now, *, projection=None):
                 available[key] -= 1
                 r[key] -= 1
                 spent[key] = spent.get(key, 0) + 1
-            s["progress"] += cost
-            pay(s, p)
-            text = f"Строительство +{cost}"
+            bonus = mastery.bonus(p, "back", apply=True)
+            s["progress"] += cost + bonus
+            pay(s, p, uid)
+            mastery.note(s, uid, "construction", cost + bonus, active=True)
+            text = f"Строительство +{cost + bonus}"
             if equipment:
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, "builder")
     works = construction.resolve(s, crews, hungry, production, log, projection=projection)
+    expansion = future.develop(s, hungry, production, projection)
     if projection:
         loads = {k: b["booking"]["inputs"] for k, b in s["initiatives"].items() if "booking" in b}
     services = facilities.resolve(s, hungry, production, required, log)
     if projection:
         for code, result in services.items():
             projection.charge(result["uid"], loads[code], result.get("missing", {}), hungry)
+    mastery.pay_bonuses(s)
     ledger.collect()
     deliveries = market.resolve(s, services, log)
+    effects = technology.produce(s, gathered, production, services)
+    civic_work = future.settle(s, expansion, production, services, log)
+    # A newly approved product enters the catalog with zero opening stock.
+    for key in r.keys() - start.keys():
+        start[key] = 0
     decisions = voting.settle(s, log)
+    for uid, p in active:
+        if not p["local"] and p["action"].startswith(("vote ", "elect ")):
+            mastery.note(s, uid, "vote", 1, active=True)
+    for code, decision in decisions.items():
+        if decision["state"] in ("passed", "solo"):
+            mastery.note(s, decision["author"], "project_passed", 5, active=False,
+                         once=f'approved:{code}:{decision["opened"]}')
     while s["progress"] >= 24:
         project = current_project(s)
         event = "Готов новый объект" if s["built"] < len(PROJECTS) else "Объект расширен"
         log(s, event + " · " + project["name"], site="builder", plot=project["plot"])
         s["progress"] -= 24
         s["built"] += 1
+    actions = {uid: p["action"] for uid, p in active if not p["local"]}
     capacity(s)
     refresh(s)
-    actions = {uid: p["action"] for uid, p in active if not p["local"]}
-    s["history"].append(dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
-                             production=production, equipment=spent,
-                             change={k: r[k] - start[k] for k in r}))
+    event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
+                 production=production, equipment=spent,
+                 change={k: r[k] - start[k] for k in r})
+    s["history"].append(event)
     if works:
         s["history"][-1]["construction"] = works
     if services:
@@ -248,13 +313,25 @@ def resolve(s, now, *, projection=None):
         s["history"][-1]["decisions"] = decisions
     if deliveries:
         s["history"][-1]["market"] = deliveries
+    if civic_work:
+        s["history"][-1]["future"] = civic_work
+    s["future"]["submissions"] = {}
     policy = laws.settle(s, worked, log)
     if policy:
         s["history"][-1]["laws"] = policy
-    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries)
+    research = science.settle(s, initial_knowledge, log)
+    if research:
+        s["history"][-1]["science"] = research
+    technology.settle(s, effects, research, log)
+    grants = sum(event.get("grant", 0) for event in research.get("projects", {}).values())
+    s["history"][-1]["treasury"] = ledger.finish(works, decisions, policy, deliveries, grants)
     civic = governance.settle(s, log)
     if civic:
         s["history"][-1]["governance"] = civic
+    mastery.community(s, civic_work, policy, civic)
+    experience = mastery.finish(s, turn, actions)
+    if experience:
+        event["mastery"] = experience
     planning.rollover(s)
     del s["history"][:-28]
     for p in people.values():
@@ -275,17 +352,58 @@ def stamp(value):
     return value.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def boundary(now):
-    """Latest 00:17, 06:17, 12:17 or 18:17 UTC, including the previous UTC day."""
-    return now - (now - ANCHOR) % PERIOD
+def boundary(now, period=PERIOD, anchor=ANCHOR):
+    """Latest fixed UTC slot, including the previous UTC day."""
+    return now - (now - anchor) % period
 
 
-def shift_clock(last, opened):
+def shift_clock(last, opened, period=PERIOD):
     # A very late recovery must leave at least an hour for the next shift.
-    due = last + PERIOD
+    due = last + period
     if opened and due - opened < MIN_SHIFT:
-        due += PERIOD
-    return dict(last_boundary=stamp(last), next_boundary=stamp(due))
+        due += period
+    clock = dict(last_boundary=stamp(last), next_boundary=stamp(due))
+    if period == PERIOD:
+        clock["period_hours"] = PERIOD // dt.timedelta(hours=1)
+    return clock
+
+
+def read_clock(s, opened, now):
+    """Validate the saved grid. A published :17 deadline still applies once."""
+    if "clock" not in s:
+        return shift_clock(boundary(opened or now), opened)
+    clock = s["clock"]
+    last = utc(clock["last_boundary"])
+    legacy = "period_hours" not in clock or "legacy_next_boundary" in clock
+    period = OLD_PERIOD if legacy else PERIOD
+    # Six-hour saves and the intermediate saves from #24 always used :17.
+    anchor = OLD_ANCHOR if legacy or last.minute == OLD_ANCHOR.minute else ANCHOR
+    expected = shift_clock(last, opened, period)
+    if last != boundary(last, period, anchor):
+        raise ValueError("Invalid shift boundary")
+    if opened:
+        slot = boundary(opened, period, anchor)
+        if last not in (slot, slot + period):
+            # An explicit early close can consume a transition deadline up to
+            # eight hours ahead. Require its matching settlement receipt.
+            receipt = s["history"][-1] if s["history"] else {}
+            if (legacy or last != slot + 2 * PERIOD or receipt.get("mode") != "close"
+                    or receipt.get("boundary") != stamp(last) or receipt.get("at") != s["opened"]):
+                raise ValueError("Inconsistent shift opening")
+    if legacy:
+        # Never shorten a published six-hour shift. Keep its actual last slot
+        # and round 06:17/18:17 up once. Drop the marker on settlement.
+        due = utc(expected["next_boundary"])
+        aligned = boundary(due, anchor=OLD_ANCHOR)
+        if aligned < due:
+            aligned += PERIOD
+        migrated = shift_clock(last, opened)
+        migrated.update(legacy_next_boundary=stamp(due), next_boundary=stamp(aligned))
+        if clock == expected or clock == migrated:
+            return migrated
+    elif clock == expected:
+        return clock
+    raise ValueError("Inconsistent shift clock. Check world-state before settling.")
 
 
 def advance(s, comments, mode, checked_at):
@@ -295,15 +413,13 @@ def advance(s, comments, mode, checked_at):
     now = utc(checked_at)
     latest = boundary(now)
     opened = utc(s["opened"]) if s["opened"] else None
-    if "clock" not in s:
-        # Anchor legacy saves to the last real close, not the time of this migration.
-        s["clock"] = shift_clock(boundary(opened or now), opened)
-    clock = s["clock"]
+    clock = s["clock"] = read_clock(s, opened, now)
     last = utc(clock["last_boundary"])
     due = utc(clock["next_boundary"])
-    if (last != boundary(last) or clock != shift_clock(last, opened)
-            or (opened and not boundary(opened) <= last <= boundary(opened) + PERIOD)):
-        raise ValueError("Inconsistent shift clock. Check world-state before settling.")
+    due_slot = boundary(due)
+    # An early manual close of the old shift reserves the full :17 deadline.
+    receipt = s["history"][-1] if s["history"] else {}
+    reserved_until = max(last, utc(receipt["published_boundary"])) if "published_boundary" in receipt else last
 
     migrate(s)
     turn = s["turn"]
@@ -314,13 +430,14 @@ def advance(s, comments, mode, checked_at):
         reason = "sync_only"
     elif opened and now - opened < MIN_SHIFT:
         reason = "minimum_one_hour"
-    elif latest >= due:
+    elif now >= due:
+        # Wait for the actual deadline, then consume its whole-hour slot.
         # Collapse downtime into the latest slot. Never replay empty shifts.
         target = latest
         reason = "recovery" if now - due >= dt.timedelta(minutes=15) else "due"
-    elif mode == "close" and now >= last:
+    elif mode == "close" and now >= reserved_until:
         # An explicit early close consumes the next slot, including on retries.
-        target = due if opened else latest
+        target = due_slot if opened else latest
         reason = "manual_close"
     else:
         reason = "not_due"
@@ -328,13 +445,16 @@ def advance(s, comments, mode, checked_at):
     if target is not None:
         resolve(s, stamp(now))
         s["history"][-1].update(boundary=stamp(target), mode=mode)
+        if due != due_slot:
+            s["history"][-1]["published_boundary"] = stamp(due)
         s["clock"] = shift_clock(target, now)
     current = s["clock"]
     return (f'utc={stamp(now)} mode={mode} turn={turn} claims={claims} '
+            f'period_hours={current["period_hours"]} legacy_due={clock.get("legacy_next_boundary", "-")} '
             f'previous={stamp(last)} due={stamp(due)} '
             f'decision={"close" if target is not None else "skip"} reason={reason} '
             f'late_seconds={max(0, int((now - due).total_seconds()))} '
-            f'missed_slots={max(0, (latest - due) // PERIOD)} '
+            f'missed_slots={max(0, (latest - due_slot) // PERIOD)} '
             f'current_turn={s["turn"]} last_boundary={current["last_boundary"]} '
             f'next_boundary={current["next_boundary"]}')
 
@@ -377,6 +497,8 @@ def board(s):
         lines += planning.board(s, s["planning"].get("forecast") or forecast(s))
     lines += construction.board(s)
     lines += voting.board(s)
+    lines += science.board(s)
+    lines += future.board(s)
     lines += governance.board(s)
     lines += laws.board(s)
     lines += market.board(s)
@@ -394,6 +516,7 @@ def board(s):
         if not p["local"] and not p["action"] and p["last"] < s["turn"] - 1:
             status += " · временно неактивен"
         lines.append(f'| {p["name"]} | {s["jobs"][p["role"]]} | {status} | {p["coins"]} | {p["firm"] or "—"} | {p["action"] or "—"} |')
+    lines += mastery.board(s)
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     return "\n".join(lines) + "\n"
 

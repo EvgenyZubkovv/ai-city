@@ -5,6 +5,7 @@ import re
 import facilities
 import treasury
 import land
+import mastery
 import voting
 from production import CODE, describe, unallocated
 
@@ -20,7 +21,7 @@ IDLE_LIMIT = 12
 WORK = 3
 
 
-def design(role, name):
+def design(role, name, specialty=None):
     """Provide a usable workshop for any profession, including resident-created ones."""
     label, art, equipment = {
         "fisher": ("Рыбный порт", "harbor", {"wood": 4, "energy": 2}),
@@ -29,6 +30,12 @@ def design(role, name):
         "farmer": ("Тепличный комплекс", "garden", {"wood": 2, "energy": 2}),
         "teacher": ("Учебный центр", "library", {"wood": 3, "energy": 1}),
     }.get(role, (f"Мастерская «{name}»", "workshop", {"wood": 2, "energy": 2}))
+    if specialty:
+        label, art, equipment = {
+            "scientist": ("Университет", "university", {"wood": 4, "energy": 2}),
+            "researcher": ("Лаборатория", "lab", {"wood": 2, "energy": 3}),
+            "inventor": ("Исследовательский центр", "institute", {"metal": 1, "energy": 3}),
+        }[specialty]
     return dict(name=label, template=art, coastal=role == "fisher", stages=[
         dict(name="Фундамент", cost={"wood": 3, "energy": 1}),
         dict(name="Каркас", cost={"wood": 2, "energy": 2}),
@@ -38,9 +45,10 @@ def design(role, name):
 
 def configure(s):
     s.setdefault("initiatives", {})
-    plans = {k: design(k, v) for k, v in s["jobs"].items()}
+    roles = s.get("science", {}).get("roles", {})
+    plans = {k: design(k, v, roles.get(k)) for k, v in s["jobs"].items()}
     s["construction"] = dict(fee=FEE, idle=IDLE_LIMIT, work=WORK, voting=voting.RULES.copy(),
-                             sites=land.project_sites(), plans=plans, services=facilities.catalog(s, plans))
+                             sites=land.project_sites(s), plans=plans, services=facilities.catalog(s, plans))
 
 
 def contribution(p):
@@ -51,7 +59,7 @@ def remaining(s, code):
     project = s["initiatives"][code]
     if project.get("completed") or voting.pending(project):
         return 0
-    pending = sum(contribution(p) for p in s["people"].values()
+    pending = sum(contribution(p) + mastery.construction_bonus(p) for p in s["people"].values()
                   if p["action"].lower() == "build " + code.lower())
     return max(0, project["work"] - project["progress"] % project["work"] - pending)
 
@@ -102,7 +110,8 @@ def order(s, uid, p, cmd):
     # Freeze the budget and terms so catalog additions cannot change a running job.
     projects[code] = dict(deepcopy(plan), name=title, role=role, author=uid, login=p["name"],
                           opened=s["turn"], last=s["turn"], progress=0, work=rules["work"],
-                          idle=rules["idle"], contributors={}, ballot=voting.schedule(s["turn"], rules))
+                          idle=rules["idle"], contributors={}, stage_contributors={},
+                          ballot=voting.schedule(s["turn"], rules))
     p["coins"] -= rules["fee"]
     if funded:
         projects[code]["funding"] = dict(budget=budget, paid=0)
@@ -146,26 +155,42 @@ def resolve(s, crews, hungry, production, log, *, projection=None):
             reason = "не хватило пайков" if hungry else "дефицит · " + describe(s, missing, "×")
             p["detail"] = f"Стройка {code} ждёт · {reason}"
             report[code]["blocked"] = reason
+            if missing:
+                report[code]["missing"] = missing
         else:
             for k, n in cost.items():
                 stock[k] -= n
                 available[k] -= n
             if cost:
                 report[code]["spent"] = cost.copy()
-            points = min(contribution(p), work - partial)
-            p["coins"] += points
+            base_points = min(contribution(p), work - partial)
+            room = work - partial - base_points
+            bonus = min(mastery.bonus(p, "back", apply=True), room) if room else 0
+            points = base_points + bonus
+            p["coins"] += base_points
             project["progress"] += points
             project["last"] = s["turn"]
             if "funding" in project:
                 report[code]["payroll"] = report[code].get("payroll", 0) + p["coins"] - wallet
             team = project["contributors"]
             team[uid] = team.get(uid, 0) + points
+            stage_team = project.setdefault("stage_contributors", {})
+            if points:
+                stage_team[uid] = stage_team.get(uid, 0) + points
+                mastery.note(s, uid, "construction", points, active=True)
             report[code]["work"] += points
             p["detail"] = f'{code} · {stage["name"]} +{points}'
+            if project["progress"] // work > index:
+                for member in stage_team:
+                    mastery.note(s, member, "stage_complete", 2, active=False)
+                project["stage_contributors"] = {}
             if project["progress"] == work * len(project["stages"]):
                 project["completed"] = s["turn"]
                 report[code]["completed"] = True
                 p["detail"] += f' · открыт объект «{project["name"]}», +1 место · {s["jobs"][project["role"]]}'
+                for member in dict.fromkeys([project["author"], *project["contributors"]]):
+                    mastery.note(s, member, "object_complete", 5, active=False,
+                                 first=["object"] if member == uid else None)
         log(s, p["name"] + " · " + p["detail"], uid, "builder", code)
 
     for code, project in list(s["initiatives"].items()):

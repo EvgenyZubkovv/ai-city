@@ -6,26 +6,16 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 import city
+import check_future
 import land
+import mastery
 from production import BASIC, install
 from test_city import post
 
 DOCS = Path(__file__).parent / "docs"
 
 
-def check(browser, width):
-    state = city.new_city()
-    del state["land"]  # Pages can deploy before the initial sync.
-    del state["construction"], state["initiatives"]
-    del state["market"]
-    del state["treasury"]
-    del state["laws"]
-    del state["governance"]
-    del state["planning"]
-    del state["resources"]
-    state["stock"] = {k: state["stock"][k] for k in BASIC}
-    for role in set(state["recipes"]) - {"baker"}:
-        del state["jobs"][role], state["recipes"][role], state["limits"][role]
+def map_page(browser, width, current):
     page = browser.new_page(viewport={"width": width, "height": 830}, reduced_motion="reduce",
                             timezone_id="Asia/Tbilisi")
     errors = []
@@ -34,13 +24,14 @@ def check(browser, width):
     def serve(route):
         name = route.request.url.partition("?")[0].split("/")[-1] or "index.html"
         if name == "state.json":
-            route.fulfill(json=state)
+            route.fulfill(json=current())
         elif (DOCS / name).is_file():
             route.fulfill(path=DOCS / name)
         else:
             route.abort()
 
     def refresh():
+        state = current()
         state["revision"] += 1
         if page.is_visible("dialog[open]"):
             page.evaluate("load()")  # Periodic refresh while the modal covers the controls.
@@ -52,6 +43,26 @@ def check(browser, width):
     page.set_default_timeout(6000)
     page.goto("http://localhost/")
     page.wait_for_selector("#buildings .poi")
+    return page, errors, refresh
+
+
+def check(browser, width):
+    state = city.new_city()
+    del state["land"]  # Pages can deploy before the initial sync.
+    del state["construction"], state["initiatives"]
+    del state["market"]
+    del state["treasury"]
+    del state["laws"]
+    del state["governance"]
+    del state["planning"]
+    del state["future"]
+    for role in state.pop("science")["roles"]:
+        del state["jobs"][role], state["limits"][role]
+    del state["resources"]
+    state["stock"] = {k: state["stock"][k] for k in BASIC}
+    for role in set(state["recipes"]) - {"baker"}:
+        del state["jobs"][role], state["recipes"][role], state["limits"][role]
+    page, errors, refresh = map_page(browser, width, lambda: state)
     assert page.locator("#parcels .parcel").count() == len(land.CATALOG["plots"])
     assert page.is_hidden("#initiatives")
     assert page.is_hidden("#market")
@@ -59,6 +70,8 @@ def check(browser, width):
     assert page.is_hidden("#council")
     assert page.is_hidden("#hall")
     assert page.is_hidden("#plans")
+    assert page.is_hidden("#future")
+    assert page.is_hidden("#science")
     assert page.is_hidden("#shift-clock")
     assert not page.locator("#scene .beacon").count()
     page.click("#warehouse")
@@ -121,6 +134,7 @@ def check(browser, width):
     page.click("#industry .close")
     page.click("#detail [data-firm=office]")
     page.click("#detail [data-id]")
+    assert "Уровень мастера 1" in page.inner_text("#detail")
     page.click("#detail [data-site]")
     assert "Вакансии" in page.inner_text("#detail")
     page.keyboard.press("Escape")
@@ -128,7 +142,19 @@ def check(browser, width):
     page.click("#plus")
     page.click("#reset")
     page.click("#join")
+    assert " --mastery" in page.evaluate("residentPrompt('')")
+    assert "mastery.py" in page.evaluate("residentPrompt('')")
+    page.uncheck("#resident-mastery")
+    assert " --mastery" not in page.evaluate("residentPrompt('')")
+    assert " --future" in page.evaluate("residentPrompt('')")
+    page.uncheck("#resident-future")
+    assert " --future" not in page.evaluate("residentPrompt('')")
     assert page.is_visible("#resident-chat")
+    assert "1 черновика PR за 72 часа" in page.inner_text("#modal")
+    assert "смена длится 4 часа" in page.inner_text("#modal")
+    assert "за 72 часа" in page.evaluate("residentPrompt('')")
+    page.uncheck("#resident-pr")
+    assert "за 72 часа" not in page.evaluate("residentPrompt('')")
     page.keyboard.press("Escape")
 
     # Keep one plot open across proposal, voting, work, shortage and completion.
@@ -211,23 +237,34 @@ def check(browser, width):
 
     # A cached snapshot must show a delay, not silently roll the deadline forward.
     state["opened"] = "2026-12-24T09:22:49Z"
-    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:16:59Z"))
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T11:59:59Z"))
     refresh()
-    assert "16:17" in page.inner_text("#clock-label")
-    assert "12:17 UTC" in page.inner_text("#next")
+    assert "16:00" in page.inner_text("#clock-label")
+    assert "12:00 UTC" in page.inner_text("#next")
     assert page.inner_text("#countdown") == "00:00:01"
-    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:32:00Z"))
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T12:15:00Z"))
     page.wait_for_selector("#shift-clock.late")
     assert "Задержка" in page.inner_text("#clock-label")
     assert page.inner_text("#countdown") == "00:15:00"
-    assert "12:17 UTC" in page.inner_text("#next")
-    city.advance(state, [], "tick", "2026-12-24T12:32:00Z")
+    assert "12:00 UTC" in page.inner_text("#next")
+    city.advance(state, [], "tick", "2026-12-24T12:15:00Z")
     refresh()
     assert page.inner_text("#turn") == str(state["turn"])
-    assert "22:17" in page.inner_text("#clock-label")
-    assert "18:17 UTC" in page.inner_text("#next")
-    assert page.inner_text("#countdown") == "05:45:00"
+    assert "20:00" in page.inner_text("#clock-label")
+    assert "16:00 UTC" in page.inner_text("#next")
+    assert page.inner_text("#countdown") == "03:45:00"
     assert not page.locator("#shift-clock.late").count()
+    # During deployment an explicit old deadline takes precedence over the fallback.
+    clock = state.pop("clock")
+    refresh()
+    assert "16:00 UTC" in page.inner_text("#next")
+    state["clock"] = dict(period_hours=4, last_boundary="2026-12-24T12:17:00Z",
+                          next_boundary="2026-12-24T16:17:00Z")
+    refresh()
+    assert "16:17 UTC" in page.inner_text("#next")
+    assert "20:17" in page.inner_text("#clock-label")
+    state["clock"] = clock
+    refresh()
 
     # Only the synthetic city advances. Exploring routes on the map is read-only.
     revision = state["revision"]
@@ -417,6 +454,8 @@ def check(browser, width):
     page.click("#hall")
     assert "Пост мэра свободен" in page.inner_text(".hall-banner")
     page.click("#hall-guide summary")
+    assert "Выдвижение · 2 смены. Голосование · 3 смены." in page.inner_text("#hall-body")
+    assert "Срок нового мэра в сменах · 42" in page.inner_text("#hall-body")
     city.accept(state, [post(1, "candidate metal 6"), post(2, "propose teacher F2"), post(3, "work")])
     city.resolve(state, "2026-01-01T10:00:00Z")
     refresh()
@@ -433,6 +472,7 @@ def check(browser, width):
     city.resolve(state, "2026-01-01T10:00:00Z")
     refresh()
     assert "Мэр @Tester-1" in page.inner_text(".hall-banner")
+    assert "Срок в сменах · 42" in page.inner_text("#hall-body")
     assert page.inner_text("#vote-count") == "0"
     city.accept(state, [post(1, "mayor priority F2", 4), post(2, "recall E-1", 4)])
     city.resolve(state, "2026-01-01T10:00:00Z")
@@ -495,7 +535,216 @@ def check(browser, width):
     page.click(".plan-team")
     assert page.is_hidden("#plans-dialog")
     assert "Морской торговый порт" in page.inner_text("#detail")
+    page.click("#detail .close")
+
+    # Keep an open research record across a vote, escrow, a team effort and a discovery.
+    state = dict(city.new_city(), revision=state["revision"])
+    state["treasury"].update(fees=3, available=3)
+    for uid, role in enumerate(("scientist", "researcher", "inventor"), 1):
+        state["people"][str(uid)] = dict(city.person(f"Tester-{uid}", role), coins=12)
+    refresh()
+    page.click("#science")
+    assert "Предложите первую идею" in page.inner_text("#science-body")
+    assert page.locator(".institute-job").count() == 3
+    assert page.locator("[data-tech]").count() == 6
+    assert page.locator(".tech-links path").count() == 6
+    page.focus("[data-tech=electronics]")
+    page.keyboard.press("Enter")
+    assert "Микрочипы" in page.inner_text("#tech-info")
+    assert "«Автоматизация» и «Логистика»" in page.inner_text("#tech-info")
+    assert page.locator(".tech-links .related").count() == 2
+    refresh()
+    assert page.get_attribute("[data-tech=electronics]", "aria-pressed") == "true"
+    page.click("#tech-info [data-material=chips]")
+    assert page.is_hidden("#science-dialog")
+    page.click("#inventory [data-material=wood]")
+    page.click("#chain [data-science=materials]")
+    assert page.is_hidden("#industry")
+    assert "Древесина" in page.inner_text("#tech-info")
+    legacy = state["science"].pop("tree")
+    refresh()
+    assert not page.locator("#technologies").count()
+    state["science"]["tree"] = legacy
+    refresh()
+    page.click("#science-body [data-role=scientist]")
+    assert page.is_hidden("#science-dialog")
+    assert "энергетика" in page.inner_text("#detail")
+    page.click("#detail [data-science]")
+    city.accept(state, [post(1, "fund invent energy Солнечная панель"), post(2, "work"), post(3, "work")])
+    refresh()
+    assert "откроется голосование" in page.inner_text(".research-card")
+    page.click(".research-card [data-science=energy]")
+    assert "invent energy" in page.inner_text("#tech-info")
+    page.click(".research-card summary")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(2, "vote S-1 yes", 2)])
+    refresh()
+    assert page.inner_text("#vote-count") == "1"
+    assert page.locator(".research-card details").evaluate("d => d.open")
+    assert "vote S-1 yes" in page.inner_text("#science-body")
+    assert "За 1" in page.inner_text(".research-card")
+    city.accept(state, [post(3, "vote S-1 yes", 2)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "pledge S-1 2" in page.inner_text(".research-card")
+    page.click(".research-card [data-treasury]")
+    assert page.is_hidden("#science-dialog")
+    assert "Резерв · 3 мон." in page.inner_text("#accounts [data-science]")
+    page.click("#accounts [data-science]")
+    assert page.is_hidden("#treasury-dialog")
+    city.accept(state, [post(2, "pledge S-1 2 /plan research S-1", 3)])
+    state["planning"]["forecast"] = city.forecast(state)
+    refresh()
+    assert "research S-1" in page.inner_text(".research-card")
+    page.keyboard.press("Escape")
+    page.click("#plans")
+    page.click("[data-horizon=next]")
+    assert "S-1 +3" in page.inner_text("#plans-body [data-science]")
+    page.click("#plans-body [data-science]")
+    assert page.is_hidden("#plans-dialog")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(uid, "research S-1", 4) for uid in (1, 2, 3)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "10 / 12" in page.inner_text(".research-card")
+    city.accept(state, [post(1, "research S-1", 5)])
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "Солнечная панель" in page.inner_text(".discovery")
+    assert page.locator(".discovery").evaluate("d => d.open")
+    assert "Tester-2" in page.inner_text(".discovery")
+    assert "Уровень 1/2" in page.inner_text("[data-tech=energy]")
+    assert page.evaluate('["science-dialog","science-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click("#science-dialog .close")
+    page.click("#treasury")
+    assert "Грант 3 мон." in page.inner_text("#fiscal-details")
+    page.keyboard.press("Escape")
+    for _ in range(3):
+        city.resolve(state, "2026-01-01T10:00:00Z")
+    state["planning"]["forecast"] = city.forecast(state)
+    refresh()
+    page.click("#plans")
+    page.click("[data-horizon=current]")
+    assert "Энергия × 1" in page.inner_text("#plans-body")
+    page.click("#plans-body [data-science]")
+    assert "3 / 4" in page.inner_text("#tech-info")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    refresh()
+    assert "получено +1" in page.inner_text("#tech-info")
+    assert "0 / 4" in page.inner_text("#tech-info")
+    page.keyboard.press("Escape")
+    # Civic proposal, new industry and an actual building across the water.
+    state = dict(city.new_city(), revision=state["revision"])
+    state["people"]["test-food"] = city.person("Ада", "farmer", True)
+    for i in range(22):
+        city.accept(state, [post(uid, action, i+1, 100*i+uid)
+                            for uid, action in enumerate(check_future.actions(i, None), 1)])
+        city.resolve(state, "2026-01-01T10:00:00Z")
+    city.accept(state, [post(1, "work /idea new Морское сообщение", 23, 2301)])
+    refresh()
+    assert page.locator('#buildings [data-plot="J2"]').count() == 1
+    assert "Восточный" in page.text_content("#regions")
+    page.click("#future")
+    assert "Морское сообщение" in page.inner_text("#idea-list")
+    page.click('[data-reply="I-4"]')
+    page.fill("#idea-text", "Добавить маршрут")
+    assert "/city 23 work /idea reply I-4 Добавить маршрут" in page.inner_text("#idea-preview")
+    refresh()
+    assert page.input_value("#idea-text") == "Добавить маршрут"
+    page.select_option("#idea-action", "poll")
+    page.select_option("#idea-type", "craft")
+    for key, text in dict(role="u-potter", name="Гончар", cost="wood:3", batch="u-pot:1", label="Посуда").items():
+        page.fill("#idea-" + key, text)
+    assert "poll I-4 craft u-potter Гончар farmer wood:3 u-pot:1 Посуда" in page.inner_text("#idea-preview")
+    assert page.evaluate('["future-dialog","future-body","feed"].every(id => $(id).scrollWidth <= $(id).clientWidth)')
+    page.click('#future-filters [data-group="archive"]')
+    assert "Судостроитель" in page.inner_text("#idea-list")
+    page.click('#future-places [data-plot="J2"]')
+    assert page.is_hidden("#future-dialog")
+    assert "Верфь" in page.inner_text("#detail")
+    city.resolve(state, "2026-01-01T10:00:00Z")
+    assert state["claimed"] == {}
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors, errors
+    page.close()
+
+
+def check_mastery(browser, width, screenshots=None):
+    state = city.new_city()
+    state["turn"] = 741
+    page, errors, refresh = map_page(browser, width, lambda: state)
+    if width == 1280:
+        page.set_viewport_size(dict(width=width, height=940))
+    page.click("#ranking")
+    assert "пока никого нет" in page.inner_text("#feed")
+    people = state["people"]
+    for i, (name, role, level) in enumerate((
+            ("Marin", "baker", 34), ("Luna", "teacher", 23),
+            ("Kai", "builder", 23), ("Terra", "builder", 35)), 1):
+        people[str(i)] = dict(city.person(name, role), last=740, mastery_level=level,
+                              xp=mastery.total_for_level(level) + 10, talent_points=level - 1)
+    people["4"]["ranked"] = False
+    p = people["1"]
+    p.update(xp=mastery.total_for_level(34) + 123, streak=12, talent_points=1, coins=96,
+             skills=["baker", "farmer", "fisher"], detail="Выпечка хлеба",
+             talents=dict(hands=20, coin=4, learn=3, back=2, xp=2, teach=1),
+             talent_meter=dict(coin=620, learn=350, back=91, xp=118, teach=130))
+    state["mastery_firsts"] = {
+        "diploma:baker": dict(uid="1", title="Первый мастер · Пекарь", turn=10),
+        "level:34": dict(uid="1", title="Покоритель уровня 34", turn=715),
+        "object": dict(uid="3", title="Первый строитель", turn=70),
+    }
+    mastery.publish(state)
+    refresh()
+    assert page.locator(".master-place").all_text_contents() == ["1", "2", "2"]
+    assert page.locator("#feed .master-crown").count() == 1
+    assert "Первый строитель" in page.inner_text("#feed")
+    assert "Terra" not in page.inner_text("#feed")
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
+          [...document.querySelectorAll('#feed, .tabs, #detail, .master-profile')].every(
+            el => el.scrollWidth <= el.clientWidth)""")
+        if screenshots:
+            page.locator(".tabs" if name == "ranking" else "#detail").evaluate(
+                "el => el.scrollIntoView({block: 'center'})")
+            page.screenshot(path=screenshots / f"{name}-{width}.jpg", quality=91)
+
+    capture("ranking")
+    page.click('#feed [data-id="1"]')
+    assert "Свободные баллы · 1" in page.inner_text("#detail")
+    assert f"До уровня 35 · {mastery.need(34) - 123} XP" in page.inner_text("#detail")
+    assert page.locator("#detail .master-crown").count() == 1
+    assert page.evaluate("""() => document.querySelector('#detail [data-site]').getBoundingClientRect().bottom
+                           <= Math.min(innerHeight, $('detail').getBoundingClientRect().bottom)""")
+    capture("profile")
+    page.click('[data-mastery="talents"] summary')
+    assert page.locator(".talent-card").count() == 6
+    assert "+1 к выпуску" in page.inner_text(".master-profile")
+    assert "до прибавки" in page.inner_text(".master-profile")
+    page.click('[data-mastery="titles"] summary')
+    refresh()
+    assert page.locator("#detail details[open]").count() == 2
+    assert "Первый мастер · Пекарь" in page.inner_text("#detail")
+    people["1"]["name"] = "LongUsername" * 3 + "123"
+    refresh()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("['feed', 'detail'].every(k => $(k).scrollWidth <= $(k).clientWidth)")
+    plot = page.evaluate('s.land.buildings[document.querySelector("#detail [data-site]").dataset.site].plot')
+    page.click("#detail [data-site]")
+    assert page.evaluate("display") == ["plot", plot]
+    page.keyboard.press("Escape")
+    p["ranked"] = False
+    mastery.publish(state)
+    refresh()
+    assert page.locator(".master-place").all_text_contents() == ["1", "1"]
+    assert "Корона свободна" in page.inner_text("#feed")
+    del state["mastery"]
+    del p["mastery_level"]
+    refresh()
+    assert page.is_hidden("#ranking")
+    page.click('#feed [data-id="1"]')
+    assert "Уровень мастера" not in page.inner_text("#detail")
     assert not errors, errors
     page.close()
 
@@ -506,4 +755,7 @@ if __name__ == "__main__":
         for width in (1280, 390):
             check(browser, width)
             print(f"{width}px OK")
+        for width in (1280, 390, 320):
+            check_mastery(browser, width)
+            print(f"Mastery {width}px OK")
         browser.close()

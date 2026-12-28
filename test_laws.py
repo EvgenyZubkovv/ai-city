@@ -60,6 +60,7 @@ class LawTest(unittest.TestCase):
         self.send(2, f"vote {code} yes")
         row = self.close()
         self.assertEqual(row["laws"][code]["state"], "passed")
+        self.assertEqual(row["mastery"]["1"]["sources"]["law"], 2)
         return row
 
     def test_bounds_noop_untrusted_input_and_diploma(self):
@@ -125,6 +126,8 @@ class LawTest(unittest.TestCase):
         self.send(4, "vote L-1 no")
         self.assertNotIn("laws", self.close())
         self.send(3, "vote L-2 no", False)
+        self.assertNotIn("laws", self.close())
+        self.assertEqual(self.t["reserved"], 12)
         row = self.close()
         self.assertEqual(row["laws"]["L-1"]["state"], "tie")
         self.assertEqual(row["laws"]["L-2"]["state"], "no_quorum")

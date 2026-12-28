@@ -70,6 +70,7 @@ function councilList() {
   return `<div class="initiative-list polls">
     ${hallLink()}
     ${lawsLink()}
+    ${scienceLink()}
     <div class="eyebrow">Стройки на голосовании · ${items.length}</div>
     ${polls || "<p>Когда житель предложит новое здание, здесь появится его проект.</p>"}
     ${results ? `<div class="eyebrow">Последние решения</div>${results}` : ""}

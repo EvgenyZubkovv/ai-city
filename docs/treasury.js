@@ -62,7 +62,7 @@ function treasuryChart(rows) {
     <div id="fiscal-details" aria-live="polite"></div>`;
 }
 
-function showPeriod({turn, treasury: r, market = [], laws = {}}) {
+function showPeriod({turn, treasury: r, market = [], laws = {}, science}) {
   for (const button of $("fiscal-turns").querySelectorAll("button"))
     button.setAttribute("aria-pressed", Number(button.dataset.period) === turn);
   const transactions = Object.entries(r.projects).map(([code, row]) => {
@@ -82,9 +82,14 @@ function showPeriod({turn, treasury: r, market = [], laws = {}}) {
       ${e.paid ? `${trader(e.uid)} · ${e.paid} мон.` : ""}
       ${e.released ? ` Освобождено ${e.released} мон.` : ""}</p>`);
   }
+  for (const [id, e] of Object.entries(science?.projects || {})) {
+    if (e.grant || e.released) transactions.push(`<p>${escapeText(id)} · ${escapeText(e.name)}<br>
+      ${e.grant ? `Грант ${e.grant} мон.` : `Освобождено ${e.released} мон.`}</p>`);
+  }
   $("fiscal-details").innerHTML = `<h4>Смена ${turn} · монеты</h4>
     <div>Налоги · ${r.rate ?? 10}%<b>+${r.taxes}</b></div><div>Взносы авторов<b>+${r.fees}</b></div>
-    <div>Оплата стройки<b>−${r.spent - (r.procurement || 0) - (r.subsidies || 0)}</b></div>
+    <div>Оплата стройки<b>−${r.spent - (r.procurement || 0) - (r.subsidies || 0) - (r.grants || 0)}</b></div>
+    ${r.grants ? `<div>Исследования<b>−${r.grants}</b></div>` : ""}
     ${r.procurement ? `<div>Госзаказы<b>−${r.procurement}</b></div>` : ""}
     ${r.subsidies ? `<div>Доплаты<b>−${r.subsidies}</b></div>` : ""}
     ${transactions.join("")}
@@ -114,7 +119,7 @@ function renderTreasury() {
     <span>Взносы <b>+${t.fees}</b></span><span>Расходы <b>−${t.spent}</b></span></div>
   <div class="fiscal-columns">
     <section><h3>Движение монет</h3>${treasuryChart(rows)}</section>
-    <section>${lawsLink()}<h3>Бюджетные проекты</h3>${grantList()}
+    <section>${lawsLink()}${scienceLink()}<h3>Бюджетные проекты</h3>${grantList()}
       <div class="fund-rules"><b>Как получить финансирование</b>
         <p>Добавьте <strong>fund</strong> перед <strong>propose</strong> или <strong>design</strong>.
         Залог автора · ${t.deposit} мон. Город резервирует по монете за очко работы.
