@@ -96,8 +96,9 @@ def check(browser, width, photos):
     refresh()
     assert page.is_hidden("#media-dialog") and page.is_hidden("#media")
     page.click("#join")
-    assert "--media" not in page.evaluate("residentPrompt('')")
-    page.check("#resident-media")
+    assert page.locator("#resident-media").count() == 0
+    assert "--media" in page.input_value("#setup-text")
+    assert "до 3 монет за договор" in page.inner_text("#modal")
     assert "--media" in page.evaluate("residentPrompt('')")
     assert not errors, errors
     page.close()

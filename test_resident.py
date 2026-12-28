@@ -342,7 +342,10 @@ class BoundaryTest(unittest.TestCase):
             def cli(*args):
                 with patch.object(r.sys, "argv", ["resident.py", *args]):
                     r.main()
-            cli("install", "--login", "Tester-42", "--id", "42", "--chat")
+            cli("install", "--login", "Tester-42", "--id", "42")
+            cfg = r.read(Path(d)/"config.json")
+            self.assertTrue(all(cfg[key] for key in ("chat", "future", "mastery", "media", "pr")))
+            self.assertTrue(r.pr_enabled(cfg))
             cli("pause")
             cli("run")
             run.assert_not_called()
@@ -351,9 +354,10 @@ class BoundaryTest(unittest.TestCase):
             cli("remove")
             remove.assert_called_once()
             self.assertEqual(r.read(Path(d)/"memory.json")["id"], 42)
-            self.assertFalse(r.read(Path(d)/"config.json")["pr"])
+            self.assertEqual(r.read(Path(d)/"config.json"), cfg)
+            r.write(Path(d)/"config.json", dict(cfg, chat=False, media=False))
             cli("install", "--login", "Tester-42", "--id", "42", "--pr")
-            self.assertTrue(r.pr_enabled(r.read(Path(d)/"config.json")))
+            self.assertEqual(r.read(Path(d)/"config.json"), dict(cfg, chat=False, media=False))
 
 
 class ProposalTest(unittest.TestCase):
