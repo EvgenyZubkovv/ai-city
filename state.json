@@ -1,6 +1,6 @@
 {
   "turn": 27,
-  "revision": 96,
+  "revision": 97,
   "opened": "2026-12-28T20:00:48Z",
   "jobs": {
     "farmer": "Фермер",
@@ -264,13 +264,13 @@
       "name": "Igaresha",
       "role": "producer",
       "level": 2,
-      "staff": false,
+      "staff": true,
       "local": false,
-      "last": 26,
-      "action": "",
-      "coins": 43,
-      "detail": "Диплом · продюсер",
-      "firm": "",
+      "last": 27,
+      "action": "open budni title Будни Ганзольки",
+      "coins": 37,
+      "detail": "Открыто предприятие budni · два места",
+      "firm": "budni",
       "skills": [
         "baker",
         "producer"
@@ -319,6 +319,13 @@
     }
   },
   "news": [
+    {
+      "turn": 27,
+      "text": "Igaresha · Открыто предприятие budni · два места · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 27,
       "text": "EvgenyZubkovv · Работа · Строитель",
@@ -680,16 +687,11 @@
       "text": "Ия · энергия +8",
       "uid": "n3",
       "site": "engineer"
-    },
-    {
-      "turn": 22,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
     }
   ],
   "claimed": {
-    "116307698": 8163371378
+    "116307698": 8163371378,
+    "112909265": 8163389056
   },
   "history": [
     {
@@ -2746,6 +2748,14 @@
       "revenue": 55,
       "dividends": 11,
       "plot": "C4"
+    },
+    "budni": {
+      "owner": "112909265",
+      "role": "producer",
+      "size": 3,
+      "revenue": 0,
+      "dividends": 0,
+      "plot": "A3"
     }
   },
   "limits": {
@@ -3020,6 +3030,13 @@
         "firm": "mayak-stroy",
         "name": "mayak-stroy",
         "template": "workshop",
+        "level": 1
+      },
+      "firm-budni": {
+        "plot": "A3",
+        "firm": "budni",
+        "name": "Будни Ганзольки",
+        "template": "television",
         "level": 1
       }
     },
@@ -3726,7 +3743,8 @@
       "112909265": "work"
     },
     "next": {
-      "116307698": "work"
+      "116307698": "work",
+      "112909265": "air news"
     },
     "forecast": {
       "current": {
@@ -3793,9 +3811,9 @@
             }
           },
           "112909265": {
-            "action": "work",
+            "action": "open budni title Будни Ганзольки",
             "role": "producer",
-            "source": "plan"
+            "source": "accepted"
           }
         },
         "technology": {
@@ -3818,13 +3836,13 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 10,
           "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 10,
           "wood": 7
         },
@@ -3842,7 +3860,7 @@
           "music": 0
         },
         "end": {
-          "food": 111,
+          "food": 110,
           "wood": 29,
           "energy": 91,
           "ore": 6,
@@ -3864,6 +3882,12 @@
               "wood": 3,
               "energy": 3
             }
+          },
+          "112909265": {
+            "action": "air news",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {}
           }
         }
       }
@@ -4345,9 +4369,27 @@
       "luthier": "luthier",
       "soundproducer": "soundproducer"
     },
-    "channels": {},
+    "channels": {
+      "budni": {
+        "name": "Будни Ганзольки",
+        "opened": 27,
+        "reach": 0,
+        "rating": 0,
+        "trust": 50,
+        "heat": 0,
+        "income": 0,
+        "shows": 0,
+        "last": null
+      }
+    },
     "archive": [],
-    "firsts": {},
+    "firsts": {
+      "channel": {
+        "turn": 27,
+        "channel": "budni",
+        "name": "Будни Ганзольки"
+      }
+    },
     "places": {},
     "ads": {},
     "invitations": {},
@@ -4367,8 +4409,8 @@
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 26,
-        "comment": 8156938445
+        "turn": 27,
+        "comment": 8163389056
       }
     }
   },
@@ -4503,7 +4545,7 @@
       "n6": "builder",
       "n7": "engineer",
       "116307698": "firm-mayak-stroy",
-      "112909265": "camp-media",
+      "112909265": "firm-budni",
       "36154190": "camp-mine"
     },
     "temporary": {
