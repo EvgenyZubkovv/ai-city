@@ -137,7 +137,7 @@ function render() {
   $("actors").innerHTML = Object.entries(s.people)
     .map(
       ([uid, p], i) =>
-        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
+        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title><ellipse class="ground-shadow" cx="0" cy="7" rx="13" ry="5" fill="#244d4a55"/><circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
     )
     .join("");
   const arrivals = new Map();
@@ -160,11 +160,22 @@ function render() {
     const start = end === "square" ? 0 : .18;
     const finish = Math.max(start, Math.min(1 - 80 / distance, onSite ? 27 / distance : 1));
     const at = k => [x + (cx - x) * k, y + (cy - y) * k];
+    const route = [...at(start), ...at(finish)];
+    const active = p.local || !!p.action;
+    const limbs = Object.fromEntries(
+      ["leg-left", "shin-left", "leg-right", "shin-right", "arm-left", "arm-right"].map((name) => [
+        name,
+        e.querySelector(`[data-limb="${name}"]`),
+      ]),
+    );
     return {
       e,
       i,
-      route: [...at(start), ...at(finish)],
-      active: p.local || !!p.action,
+      route,
+      active,
+      limbs,
+      body: e.querySelector(".sprite-body"),
+      walker: CityMotion.createWalker({ route, index: i, active, role: p.role }),
     };
   });
   syncLayer();
@@ -495,14 +506,22 @@ map.onwheel = (e) => {
   zoom(z - Math.sign(e.deltaY) * 0.15);
 };
 function draw() {
-  for (const { e, i, route, active } of actors) {
-    const [x, y, tx, ty] = route,
-      t = timer / (3 + (i % 4)) + i * 2.35,
-      f = active ? 0.5 + 0.48 * Math.sin(t) : 0;
+  for (const { e, i, limbs, body, walker } of actors) {
+    const pose = CityMotion.sampleWalker(walker, timer);
     e.setAttribute(
       "transform",
-      `translate(${x + (tx - x) * f},${y + (ty - y) * f + ((i % 3) - 1) * 7 + (active ? Math.abs(Math.sin(timer * 5 + i)) * 2 : 0)}) scale(.94)`,
+      `translate(${pose.x.toFixed(2)} ${(pose.y + ((i % 3) - 1) * 7).toFixed(2)}) scale(${(pose.facing * 0.94).toFixed(2)} .94)`,
     );
+    body.setAttribute(
+      "transform",
+      `translate(0 ${pose.bob.toFixed(2)}) rotate(${pose.roll.toFixed(2)})`,
+    );
+    limbs["leg-left"].setAttribute("transform", `rotate(${pose.legLeft.toFixed(2)})`);
+    limbs["leg-right"].setAttribute("transform", `rotate(${pose.legRight.toFixed(2)})`);
+    limbs["shin-left"].setAttribute("transform", `rotate(${pose.kneeLeft.toFixed(2)})`);
+    limbs["shin-right"].setAttribute("transform", `rotate(${pose.kneeRight.toFixed(2)})`);
+    limbs["arm-left"].setAttribute("transform", `rotate(${pose.armLeft.toFixed(2)})`);
+    limbs["arm-right"].setAttribute("transform", `rotate(${pose.armRight.toFixed(2)})`);
   }
   rotors.forEach((g, i) =>
     g.setAttribute("transform", `rotate(${timer * (21 + i * 8) + 24})`),
@@ -511,11 +530,13 @@ function draw() {
 }
 let last = 0;
 function tick(ms) {
-  if (!paused && ms - last >= 32) {
-    timer += Math.min(0.1, (ms - last) / 1000);
-    last = ms;
+  if (!paused) {
+    // Animate on every display frame; the real delta keeps walking speed
+    // independent of refresh rate and the cap avoids a jump after sleep.
+    timer += Math.min(0.05, Math.max(0, (ms - last) / 1000));
     draw();
   }
+  last = ms;
   requestAnimationFrame(tick);
 }
 function pauseIcon() {

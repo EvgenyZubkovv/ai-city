@@ -9,10 +9,24 @@ const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 let seed=23;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pine(x,y,k=1){
- const g=rand()>.5?["#1f8264","#3ca769","#7dc960"]:["#22796b","#389563","#5eb55e"];
- return T(x,y,E(4,0,20,7,"#40864866")+R(-3,-21,6,22,"#895834")+many(3,i=>T(0,-i*14,P("M-20 0L0 -36 20 0Q0 15-20 0",g[i])+P("M0 -36L20 0Q10 7 0 7","#005c543d"),1-i*.11)),k)
+ const phase=(seed%997)/997;
+ const g=rand()>.5?["#146f6b","#21937d","#35b48a","#7bdba2"]:["#166a82","#218891","#32b49f","#7ad8c1"];
+ const style=`--sway-delay:${(-phase*6).toFixed(2)}s;--sway-duration:${(4.2+phase*2.4).toFixed(2)}s;--sway-angle:${(1.9+phase*.8).toFixed(2)}deg`;
+ const crown=many(4,i=>{
+  const w=(22-i*3.3).toFixed(1),l=(w*.56).toFixed(1),h=(w*.28).toFixed(1);
+  return T(0,-i*11,P(`M0 -34Q${h} -25 ${w} -4Q${l} 8 0 13Q-${l} 8 -${w} -4Q-${h} -25 0 -34Z`,g[i])+
+   P(`M0 -34Q-${h} -25 -${w} -4Q-${l} 8 0 13Q-${l*.36} 0 -${h*.48} -16Q-${h*.4} -28 0 -34Z`,"#ffffff22"));
+ });
+ return T(x,y,E(3,2,20,6,"#1d484044")+R(-3,-22,6,24,"#7c5135",2.5)+R(-2.5,-21,1.8,20,"#b1764d",1)+
+  `<g class="tree-sway" style="${style}">${crown}</g>`,k)
 }
-function bush(x,y,k=1){return T(x,y,E(2,0,18,6,"#47793855")+R(-2,-21,5,23,"#945b3a")+E(0,-23,18,18,"#3d9858")+E(-4,-31,15,14,"#7abf4a")+E(-9,-32,7,8,"#9ed556")+E(12,-24,8,11,"#55ae54"),k)}
+function bush(x,y,k=1){
+ const phase=(seed%991)/991;
+ const g=phase>.5?["#298c62","#3aa768","#61c975","#a0e17a"]:["#2b8774","#3ea07c","#67c787","#a5e690"];
+ const style=`--sway-delay:${(-phase*7).toFixed(2)}s;--sway-duration:${(3.9+phase*1.8).toFixed(2)}s;--sway-angle:${(1.25+phase*.55).toFixed(2)}deg`;
+ return T(x,y,E(3,2,19,6,"#1d484044")+R(-2,-20,5,22,"#8a5937")+
+  `<g class="tree-sway bush-sway" style="${style}">`+E(-7,-24,15,14,g[0])+E(6,-25,14,13,g[1])+E(0,-32,13,13,g[2])+E(-7,-35,8,7,g[3])+E(10,-25,5,7,g[2])+`</g>`,k)
+}
 const wood="#965938",cream="#fff0bd",ink="#284751";
 function windowBox(x,y){
  return T(x,y,R(-2,-2,16,19,cream)+R(0,0,12,15,"#386680")+P("M0 0H12L0 14","#76baca")+L("M6 0V15M0 7H12","#f9f0c3",1.5)+R(-3,15,18,3,wood))
@@ -36,7 +50,7 @@ function wheat(x,y){
  return T(x,y,`<g transform="matrix(1 .4 -1 .4 0 0)">`+R(0,0,95,58,"#bb793b",4)+many(6,i=>R(1,2+9*i,92,6,"#ffca4c",3)+R(1,1+9*i,92,3,"#ffe97c",2))+"</g>"+many(6,i=>R(-59+i*18,10+i*7,4,18,wood))+L("M-57 15l90 36","#fff3ce",4))
 }
 function boat(x,y,k){
- return T(x,y,E(0,5,44,10,"#278ea133")+P("M-38 -6L37 -9 24 7-21 7Z","#985342")+L("M-38 -6L37 -9","#fff0bf",5)+L("M0 -6V-65",wood,3)+P("M-4-62L-34-13H-4Z","#fff8df")+P("M4-57L29-17H4Z","#f2784f")+P("M1-65L18-60 1-56Z","#d54e33")+L("M-28 11h34m9 -1h14","#daffff",2),k)
+  return T(x,y,`<g class="boat-bob" style="--boat-delay:${(-Math.abs(x)%7).toFixed(2)}s">`+E(0,5,44,10,"#278ea133")+P("M-38 -6L37 -9 24 7-21 7Z","#985342")+L("M-38 -6L37 -9","#fff0bf",5)+L("M0 -6V-65",wood,3)+P("M-4-62L-34-13H-4Z","#fff8df")+P("M4-57L29-17H4Z","#f2784f")+P("M1-65L18-60 1-56Z","#d54e33")+L("M-28 11h34m9 -1h14","#daffff",2)+"</g>",k)
 }
 function flag(x,y){return T(x,y,L("M0 0V-30",wood,3)+P("M0-30L23-27 16-21 24-16 0-19Z","#f06144"))}
 function tower(x,y){return T(x,y,P("M-19 0V-43L0-36V8Z",cream)+P("M0 8V-36L18-43V0Z","#e8bb82")+P("M-24-40L-2-75 24-40 0-30Z","#387791")+P("M-2-75L24-40 0-30Z","#284d63")+E(-8,-22,8,9,"#a45a36")+E(-8,-22,6,7,"#fff9da")+L("M-8-26v4l3 2",ink,1.6)+flag(-2,-74))}
@@ -53,17 +67,36 @@ function siteArt(id){
 function island(){
  seed=88;
  const land="M130 326Q109 285 165 258L331 177Q395 146 463 149L539 145Q597 137 632 165L715 211Q769 205 797 242L881 302Q918 320 887 370L866 412Q909 451 862 478L767 535Q758 566 679 562L571 607Q540 646 482 602L402 595Q337 610 322 559L215 521Q113 497 152 431Q83 419 127 371Z";
- let out=many(1150,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25));
- out+=T(-25,22,P(land,"#37b6c23b",'stroke="#d8fffb33" stroke-width="85"'))+T(0,25,P(land,"#63cdd0",'stroke="#b4f7ed" stroke-width="33"'))+T(0,21,P(land,"#e8b56d",'stroke="#f8dfa0" stroke-width="19"'))+T(0,10,P(land,"#93a950",'stroke="#ffdf92" stroke-width="14"'))+P(land,"#aed96c");
- out+=`<defs><clipPath id="inland">${P(land,"#fff")}</clipPath></defs><g clip-path="url(#inland)">`+
- many(470,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c2e87a":"#84be59"))+
- many(160,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#75ad4f",1.5)));
+ let out=`<defs>
+  <linearGradient id="meadowWarm" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#c9ed82"/><stop offset=".52" stop-color="#abd969"/><stop offset="1" stop-color="#86c163"/></linearGradient>
+  <linearGradient id="sandWarm" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff0b5"/><stop offset=".55" stop-color="#f6d58c"/><stop offset="1" stop-color="#e4ac68"/></linearGradient>
+  <radialGradient id="lagoonLight" cx="50%" cy="46%" r="58%"><stop offset="0" stop-color="#d7fff3" stop-opacity=".5"/><stop offset=".68" stop-color="#a4f2e2" stop-opacity=".18"/><stop offset="1" stop-color="#7bdce1" stop-opacity="0"/></radialGradient>
+  <clipPath id="inland">${P(land,"#fff")}</clipPath>
+ </defs>`;
+ out+=`<g class="sea-glints">`+many(1150,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25))+"</g>";
+ out+=T(-25,22,P(land,"#37b6c23b",'stroke="#d8fffb33" stroke-width="85"'))+
+  T(0,25,P(land,"url(#lagoonLight)",'stroke="url(#lagoonLight)" stroke-width="46"'))+
+  T(0,25,P(land,"#63cdd0",'stroke="#b4f7ed" stroke-width="33"'))+
+  T(0,21,P(land,"#e8b56d",'stroke="url(#sandWarm)" stroke-width="19"'))+
+  T(0,10,P(land,"#93a950",'stroke="#ffdf92" stroke-width="14"'))+
+  P(land,"url(#meadowWarm)")+
+  T(0,9,P(land,"none",'stroke="#f4ffe0" stroke-opacity=".34" stroke-width="2.4"'));
+ out+=`<g clip-path="url(#inland)">`+
+ many(470,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c9ec80":"#82bc5d"))+
+ `<g class="meadow-grass">`+many(160,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#6faa50",1.5)))+`</g>`;
  out+='<g id="roads"></g></g>';
  out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
  for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
   out+=many(n,i=>(rand()>.3?pine:bush)(x+rand()*65-32,y+i*7-20,.45+rand()*.45))
  }
- return out;
+ const petals=["#fff9e3","#ffe4a3","#ffc7cf","#d9ecff"];
+ let flowers="";
+ for(let i=0;i<48;i++){
+  const fx=118+rand()*768,fy=155+rand()*435,s=.55+rand()*.65,col=petals[i%petals.length];
+  flowers+=T(fx,fy,E(0,0,3.4*s,1.45*s,col)+E(0,-2.4*s,1.45*s,1.45*s,col)+E(-2.5*s,0,1.45*s,1.45*s,col)+E(2.5*s,0,1.45*s,1.45*s,col)+E(0,0,.95*s,.95*s,"#f4ad37"));
+ }
+ out+=`<g clip-path="url(#inland)" class="meadow-flowers">${flowers}</g>`;
+ return `<g class="island-scene">${out}</g>`;
 }
 function oreCart(x, y) {
   return T(x, y, E(0, 2, 17, 4, "#785f5944") +
@@ -327,7 +360,33 @@ const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#
 const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a"};
 const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || tradeColors[role] || colors[role];
 function sprite(role,idx,student){
- const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role);
- return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"||role==="miner"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))
+ const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role)||"#4c8e91";
+ const pants="#344c5c", shoe="#223944";
+ // Legs and arms are articulated around their own joints. CSS/JS never touches
+ // the artwork in the sidebar; only walkers in #actors are posed by CityMotion.
+ const leg=(x,side)=>T(x,-1,`<g class="walk-limb leg-${side}" data-limb="leg-${side}">`+
+  R(-2.7,0,5.4,5.8,pants,2.3)+
+  T(0,5.2,`<g class="walk-limb shin-${side}" data-limb="shin-${side}">`+R(-2.6,0,5.2,5.4,pants,2.1)+R(-3,4,7.1,3.4,shoe,1.7)+"</g>")+"</g>");
+ const arm=(x,side)=>T(x,-20.5,`<g class="walk-limb arm-${side}" data-limb="arm-${side}">`+
+  R(-2.25,0,4.5,11.2,c,2.25)+R(-1.1,1.2,1.1,7,"#ffffff26",.6)+
+  E(0,11.3,2.25,2.25,skin)+"</g>");
+ const hat=student
+  ? P("M-17-30L0-37 17-30 0-24Z",ink)+R(-9,-29,18,3,ink,1)+L("M13-30v9","#ffd442",1.6)+E(13,-20,1.4,1.4,"#ffd442")
+  : role==="builder"||role==="miner"
+   ? P("M-11-27Q-11-36 0-36T11-27Z","#ffd15a")+R(-14,-28,28,4,"#ffb834",2)+R(-1.5,-34,3,6,"#fff0a3",1.4)
+   : role==="farmer"
+    ? R(-14,-27.5,28,4.2,"#f6ac2e",2)+P("M-9-27Q-8-35 0-35T9-27Z","#ffd159")+R(-9,-29,18,2,"#dd9325",1)
+    : R(-11,-31,22,10,hair,5)+R(-11,-25,4,9,hair,1.5)+P("M-2-30Q4-31 9-26L7-24Q3-27 -2-25Z","#ffffff26");
+ const pin=role==="producer"?E(4.7,-11,1.7,1.7,"#ffe7a2"):"";
+ return `<g class="sprite">`+
+  `<g class="sprite-body">`+arm(-8.6,"left")+arm(8.6,"right")+leg(-4.2,"left")+leg(4.2,"right")+
+  R(-3,-26,6,8,skin,2)+R(-8.2,-19,16.4,17.5,c,5.2)+
+  R(-6.3,-18.2,3.6,14.2,"#ffffff24",1.8)+R(-1.7,-18.8,3.4,10.5,"#fff1c2",1.5)+
+  R(-8.2,-8.6,16.4,4.6,"#1534442e",1.6)+pin+
+  `<g class="walker-head">`+R(-10,-32,20,16.5,skin,6)+R(-10,-22.5,3.6,7.5,skin,1.8)+
+  R(-11,-32,22,10,hair,5)+R(7,-28,4,9,hair,1.6)+hat+
+  E(-3.7,-21.4,1.3,1.8,ink)+E(3.7,-21.4,1.3,1.8,ink)+E(-3.3,-22,0.45,0.45,"#ffffffcc")+E(4.1,-22,0.45,0.45,"#ffffffcc")+
+  L("M-1.7-17.2Q0.6-15.6 2.9-17.2","#965640",1.05)+
+  `</g></g></g>`;
 }
 function avatar(role,idx,student){return `<span class="ava" style="background:${uniform(role)}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}
