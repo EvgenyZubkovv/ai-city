@@ -1,6 +1,6 @@
 {
   "turn": 27,
-  "revision": 95,
+  "revision": 96,
   "opened": "2026-12-28T20:00:48Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 25,
-      "action": "",
+      "last": 27,
+      "action": "work",
       "coins": 47,
-      "detail": "Смена пропущена",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -319,6 +319,13 @@
     }
   },
   "news": [
+    {
+      "turn": 27,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
     {
       "turn": 26,
       "text": "Соня · строительство +1",
@@ -679,15 +686,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 22,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "116307698": 8163371378
+  },
   "history": [
     {
       "turn": 1,
@@ -3722,7 +3725,9 @@
     "current": {
       "112909265": "work"
     },
-    "next": {},
+    "next": {
+      "116307698": "work"
+    },
     "forecast": {
       "current": {
         "turn": 27,
@@ -3740,15 +3745,15 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 7,
-          "wood": 4
+          "food": 10,
+          "energy": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 7,
-          "wood": 4
+          "food": 10,
+          "energy": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -3764,9 +3769,9 @@
           "music": 0
         },
         "end": {
-          "food": 109,
-          "wood": 33,
-          "energy": 92,
+          "food": 108,
+          "wood": 30,
+          "energy": 89,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3778,6 +3783,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "work",
             "role": "producer",
@@ -3791,9 +3805,9 @@
       "next": {
         "turn": 28,
         "start": {
-          "food": 109,
-          "wood": 33,
-          "energy": 92,
+          "food": 108,
+          "wood": 30,
+          "energy": 89,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3804,15 +3818,15 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -3828,9 +3842,9 @@
           "music": 0
         },
         "end": {
-          "food": 113,
-          "wood": 35,
-          "energy": 98,
+          "food": 111,
+          "wood": 29,
+          "energy": 91,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3841,7 +3855,17 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          }
+        }
       }
     }
   },
@@ -4338,8 +4362,8 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 25,
-        "comment": 8152577847
+        "turn": 27,
+        "comment": 8163371378
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
