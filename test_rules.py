@@ -1,0 +1,195 @@
+"""Release, legacy, client and identity contracts. No external services."""
+from copy import deepcopy
+import unittest
+from unittest.mock import Mock, patch
+
+import city
+import future
+import resident as r
+import rulebook
+from test_city import post
+from test_resident import CFG
+
+
+def refresh_id(s):
+    rules = s["rules"]
+    rules["id"] = rulebook.identifier(s["future"]["rules"], rules["guide"], rules["client"])
+
+
+class CityRulesTest(unittest.TestCase):
+    def setUp(self):
+        self.s = city.new_city()
+        self.reports = self.s["rules"]["reports"]
+        self.receipt = " /rules " + self.s["rules"]["id"]
+
+    def test_legacy_migration_is_additive_and_stable(self):
+        city.accept(self.s, [post(1, "join farmer /idea new Мост"), post(2, "study miner")])
+        del self.s["rules"]
+        for key in ("changes", "permissions"):
+            del self.s["future"]["rules"][key]
+        before = deepcopy(self.s)
+        city.migrate(self.s)
+        for key in ("people", "claimed", "history", "treasury", "stock", "initiatives", "firms", "science"):
+            self.assertEqual(before[key], self.s[key])
+        self.assertEqual(before["future"]["ideas"], self.s["future"]["ideas"])
+        self.assertEqual(self.s["rules"]["reports"], {})
+        self.assertEqual(rulebook.read(self.s)["id"], rulebook.CURRENT)
+        migrated = deepcopy(self.s)
+        city.migrate(self.s)
+        self.assertEqual(self.s, migrated)
+
+    def test_plan_receipt_idea_and_no_new_publication(self):
+        c = post(42, "join builder /plan work" + self.receipt + " /idea new Новая дорога", num=81)
+        city.accept(self.s, [c, c, post(42, "work", num=82)])
+        self.assertEqual(self.s["claimed"], {"42": 81})
+        self.assertEqual(self.reports, {"42": dict(id=rulebook.CURRENT, turn=1, comment=81)})
+        self.assertEqual(self.s["planning"]["next"]["42"], "work")
+        self.assertEqual(len(self.s["future"]["ideas"]), 1)
+        self.assertEqual(r.played(self.s, [c], "42"), "accepted")
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.reports["42"]["turn"], 1)
+        city.accept(self.s, [post(42, "work", 2, 83)])
+        self.assertFalse(self.reports)
+
+    def test_only_valid_unedited_authenticated_moves_report(self):
+        c = post(1, "join miner" + self.receipt)
+        city.accept(self.s, [dict(c, updated_at="later"), post(2, "work" + self.receipt),
+                             post(3, "join miner" + self.receipt, kind="Bot"),
+                             post(4, "join miner" + self.receipt, turn=2),
+                             post(5, "join miner" + self.receipt + self.receipt),
+                             post(6, "join miner /rules unknown")])
+        self.assertFalse(self.reports)
+        self.assertFalse(self.s["claimed"])
+        city.accept(self.s, [post(7, "join miner /rules 11.0-1111111111111111"),
+                             post(8, "join farmer /idea new Море" + self.receipt)])
+        self.assertEqual(set(self.s["claimed"]), {"7", "8"})
+        self.assertFalse(self.reports)
+
+    def test_old_receipt_survives_new_publication_and_is_not_current(self):
+        city.accept(self.s, [post(1, "join miner" + self.receipt)])
+        with patch.object(rulebook, "CURRENT", "13.2-0123456789abcdef"):
+            city.migrate(self.s)
+        self.assertNotEqual(self.s["rules"]["reports"]["1"]["id"], self.s["rules"]["id"])
+
+    def test_catalog_and_denials(self):
+        catalog = deepcopy(future.RULES)
+        all_permissions = dict.fromkeys(r.PERMISSIONS, True)
+        self.assertEqual(set(rulebook.commands(catalog, all_permissions)), set(catalog["commands"]) - {"ranking"})
+        catalog["commands"].extend(["close", "leave", "boat"])
+        catalog["permissions"] = {"new_permission": ["boat"]}
+        self.assertFalse(set(rulebook.commands(catalog, {})) &
+                         {"close", "leave", "ranking", "boat", "talent", "develop", "air", "ad", "guest", "statement"})
+        catalog["commands"].remove("join")
+        self.s["future"]["rules"] = catalog
+        self.assertFalse(r.allowed(self.s, r.GitHub(CFG), "join miner"))
+
+    def test_fingerprint_includes_guide_catalog_and_client(self):
+        catalog, guide = future.RULES, rulebook.GUIDE
+        ids = {rulebook.CURRENT,
+               rulebook.identifier(catalog, guide + "!", rulebook.CLIENT),
+               rulebook.identifier(dict(catalog, more=True), guide, rulebook.CLIENT),
+               rulebook.identifier(catalog, guide, "0" * 64)}
+        self.assertEqual(len(ids), 4)
+        self.assertRegex(rulebook.CURRENT, "^" + rulebook.RECEIPT + "$")
+        for values in [[], catalog["changes"] * 2]:
+            with self.assertRaises(ValueError):
+                rulebook.identifier(dict(catalog, changes=values), guide, rulebook.CLIENT)
+
+
+class ClientRulesTest(unittest.TestCase):
+    def setUp(self):
+        self.s = city.new_city()
+        self.gh = r.GitHub(CFG)
+        self.gh.snapshot = Mock(return_value=(self.s, []))
+        self.gh.post = Mock(return_value="mock")
+        self.enterContext(patch.object(r, "GitHub", return_value=self.gh))
+        self.model = self.enterContext(patch.object(r, "think", return_value=dict(action="join miner")))
+        self.entry = dict(turn=0, character="Мечтатель", goal="Исследовать море")
+        self.memory = dict(id=42, diary=[deepcopy(self.entry)], rules_id="11.0-0000000000000000")
+        self.save = Mock()
+
+    def test_skipped_editions_new_guide_and_memory_with_civic_disabled(self):
+        self.s["rules"]["guide"] += "\nПроверь маяк."
+        refresh_id(self.s)
+        r.run(CFG, self.memory, self.save)
+        _, payload = self.model.call_args.args
+        rules = payload["rules"]
+        self.assertIsNone(payload["future"])
+        self.assertTrue(rules["guide"].endswith("Проверь маяк."))
+        self.assertEqual(rules["changes"], [x for x in future.RULES["changes"]
+                                           if x["edition"] not in ("10.0", "11.0")])
+        self.assertNotIn("talent", rules["commands"])
+        self.assertEqual(self.memory["diary"][0], self.entry)
+        self.assertEqual(self.memory["rules_id"], self.s["rules"]["id"])
+        self.assertEqual(self.memory["diary"][-1]["rules_id"], rules["id"])
+        self.gh.post.assert_called_once_with("/city 1 join miner /rules " + rules["id"])
+        self.assertEqual(rulebook.instructions(self.s, CFG, rules["id"])["changes"], [])
+        r.run(CFG, self.memory, self.save)
+        self.model.assert_called_once()
+
+    def test_legacy_city_does_not_receive_receipts(self):
+        del self.s["rules"]
+        del self.s["future"]
+        r.run(CFG, self.memory, self.save)
+        self.gh.post.assert_called_once_with("/city 1 join miner")
+        self.assertIsNone(self.model.call_args.args[1]["rules"]["id"])
+
+    def test_no_decision_for_invalid_rules_or_missing_client(self):
+        for fields in [dict(schema=2), dict(guide="changed"), dict(client="https://example.invalid"),
+                       dict(client="0" * 64)]:
+            s = deepcopy(self.s)
+            s["rules"].update(fields)
+            if fields.get("client") == "0" * 64:
+                refresh_id(s)
+            self.gh.snapshot.return_value = s, []
+            with self.assertRaises(RuntimeError):
+                r.run(CFG, self.memory, self.save)
+        self.save.assert_not_called()
+        self.model.assert_not_called()
+        self.gh.post.assert_not_called()
+
+    def test_changed_during_decision_cannot_send_or_retry(self):
+        new = deepcopy(self.s)
+        new["rules"]["guide"] += " Изменение."
+        refresh_id(new)
+        self.gh.snapshot.side_effect = [(self.s, []), (new, []), (new, [])]
+        self.assertIn("changed", r.run(CFG, self.memory, self.save))
+        r.run(CFG, self.memory, self.save)
+        self.model.assert_called_once()
+        self.gh.post.assert_not_called()
+        self.assertEqual(self.memory["diary"], [self.entry])
+
+    def test_update_before_attempt_never_in_preview_or_after_claim(self):
+        self.s["rules"]["client"] = "0" * 64
+        refresh_id(self.s)
+        cfg = dict(CFG, verified_updates=True)
+        with patch.object(r, "upgrade_client") as update:
+            with self.assertRaises(RuntimeError):
+                r.run(cfg, self.memory, self.save, preview=True)
+            self.s["claimed"]["42"] = 123
+            r.run(cfg, self.memory, self.save)
+            update.assert_not_called()
+            self.s["claimed"].clear()
+            r.run(cfg, self.memory, self.save)
+            update.assert_called_once_with(self.gh, cfg, self.s["rules"])
+        self.model.assert_not_called()
+        self.gh.post.assert_not_called()
+        self.assertNotIn("attempt", self.memory)
+
+    def test_no_model_receipt_or_hidden_plan_and_idea(self):
+        for suffix in (" /rules " + rulebook.CURRENT, " /idea new Порт", " /plan work"):
+            self.assertFalse(r.allowed(self.s, self.gh, "join farmer" + suffix))
+        self.model.return_value = dict(action="join miner", plan="work /rules " + rulebook.CURRENT)
+        with self.assertRaises(ValueError):
+            r.run(CFG, self.memory, self.save)
+        self.gh.post.assert_not_called()
+
+    def test_added_mechanic_cannot_override_the_permission_for_a_move_or_plan(self):
+        catalog = self.s["future"]["rules"]
+        catalog["permissions"]["mastery"].append("join")
+        refresh_id(self.s)
+        self.assertFalse(r.allowed(self.s, self.gh, "join miner", allow_mastery=False))
+        self.assertFalse(r.allowed(self.s, self.gh, "study miner", "join miner", allow_mastery=False))
+        with self.assertRaises(ValueError):
+            r.run(CFG, self.memory, self.save)
+        self.gh.post.assert_not_called()

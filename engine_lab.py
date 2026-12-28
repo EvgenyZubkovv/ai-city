@@ -10,11 +10,12 @@ import sys
 import tempfile
 
 import future
+import rulebook
 
 ROOT = Path(__file__).resolve().parent
 MODULE = re.compile(r"[a-z][a-z0-9_]{0,62}\.py")
 EXCLUDED = ("resident", "check_", "test_", "engine_lab")
-DATA = ("capabilities.json", "docs/island.json")
+DATA = rulebook.DATA
 
 
 def files():

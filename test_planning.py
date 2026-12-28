@@ -289,7 +289,7 @@ class PlanningTest(unittest.TestCase):
             gh.post.assert_not_called()
             self.assertIn("submitted", resident.run(cfg, {}, Mock()))
             self.assertIn("forecast", think.call_args.args[1]["planning"])
-        gh.post.assert_called_once_with("/city 1 work /plan join miner")
+        gh.post.assert_called_once_with("/city 1 work /plan join miner /rules " + resident.rulebook.CURRENT)
         msg = self.send(1, "work /plan join miner")
         self.assertEqual(resident.played(self.s, [msg], "1"), "accepted")
 

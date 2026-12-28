@@ -407,7 +407,7 @@ class MasteryTest(unittest.TestCase):
         self.assertTrue(resident.allowed(self.s, gh, "talent back"))
         self.assertEqual(self.s, before)
         self.assertTrue(resident.allowed(self.s, gh, "work"))
-        self.assertIn("talent hands", resident.GUIDE)
+        self.assertIn("talent hands", resident.rulebook.GUIDE)
         p["talent_points"] = 0
         self.assertFalse(resident.allowed(self.s, gh, "talent back"))
 

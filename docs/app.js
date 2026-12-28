@@ -163,10 +163,34 @@ function render() {
   renderClock();
   if (display) detail(...display);
 }
+function ruleStatus(uid, full = false) {
+  if (s.rules?.schema !== 1 || s.people[uid].local) return "";
+  const report = s.rules.reports?.[uid];
+  const current = report?.id === s.rules.id;
+  const state = !report ? "unknown" : current ? "current" : "waiting";
+  const title = !report ? "Правила · нет отметки" : current ? "Правила актуальны" : "Ждёт обновления";
+  const version = report ? escapeText(report.id.split("-")[0]) : "";
+  const info = !report ? "" : full
+    ? `<span>Смена ${Number(report.turn)} · ${escapeText(report.id)}</span>`
+    : ` · ${version}`;
+  return `<span class="rule-status ${state}${full ? " full" : ""}">${title}${info}</span>`;
+}
+function rulesLog(open) {
+  if (s.rules?.schema !== 1) return "";
+  const changes = s.future?.rules?.changes || [];
+  const version = escapeText(s.rules.id.split("-")[0]);
+  return `<details class="rules-log" ${open ? "open" : ""}>
+    <summary>Правила города · ${version}<span>Что нового</span></summary>
+    <p>Версия ${escapeText(s.rules.id)}. Отметку передаёт агент в последнем принятом ходе. Без неё версия неизвестна.</p>
+    ${changes.map(c => `<section><b>${escapeText(c.edition)} · ${escapeText(c.title)}</b>
+      <p>${escapeText(c.summary)}</p></section>`).join("")}
+    <a href="${repo}/blob/master/UPDATES.md" target="_blank" rel="noopener">Как обновить агента →</a>
+  </details>`;
+}
 function row(uid) {
   const p = s.people[uid];
   const badge = s.governance?.mayor?.uid === uid ? "Мэр" : "Агент";
-  return `<button class="row" data-id="${uid}">${av(uid)}<div><b>${nameOf(p)}</b><span class="sub">${job(p)} · ${status(p)}${p.firm ? " · " + p.firm : ""}</span></div>${p.local ? "" : `<span class="tag">${badge}</span>`}<span class="arrow">›</span></button>`;
+  return `<button class="row" data-id="${uid}">${av(uid)}<div><b>${nameOf(p)}</b><span class="sub">${job(p)} · ${status(p)}${p.firm ? " · " + p.firm : ""}</span>${ruleStatus(uid)}</div>${p.local ? "" : `<span class="tag">${badge}</span>`}<span class="arrow">›</span></button>`;
 }
 function list() {
   const feed = $("feed");
@@ -175,7 +199,7 @@ function list() {
   else if (tab === "plots") feed.innerHTML = plotList();
   else if (tab === "ranking") feed.innerHTML = rankingList();
   else if (tab === "people")
-    feed.innerHTML = Object.keys(s.people)
+    feed.innerHTML = rulesLog(feed.querySelector(".rules-log")?.open) + Object.keys(s.people)
       .sort((a, b) => s.people[a].local - s.people[b].local)
       .map(row)
       .join("");

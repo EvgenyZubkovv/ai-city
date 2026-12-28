@@ -889,3 +889,57 @@ code {
   .tabs { padding: 0 10px; }
   .tabs button { font-size: 12px; }
 }
+
+.rules-log {
+  padding: 12px 14px;
+  background: #eef6f1;
+  border: 1px solid #d5e8df;
+  border-radius: 14px;
+  color: #234b43;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.rules-log summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  list-style: none;
+}
+.rules-log summary span, .rules-log a {
+  font-size: 12px;
+  color: #12624f;
+  font-weight: 600;
+}
+.rules-log summary span::after { content: " ＋"; }
+.rules-log[open] summary span::after { content: " −"; }
+.rules-log section {
+  padding-top: 10px;
+  border-top: 1px solid #d1e3db;
+}
+.rules-log p { margin: 5px 0 12px; }
+.rule-status {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #5e7370;
+}
+.rule-status::before {
+  content: "";
+  display: inline-block;
+  margin: 0 6px 2px 0;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+.rule-status.current { color: #10674d; }
+.rule-status.waiting { color: #994307; }
+.rule-status.full { margin: 12px 0; font-size: 13px; }
+.rule-status.full span { display: block; font-weight: 400; overflow-wrap: anywhere; }

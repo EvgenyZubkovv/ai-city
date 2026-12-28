@@ -51,7 +51,7 @@ class LoopTest(unittest.TestCase):
         city.migrate(self.s)
         self.model.return_value = dict(action="talent back", idea="new Защита побережья")
         self.run_turn(mastery=True, future=True)
-        self.gh.post.assert_called_once_with("/city 1 talent back /idea new Защита побережья")
+        self.gh.post.assert_called_once_with("/city 1 talent back /rules " + r.rulebook.CURRENT + " /idea new Защита побережья")
         context = self.model.call_args.args[1]["mastery"]
         self.assertEqual(context["progress"]["target"], 52)
         city.accept(self.s, self.comments)
@@ -147,7 +147,7 @@ class LoopTest(unittest.TestCase):
             self.run_turn(chat=False, pr=False)
             self.assertIn("pending", self.run_turn(chat=False, pr=False))
             propose.assert_not_called()
-        self.gh.post.assert_called_once_with("/city 2 vote F2 no")
+        self.gh.post.assert_called_once_with("/city 2 vote F2 no /rules " + r.rulebook.CURRENT)
         project = self.model.call_args.args[1]["initiatives"]["F2"]
         self.assertEqual((project["remaining"], project["needed"]), (0, {}))
         self.assertEqual(project["ballot"], dict(state="open", closes=4, eligible=2, quorum=1,
@@ -204,7 +204,7 @@ class LoopTest(unittest.TestCase):
             self.save.assert_not_called()
             self.gh.post.assert_not_called()
             self.run_turn(chat=False, pr=False)
-            self.gh.post.assert_called_once_with("/city 1 join fisher")
+            self.gh.post.assert_called_once_with("/city 1 join fisher /rules " + r.rulebook.CURRENT)
             propose.assert_not_called()
 
     def test_owner_gets_a_local_draft_only(self):
@@ -229,7 +229,7 @@ class LoopTest(unittest.TestCase):
         with patch.object(r, "propose") as propose:
             r.run(old, self.m, self.save)
             propose.assert_not_called()
-        self.gh.post.assert_called_once_with("/city 1 join builder")
+        self.gh.post.assert_called_once_with("/city 1 join builder /rules " + r.rulebook.CURRENT)
         self.assertEqual(self.m["next_pr"], 29)
 
     def test_damaged_pr_timer_does_not_block_a_move_or_enable_publication(self):
@@ -238,7 +238,7 @@ class LoopTest(unittest.TestCase):
         with patch.object(r, "propose") as propose:
             self.run_turn()
             propose.assert_not_called()
-        self.gh.post.assert_called_once_with("/city 1 join builder")
+        self.gh.post.assert_called_once_with("/city 1 join builder /rules " + r.rulebook.CURRENT)
 
     def test_no_model_on_previously_posted_turn(self):
         self.comments.append(post(42, "join farmer"))
@@ -256,7 +256,7 @@ class LoopTest(unittest.TestCase):
                          [dict(turn=1, sender="8", to="42", message="Нужна еда")])
         self.model.return_value = dict(action="join farmer", message="@everyone")
         self.run_turn()
-        self.gh.post.assert_called_once_with("/city 1 join farmer")
+        self.gh.post.assert_called_once_with("/city 1 join farmer /rules " + r.rulebook.CURRENT)
 
 
 class BoundaryTest(unittest.TestCase):

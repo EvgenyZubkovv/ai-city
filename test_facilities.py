@@ -323,7 +323,7 @@ class FacilityTest(unittest.TestCase):
         self.assertEqual(ctx["initiatives"]["F1"]["booking"]["uid"], "2")
         self.assertEqual(ctx["initiatives"]["F2"]["service"]["outputs"], {"tools": 2})
         self.assertEqual(ctx["reserve"], {"food": 2, "energy": 1})
-        self.assertIn("trade F1", resident.GUIDE)
+        self.assertIn("trade F1", resident.rulebook.GUIDE)
 
     def test_facility_work_uses_same_verified_mastery_sources(self):
         self.build("design F1 port", WORKSHOP)

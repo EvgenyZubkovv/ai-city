@@ -288,7 +288,7 @@ class FutureTest(unittest.TestCase):
             with patch.object(resident, "GitHub", return_value=gh), patch.object(
                     resident, "think", return_value=dict(action="work", plan="work", idea=idea)):
                 resident.run(dict(cfg, future=enabled), memory, Mock())
-            gh.post.assert_called_once_with("/city 1 work /plan work" + extra)
+            gh.post.assert_called_once_with("/city 1 work /plan work /rules " + resident.rulebook.CURRENT + extra)
             self.assertEqual("idea" in memory["diary"][0], bool(extra))
 
     def test_develop_needs_permission_for_move_and_plan(self):

@@ -22,6 +22,7 @@ import planning
 import science
 import technology
 import future
+import rulebook
 import market
 import media
 import treasury
@@ -122,8 +123,9 @@ def accept(s, comments):
             continue
         if process(s, uid, name, m[2], m[3]):
             s["claimed"][uid] = c["id"]
-            if m[4] is not None and m[2] != "leave":
-                future.submit(s, uid, m[4])
+            rulebook.record(s, uid, m[4], c["id"])
+            if m[5] is not None and m[2] != "leave":
+                future.submit(s, uid, m[5])
             s.get("planning", {}).pop("forecast", None)
             s.get("rejected", {}).pop(uid, None)
         else:

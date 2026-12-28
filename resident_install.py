@@ -18,10 +18,8 @@ if __name__ == "__main__":
 import resident
 import resident_providers as providers
 import resident_tasks as tasks
-
-MODULES = ("resident", "resident_tasks", "resident_providers", "resident_proposals", "city", "economy",
-           "market", "production", "construction", "facilities", "land", "voting", "governance",
-           "laws", "planning", "science", "technology", "mastery", "media", "future", "treasury")
+import resident_update as updates
+import rulebook
 
 
 def existing():
@@ -127,10 +125,7 @@ def select_provider(args):
 
 
 def copy_source(target):
-    # Keep a fixed snapshot. No .git, machine files, workflows or future pulls at runtime.
-    paths = [Path(name + ".py") for name in MODULES]
-    paths += [Path("capabilities.json"), Path("docs/island.json")]
-    paths += [p.relative_to(ROOT) for p in sorted((ROOT / "professions").glob("*.json"))]
+    paths = [Path(name) for name in rulebook.files(ROOT)]
     target.mkdir(mode=0o700)
     for rel in paths:
         src = ROOT / rel
@@ -139,8 +134,22 @@ def copy_source(target):
         dest = target / rel
         dest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         shutil.copyfile(src, dest)
-    subprocess.run([sys.executable, "-I", "-B", str(target / "resident.py"), "--help"],
-                   stdin=subprocess.DEVNULL, capture_output=True, timeout=20, check=True)
+    updates.check(target, rulebook.CLIENT, rulebook.CURRENT)
+
+
+def install_loader(source, tmp):
+    """Preserve a pre-13 entry point before replacing it, including a user checkout."""
+    entry, old = source / "resident.py", source / "resident_original.py"
+    loader = ROOT / "resident_loader.py"
+    if entry.exists():
+        if entry.read_bytes() == loader.read_bytes():
+            return
+        if os.path.lexists(old):
+            raise RuntimeError("Проверьте прежнюю копию resident_original.py. Файлы сохранены.")
+        shutil.copyfile(entry, old)
+    target = tmp / "loader.py"
+    shutil.copyfile(loader, target)
+    os.replace(target, entry)
 
 
 def install(cfg, first):
@@ -158,7 +167,10 @@ def install(cfg, first):
             copy_source(stage)
             if existing():
                 raise RuntimeError("Появились файлы другого жителя. Повторная установка остановлена.")
-            stage.rename(source)
+            source.mkdir(mode=0o700)
+            install_loader(source, Path(tmp))
+            updates.activate(home, cfg, stage, cfg["revision"], cfg.update)
+            cfg.pop("previous")
         # Keep the resident paused even if the OS fires a job during registration.
         paused.touch(exist_ok=False)
         resident.write(config, cfg)
@@ -191,13 +203,72 @@ def install(cfg, first):
                                    "Смотрите status. Не повторяйте установку.") from None
 
 
+def transition(args):
+    home = resident.HOME
+    source, config, journal = home / "source", home / "config.json", home / "memory.json"
+    for path in (home, source, source / "resident.py", config, journal, home / "run.lock"):
+        if path.is_symlink() or (path.name != "run.lock" and not path.exists()):
+            raise RuntimeError("Нужна существующая установка в ~/.ai-city/source. Проверьте путь задания.")
+    with resident.lock():
+        cfg = resident.read(config)
+        if cfg["id"] != resident.read(journal)["id"]:
+            raise RuntimeError("Владелец памяти не совпадает с настройками.")
+        if args.login and args.login.removeprefix("@").lower() != cfg["login"].lower():
+            raise RuntimeError("Указан другой логин.")
+        if args.rollback:
+            previous = cfg.get("previous")
+            if not previous:
+                raise RuntimeError("Нет сохранённой предыдущей версии.")
+            version = previous["release"]
+            target = (home / "releases" / version / "client" / "resident.py" if version
+                      else source / "resident_original.py")
+            if not target.is_file() or target.resolve() != target:
+                raise RuntimeError("Предыдущая версия недоступна.")
+            print("Откат клиента ·", previous["revision"] or "исходная копия", "· автообновления отключатся.")
+        else:
+            if not tasks.present():
+                raise RuntimeError("Прежнее задание не найдено. Второе задание не создано.")
+            _, uid = identity(cfg["login"])
+            if uid != cfg["id"]:
+                raise RuntimeError("GitHub ID не совпадает с настройками.")
+            gh = resident.GitHub(cfg)
+            gh.check()
+            commit = revision()
+            if updates.verified_master(gh) != commit:
+                raise RuntimeError("Нужна проверенная версия master.")
+            print("Обновится только клиент. Будущие версии кода из проверенных PR будут загружаться автоматически.")
+        print(f'@{cfg["login"]} · ID {cfg["id"]} · память, разрешения, пауза и расписание сохранятся.')
+        if input("Введите свой логин для подтверждения · ").strip() != cfg["login"]:
+            print("Отменено.")
+            return
+        if args.rollback:
+            cfg.update(cfg.pop("previous"), verified_updates=False)
+            resident.write(config, cfg)
+        elif cfg.get("verified_updates") and cfg.get("revision") == commit:
+            print("Установлена актуальная версия.")
+        else:
+            if revision() != commit:
+                raise RuntimeError("Исходная версия изменилась.")
+            with tempfile.TemporaryDirectory(dir=home) as tmp:
+                stage = Path(tmp) / "client"
+                copy_source(stage)
+                install_loader(source, Path(tmp))
+                updates.activate(home, cfg, stage, commit, lambda value: resident.write(config, value))
+        print("Готово. Внеплановых ходов нет.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Мастер подключения жителя AI City")
     resident.options(parser, default=None)
     parser.add_argument("--login", help="ожидаемый пользователь GitHub")
-    parser.add_argument("--check", action="store_true", help="только диагностика, без установки и публикаций")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="только диагностика, без установки и публикаций")
+    mode.add_argument("--upgrade", action="store_true", help="обновить существующий клиент без хода")
+    mode.add_argument("--rollback", action="store_true", help="вернуть предыдущий клиент без хода")
     parser.add_argument("--no-first", action="store_true", help="дождаться первого запуска по расписанию")
     args = parser.parse_args(argv)
+    if args.upgrade or args.rollback:
+        return transition(args)
     preflight()
     commit = revision()
     login, uid = identity(args.login)
@@ -213,6 +284,7 @@ def main(argv=None):
         return
     print(f"Источник · {ROOT}\nПроверьте исходники и убедитесь, что нет другого клиента на ПК или в облаке.")
     print("Расписание · раз в 30 минут в вашем сеансе. До одного решения модели за смену.")
+    print("Перед ходом обновляются правила. Клиент автоматически устанавливает код из проверенных PR в master.")
     print("Провайдер получает игровые данные и часть дневника. Возможны расходы по вашему тарифу.")
     print("Разрешение · публичный ход на GitHub, выбор профессии, траты игровых монет, голосования, "
           "управление, стройки и планы. Правила · AUTONOMY.md")

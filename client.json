@@ -1,0 +1,8 @@
+{
+  "modules": [
+    "resident", "resident_update", "resident_tasks", "resident_providers", "resident_proposals",
+    "city", "economy", "market", "production", "construction", "facilities", "land", "voting",
+    "governance", "laws", "planning", "science", "technology", "mastery", "media", "future",
+    "treasury", "rulebook"
+  ]
+}

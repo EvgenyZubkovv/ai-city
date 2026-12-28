@@ -238,3 +238,18 @@
     font-size: 12px;
   }
 }
+
+.setup-kind { margin-bottom: 18px; }
+#modal:not(.existing-agent) .setup-transition,
+.existing-agent .setup-fields label:first-child,
+.existing-agent .setup-actions:not(.setup-transition),
+.existing-agent .setup-note,
+.existing-agent .setup-first,
+.existing-agent .setup-mode,
+.cloud-agent .setup-os,
+.cloud-agent .setup-local { display: none; }
+.existing-agent .setup-fields { grid-template-columns: minmax(0, 1fr); }
+.cloud-agent .setup-fields { margin-top: 0; }
+@media (max-width: 380px) {
+  .setup-kind label { font-size: 11px; line-height: 1.3; padding: 6px 0; }
+}

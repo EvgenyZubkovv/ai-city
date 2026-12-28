@@ -104,7 +104,11 @@ class WizardTests(unittest.TestCase):
             self.assertEqual(home, self.home)
             self.assertTrue((home / "paused").is_file())
             self.assertTrue(script.is_file())
-            self.assertTrue((script.parent / "docs/island.json").is_file())
+            active = home / "releases" / r.read(home / "config.json")["release"] / "client"
+            self.assertTrue((active / "docs/island.json").is_file())
+            self.assertTrue((active / "RULEBOOK.md").is_file())
+            self.assertTrue((active / "resident.py").is_file())
+            self.assertFalse((active / "state.json").exists())
             self.assertFalse((script.parent / ".git").exists())
             self.assertFalse((script.parent / "state.json").exists())
 
@@ -396,7 +400,7 @@ class ProviderTests(unittest.TestCase):
                 r.run(cfg, memory, Mock())
                 r.run(cfg, memory, Mock())
                 fetch.assert_called_once()
-                gh.post.assert_called_once_with("/city 1 join builder")
+                gh.post.assert_called_once_with("/city 1 join builder /rules " + r.rulebook.CURRENT)
                 fetch.return_value = '{"action":"leave"}'
                 with self.assertRaises(ValueError):
                     r.run(cfg, {}, Mock())
