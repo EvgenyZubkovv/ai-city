@@ -17,6 +17,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import governance
+import climate
 import laws
 import planning
 import science
@@ -94,7 +95,7 @@ def process(s, uid, name, cmd, plan=None):
     workplaces.publish(s)
     if plan is not None:
         s["planning"]["next"][uid] = plan
-    site = location(s, p["role"], uid)
+    site = "square" if cmd == climate.COMMAND else location(s, p["role"], uid)
     if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
         log(s, f"{name} · {text}", uid, "teacher")
     elif cmd.startswith(PROJECT_ACTIONS):
@@ -141,6 +142,8 @@ def accept(s, comments):
 def resolve(s, now, *, projection=None):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
+    weather_now = climate.configure(s)
+    snow_slow = climate.obstructed(s)
     mastery.start(s)
     start = r.copy()
     ledger = treasury.Ledger(s)
@@ -150,8 +153,9 @@ def resolve(s, now, *, projection=None):
     gathered = set()
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
+    clearers = [(uid, p) for uid, p in active if p["action"] == climate.COMMAND]
     def on_duty(p):
-        return p["action"] != "close" and not p["action"].startswith(
+        return p["action"] not in ("close", climate.COMMAND) and not p["action"].startswith(
             PROJECT_ACTIONS + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
@@ -208,6 +212,8 @@ def resolve(s, now, *, projection=None):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
+                if snow_slow and role in ("farmer", "fisher", "forester") and amount > 1:
+                    amount -= 1
                 amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
                 record_delivery(s, p, {key: amount})
@@ -242,16 +248,41 @@ def resolve(s, now, *, projection=None):
                 projection.batch(uid, inputs, available)
         log(s, f'{p["name"]} · {text}', uid, location(s, p["role"], uid))
     required = len(active)
+    heating_extra = climate.heating_need(required, weather_now)
+    energy_before = r["energy"]
     if projection:
-        projection.households(r, required)
+        projection.households(r, required, heating_extra)
     hungry = r["food"] < required
     r["food"] = max(0, r["food"] - required)
-    r["energy"] = max(0, r["energy"] - (required + 3) // 4)
+    base_energy = (required + 3) // 4
+    r["energy"] = max(0, r["energy"] - base_energy - heating_extra)
+    heating_supplied = min(heating_extra, max(0, energy_before - base_energy))
+    cold_shortfall = heating_extra - heating_supplied
+    cold_homes = (0 if cold_shortfall == 0 else
+                  required if heating_supplied <= 0 else
+                  required - round(required * heating_supplied / heating_extra))
     if hungry:
         log(s, "Пайков не хватило. Стройка в эту смену остановлена.", site="farmer")
+    if cold_shortfall:
+        log(s, f"Отопление: не хватило {cold_shortfall} энергии. Холодно в {cold_homes} домах.",
+            site="engineer")
+    manual_clear = 0
+    for uid, p in clearers:
+        power = climate.clear_power(p)
+        if hungry:
+            power //= 2
+        manual_clear += power
+        if not hungry:
+            p["coins"] += 1
+            if not p["local"]:
+                mastery.note(s, uid, "work", 1, active=True)
+        p["detail"] = "Расчистка улиц от снега"
+        log(s, f'{p["name"]} · расчистка улиц от снега', uid, "square")
     spent = {}
     for uid, p in sorted(builders, key=lambda pair: not pair[1]["staff"]):
         cost = 3 if p["staff"] else 1
+        if snow_slow:
+            cost = max(1, cost - 1)
         # Only full crews use equipment, and only from the previous shift.
         equipment = []
         if p["staff"]:
@@ -312,12 +343,20 @@ def resolve(s, now, *, projection=None):
         log(s, event + " · " + project["name"], site="builder", plot=project["plot"])
         s["progress"] -= 24
         s["built"] += 1
+    environment = climate.advance(s, manual_clear)
+    environment.update(heating_need=heating_extra, heating_supplied=heating_supplied,
+                       cold_homes=cold_homes)
+    if environment["weather"] == "blizzard" or environment["snow_after"] >= climate.SNOW_DEEP:
+        log(s, f'Снегопад: сугробы {environment["snow_after"]} см. Община расчистила '
+               f'{environment["local_cleared"]} см'
+               + (f', жители ещё {environment["resident_cleared"]} см'
+                  if environment["resident_cleared"] else "") + ".", site="builder")
     actions = {uid: p["action"] for uid, p in active if not p["local"]}
     capacity(s)
     refresh(s)
     event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                  production=production, equipment=spent,
-                 change={k: r[k] - start[k] for k in r})
+                 change={k: r[k] - start[k] for k in r}, climate=environment)
     s["history"].append(event)
     if broadcast:
         event["media"] = broadcast
@@ -507,6 +546,7 @@ def board(s):
         if stats and stats["missing"]:
             result += " · не хватило " + describe(s, stats["missing"], "")
         lines.append(f'- `{code}` · {rec["name"]} · {describe(s, inputs, "−")} → {describe(s, outputs, "+")}{result}')
+    lines += climate.board(s)
     land = s["land"]
     current = land["buildings"][land["current"]]
     available = ", ".join(sorted(free_plots(s))) or "нет"

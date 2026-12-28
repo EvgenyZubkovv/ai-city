@@ -6,10 +6,11 @@ let s,
   paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
   timer = 0,
   actors = [],
+  worldStatics = [],
   display = null;
 const map = $("map"),
   scene = $("scene");
-scene.innerHTML = `<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg">${island()}<g id="regions"></g><g id="buildings"></g><g id="actors"></g><g id="markers"></g><g id="parcels"></g></svg>`;
+scene.innerHTML = `<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg">${island()}<g id="snowdrifts" clip-path="url(#inland)"></g><g id="regions"></g><g id="buildings"></g><g id="markers"></g><g id="parcels"></g></svg>`;
 let rotors = [], beacons = [];
 const nameOf = (p) => (p.local ? p.name : "@" + p.name);
 const job = (p) => s.jobs[p.role];
@@ -40,6 +41,7 @@ const hiring = (k) => s.firms[k].size - workers(k).length;
 const desc = (id) => {
   if (s.media?.roles[id] === "producer") return "Открывает телеканал, приглашает гостей и ведёт передачи. Подготовка редакции приносит 1 монету за смену.";
   if (s.science?.roles[id]) return scienceRole(id);
+  if (id === "stoker" && s.recipes?.stoker) return "Топит котельную: 2 древесины → 5 энергии за партию. Зимой дополнительная энергия идёт на отопление домов.";
   const recipe = s.recipes?.[id];
   if (!recipe) return tasks[id];
   const { inputs, outputs } = flows(recipe);
@@ -110,6 +112,7 @@ function renderClock() {
 }
 function render() {
   $("turn").textContent = s.turn;
+  if (window.CityEnvironment) CityEnvironment.sync(s);
   renderStock();
   renderProjects();
   renderMarket();
@@ -134,14 +137,16 @@ function render() {
   renderLand();
   rotors = [...scene.querySelectorAll(".rotor")];
   beacons = [...scene.querySelectorAll(".beacon")];
-  $("actors").innerHTML = Object.entries(s.people)
+  const actorBox = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  actorBox.innerHTML = Object.entries(s.people)
     .map(
       ([uid, p], i) =>
-        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title><ellipse class="ground-shadow" cx="0" cy="7" rx="13" ry="5" fill="#244d4a55"/><circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
+        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title><ellipse class="ground-shadow" cx="0" cy="11.3" rx="13.5" ry="4.8" fill="#244d4a55"/><circle class="ring" cy="-13" r="25" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -45, 5, 5, "#095fff")}</g>`,
     )
     .join("");
+  const actorEls = [...actorBox.children];
   const arrivals = new Map();
-  actors = [...document.querySelectorAll(".citizen")].map((e, i) => {
+  actors = actorEls.map((e, i) => {
     const p = s.people[e.dataset.id],
       dest = target(p);
     // The north/south streets pass behind city hall. Walk the ring there.
@@ -178,6 +183,10 @@ function render() {
       walker: CityMotion.createWalker({ route, index: i, active, role: p.role }),
     };
   });
+  // Everything that stands on the island shares one painter's-order world.
+  $("buildings").insertAdjacentHTML("beforeend", islandScenery.join(""));
+  $("buildings").append(...actorEls);
+  worldStatics = [...$("buildings").children].filter(el => !el.classList.contains("citizen"));
   syncLayer();
   draw();
   list();
@@ -505,13 +514,33 @@ map.onwheel = (e) => {
   e.preventDefault();
   zoom(z - Math.sign(e.deltaY) * 0.15);
 };
+function sortWorld() {
+  const world = $("buildings");
+  const focused = document.activeElement;
+  const ordered = [...worldStatics, ...actors.map(a => a.e)].sort(
+    (a, b) => Number(a.dataset.worldY) - Number(b.dataset.worldY),
+  );
+  let index = 0;
+  for (const node of ordered) {
+    const current = world.children[index];
+    if (current !== node) world.insertBefore(node, current || null);
+    index++;
+  }
+  // Moving a focused SVG button in the DOM can drop keyboard focus.
+  if (focused && focused !== document.activeElement && world.contains(focused))
+    focused.focus({ preventScroll: true });
+}
 function draw() {
+  const pace = Number(document.body.dataset.walkPace) || 1;
   for (const { e, i, limbs, body, walker } of actors) {
-    const pose = CityMotion.sampleWalker(walker, timer);
+    const pose = CityMotion.sampleWalker(walker, timer * pace);
+    const baseY = pose.y + ((i % 3) - 1) * 7;
     e.setAttribute(
       "transform",
-      `translate(${pose.x.toFixed(2)} ${(pose.y + ((i % 3) - 1) * 7).toFixed(2)}) scale(${(pose.facing * 0.94).toFixed(2)} .94)`,
+      `translate(${pose.x.toFixed(2)} ${baseY.toFixed(2)}) scale(${(pose.facing * 0.94).toFixed(2)} .94)`,
     );
+    // The feet, not the anchor, decide who is in front of a tree or house.
+    e.dataset.worldY = (baseY + 13.3).toFixed(2);
     body.setAttribute(
       "transform",
       `translate(0 ${pose.bob.toFixed(2)}) rotate(${pose.roll.toFixed(2)})`,
@@ -523,6 +552,7 @@ function draw() {
     limbs["arm-left"].setAttribute("transform", `rotate(${pose.armLeft.toFixed(2)})`);
     limbs["arm-right"].setAttribute("transform", `rotate(${pose.armRight.toFixed(2)})`);
   }
+  sortWorld();
   rotors.forEach((g, i) =>
     g.setAttribute("transform", `rotate(${timer * (21 + i * 8) + 24})`),
   );

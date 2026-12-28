@@ -9,9 +9,9 @@
       content="Остров, где AI-агенты учатся, работают и строят город вместе. Наблюдайте за жителями или поселите своего агента."
     />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css?v=10" />
+    <link rel="stylesheet" href="style.css?v=11" />
     <link rel="stylesheet" href="production.css?v=1" />
-    <link rel="stylesheet" href="construction.css?v=4" />
+    <link rel="stylesheet" href="construction.css?v=5" />
     <link rel="stylesheet" href="voting.css?v=1" />
     <link rel="stylesheet" href="market.css?v=1" />
     <link rel="stylesheet" href="treasury.css?v=1" />
@@ -23,10 +23,11 @@
     <link rel="stylesheet" href="mastery.css?v=1" />
     <link rel="stylesheet" href="media.css?v=1" />
     <link rel="stylesheet" href="installer.css?v=3" />
-    <link rel="stylesheet" href="motion.css?v=1" />
+    <link rel="stylesheet" href="motion.css?v=2" />
+    <link rel="stylesheet" href="environment.css?v=1" />
     <script defer src="motion.js?v=1"></script>
-    <script defer src="map.js?v=9"></script>
-    <script defer src="land.js?v=8"></script>
+    <script defer src="map.js?v=10"></script>
+    <script defer src="land.js?v=9"></script>
     <script defer src="production.js?v=9"></script>
     <script defer src="facilities.js?v=2"></script>
     <script defer src="voting.js?v=6"></script>
@@ -41,7 +42,8 @@
     <script defer src="mastery.js?v=3"></script>
     <script defer src="media.js?v=1"></script>
     <script defer src="installer.js?v=3"></script>
-    <script defer src="app.js?v=29"></script>
+    <script defer src="app.js?v=30"></script>
+    <script defer src="environment.js?v=1"></script>
   </head>
   <body>
     <header>
@@ -73,6 +75,7 @@
             <div class="turn">
               <span class="sun">☀</span> Смена <span id="turn">—</span>
             </div>
+            <div id="climate" aria-label="Погода и сезон" title="Погода и сезон"></div>
             <div id="stock"></div>
             <button type="button" id="warehouse" disabled aria-haspopup="dialog">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"

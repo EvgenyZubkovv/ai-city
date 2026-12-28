@@ -6,7 +6,7 @@ from land import SERVICES
 
 CODE = r"[a-z][a-z0-9-]{1,23}"
 NAME = r"[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z-]{1,25}"
-RESERVED = {"square", "constructor", "prototype", "auto", "create", "work", "leave",
+RESERVED = {"square", "constructor", "prototype", "auto", "create", "work", "clear", "leave",
             "close", "expand", "open", "apply", "join", "study", "talent"}
 BASIC = dict(food="Еда", wood="Древесина", energy="Энергия")
 GATHERING = dict(farmer=("food", "Урожай", 7), fisher=("food", "Улов", 5),

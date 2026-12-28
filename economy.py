@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 import governance
+import climate
 import laws
 import planning
 import technology
@@ -23,7 +24,7 @@ from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, regis
 
 CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
-    rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
+    rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand|{climate.COMMAND}"
     rf"|{market.COMMANDS}"
     rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
@@ -62,6 +63,7 @@ def migrate(s, catalog=CATALOG):
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
     mastery.migrate(s)
+    climate.configure(s)
     capacity(s)
     land.refresh(s)
 
@@ -130,6 +132,10 @@ def order(s, uid, p, cmd):
         return
     if verb == "work":
         return "Работа" if role else None
+    if verb == "clear":
+        # Any established resident may leave their usual job for a public
+        # snow-clearing shift. A newcomer still has to choose a profession.
+        return "Расчистка улиц от снега" if role and climate.can_clear(s) else None
     if verb == "ranking" and role and not p["local"]:
         p["ranked"] = params[0] == "on"
         return "В рейтинге" if p["ranked"] else "Вне рейтинга"

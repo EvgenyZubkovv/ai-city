@@ -227,10 +227,10 @@ aside {
 
 @keyframes boat-bob {
   from {
-    transform: translateY(-0.75px) rotate(-1.25deg);
+    transform: translate(-0.35px, -0.85px) rotate(-1.5deg);
   }
   to {
-    transform: translateY(0.85px) rotate(1.1deg);
+    transform: translate(0.65px, 0.95px) rotate(1.3deg);
   }
 }
 

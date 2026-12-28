@@ -21,7 +21,7 @@ OPTICS = dict(name="Оптик", site="engineer", inputs={"quartz": 2, "energy":
 class CatalogTest(unittest.TestCase):
     def setUp(self):
         # A future PR may add the very profession used in the documentation.
-        original = {"baker", "miner", "smelter", "refiner", "chipmaker", "toolsmith"}
+        original = {"baker", "miner", "smelter", "refiner", "chipmaker", "toolsmith", "stoker"}
         recipes = {k: v for k, v in read_catalog(CATALOG).items() if k in original}
         with patch("economy.read_catalog", return_value=recipes):
             self.s = city.new_city()

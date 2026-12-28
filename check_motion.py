@@ -55,6 +55,21 @@ def check(browser, reduced=False):
     page, errors = page_for(browser, state, reduced)
     snapshot = page.evaluate
     page.wait_for_timeout(250)
+    if not reduced:
+        # Headless Chrome may start requestAnimationFrame and CSS timelines a
+        # little later than the first paint. Wait for the clock to actually
+        # start instead of making a timing assertion about the warm-up gap.
+        start = snapshot(SNAPSHOT)
+        page.wait_for_function(
+            """previous => {
+              const actor = actors.find(a => a.active).e;
+              const animation = document.querySelector('.tree-sway').getAnimations()[0];
+              return actor.getAttribute('transform') !== previous.actor &&
+                animation && Number(animation.currentTime) > 20;
+            }""",
+            arg=start,
+            timeout=5000,
+        )
     before = snapshot(SNAPSHOT)
     page.wait_for_timeout(450)
     after = snapshot(SNAPSHOT)

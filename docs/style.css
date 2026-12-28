@@ -50,6 +50,7 @@ header,
 .hud,
 #stock,
 .turn,
+#climate,
 #controls,
 .resource,
 footer,
@@ -178,6 +179,7 @@ main {
 }
 .turn,
 #stock,
+#climate,
 #controls,
 #pause {
   border-radius: 13px;
@@ -193,6 +195,51 @@ main {
   font-size: 23px;
   margin-right: 2px;
 }
+#climate {
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #244e50;
+  transition: border-color 0.4s ease, background 0.4s ease;
+}
+#climate .climate-icon {
+  color: #dd8d18;
+  font-size: 19px;
+  line-height: 1;
+}
+#climate[data-season="winter"] .climate-icon { color: #3b86a9; }
+#climate[data-phase="night"] .climate-icon { color: #5378ab; }
+#climate .climate-weather { color: #617d7a; font-weight: 600; }
+#climate .climate-temp { font-variant-numeric: tabular-nums; color: #174849; }
+#climate .climate-snow {
+  color: #28678e;
+  padding-left: 7px;
+  border-left: 1px solid #5e8e9a42;
+  font-variant-numeric: tabular-nums;
+}
+#climate .climate-now {
+  color: #7a8f8b;
+  font-size: 11px;
+  font-weight: 600;
+  padding-left: 7px;
+  border-left: 1px solid #5e8e9a42;
+  font-variant-numeric: tabular-nums;
+}
+#climate .climate-snow[hidden] { display: none; }
+#climate .climate-cold {
+  color: #9b4025;
+  background: #ffe1d2;
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#climate .climate-cold[hidden] { display: none; }
+body[data-weather="blizzard"] #climate { background: #f1f7fffa; }
+body[data-weather="blizzard"] .climate-weather { color: #245b82; }
+body.is-raining #climate { background: #f3f9faf5; }
 #shift-clock:not([hidden]) {
   display: flex;
   align-items: center;
@@ -575,6 +622,16 @@ label {
   .turn {
     padding: 0 10px;
   }
+  #climate {
+    height: 36px;
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  #climate .climate-icon { font-size: 16px; }
+  #climate .climate-weather { font-size: 11px; }
+  #climate .climate-now { display: none; }
+  #climate .climate-snow { padding-left: 5px; font-size: 11px; }
   #shift-clock:not([hidden]) {
     height: 32px;
     gap: 6px;
@@ -760,8 +817,7 @@ code {
 .survey #parcels {
   display: inline;
 }
-.survey #buildings,
-.survey #actors {
+.survey #buildings {
   opacity: .35;
   pointer-events: none;
 }

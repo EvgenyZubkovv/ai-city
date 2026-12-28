@@ -18,6 +18,7 @@ PROFILES = {
     "refiner": ("Завод кремния", "silicon", "camp-industry"),
     "chipmaker": ("Завод микрочипов", "fab", "camp-industry"),
     "toolsmith": ("Кузница", "forge", "camp-craft"),
+    "stoker": ("Котельная", "workshop", "camp-industry"),
 }
 
 

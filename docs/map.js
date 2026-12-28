@@ -4,9 +4,9 @@ const T=(x,y,s,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${
 const P=(d,c,more="")=>`<path d="${d}" fill="${c}" ${more}/>`;
 const E=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`;
 const L=(d,c,w=2)=>P(d,"none",`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
-const R=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const R=(x,y,w,h,c,r=0,more="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${more}/>`;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-let seed=23;
+let seed=23, islandScenery=[];
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pine(x,y,k=1){
  const phase=(seed%997)/997;
@@ -66,6 +66,7 @@ function siteArt(id){
  }}
 function island(){
  seed=88;
+ islandScenery=[];
  const land="M130 326Q109 285 165 258L331 177Q395 146 463 149L539 145Q597 137 632 165L715 211Q769 205 797 242L881 302Q918 320 887 370L866 412Q909 451 862 478L767 535Q758 566 679 562L571 607Q540 646 482 602L402 595Q337 610 322 559L215 521Q113 497 152 431Q83 419 127 371Z";
  let out=`<defs>
   <linearGradient id="meadowWarm" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#c9ed82"/><stop offset=".52" stop-color="#abd969"/><stop offset="1" stop-color="#86c163"/></linearGradient>
@@ -87,7 +88,13 @@ function island(){
  out+='<g id="roads"></g></g>';
  out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
  for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
-  out+=many(n,i=>(rand()>.3?pine:bush)(x+rand()*65-32,y+i*7-20,.45+rand()*.45))
+  for(let i=0;i<n;i++){
+   const paint=rand()>.3?pine:bush;
+   const tx=x+rand()*65-32, ty=y+i*7-20, tk=.45+rand()*.45;
+   // Trees live in the depth-sorted world layer, not in the flat backdrop.
+   // The trunks meet the ground at y=+2 inside their scaled sprite.
+   islandScenery.push(`<g class="world-item world-tree" data-world-y="${(ty+2.2*tk).toFixed(1)}">${paint(tx,ty,tk)}</g>`);
+  }
  }
  const petals=["#fff9e3","#ffe4a3","#ffc7cf","#d9ecff"];
  let flowers="";
@@ -357,36 +364,47 @@ function escapeText(text) {
 }
 
 const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#2b6fa5"};
-const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a"};
+const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a", stoker: "#b96436"};
 const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || tradeColors[role] || colors[role];
 function sprite(role,idx,student){
  const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role)||"#4c8e91";
- const pants="#344c5c", shoe="#223944";
- // Legs and arms are articulated around their own joints. CSS/JS never touches
- // the artwork in the sidebar; only walkers in #actors are posed by CityMotion.
- const leg=(x,side)=>T(x,-1,`<g class="walk-limb leg-${side}" data-limb="leg-${side}">`+
-  R(-2.7,0,5.4,5.8,pants,2.3)+
-  T(0,5.2,`<g class="walk-limb shin-${side}" data-limb="shin-${side}">`+R(-2.6,0,5.2,5.4,pants,2.1)+R(-3,4,7.1,3.4,shoe,1.7)+"</g>")+"</g>");
- const arm=(x,side)=>T(x,-20.5,`<g class="walk-limb arm-${side}" data-limb="arm-${side}">`+
-  R(-2.25,0,4.5,11.2,c,2.25)+R(-1.1,1.2,1.1,7,"#ffffff26",.6)+
-  E(0,11.3,2.25,2.25,skin)+"</g>");
+ const pants="#344d61", shoe="#223944";
+ // Adult, slightly stylised proportions: head narrower than shoulders and
+ // longer articulated legs. Only the six walkers in the world are posed;
+ // the sidebar portraits keep the neutral rest pose.
+ const leg=(x,side)=>T(x,-2,`<g class="walk-limb leg-${side}" data-limb="leg-${side}">`+
+  R(-2.65,0,5.3,7,pants,2.35,'class="trouser-upper"')+
+  T(0,6.4,`<g class="walk-limb shin-${side}" data-limb="shin-${side}">`+R(-2.45,0,4.9,6.2,pants,2.05,'class="trouser-lower"')+R(-2.95,5.15,7.25,3.5,shoe,1.7)+"</g>")+"</g>");
+ const arm=(x,side)=>T(x,-22.3,`<g class="walk-limb arm-${side}" data-limb="arm-${side}">`+
+  R(-2.2,0,4.4,7.1,c,2.2,'class="coat sleeve-upper"')+R(-2.1,6.35,4.2,5.9,c,2.05,'class="coat sleeve-lower"')+
+  E(0,12.05,2.15,2.15,skin)+"</g>");
  const hat=student
-  ? P("M-17-30L0-37 17-30 0-24Z",ink)+R(-9,-29,18,3,ink,1)+L("M13-30v9","#ffd442",1.6)+E(13,-20,1.4,1.4,"#ffd442")
+  ? P("M-15.5-33.5L0-39.5 15.5-33.5 0-27.8Z",ink)+R(-8,-32.7,16,2.7,ink,1.1)+L("M11.5-34.2v8.2","#ffd442",1.6)+E(11.5,-25.4,1.3,1.3,"#ffd442")
   : role==="builder"||role==="miner"
-   ? P("M-11-27Q-11-36 0-36T11-27Z","#ffd15a")+R(-14,-28,28,4,"#ffb834",2)+R(-1.5,-34,3,6,"#fff0a3",1.4)
+   ? P("M-10.1-30.8Q-10-38.2 0-38.4T10.1-30.8Z","#ffd15a")+R(-12.6,-31.2,25.2,3.7,"#ffb834",1.85)+R(-1.5,-37.6,3,6,"#fff0a3",1.4)+R(-10.8,-30.4,21.6,1.1,"#ffffff4d",.5)
    : role==="farmer"
-    ? R(-14,-27.5,28,4.2,"#f6ac2e",2)+P("M-9-27Q-8-35 0-35T9-27Z","#ffd159")+R(-9,-29,18,2,"#dd9325",1)
-    : R(-11,-31,22,10,hair,5)+R(-11,-25,4,9,hair,1.5)+P("M-2-30Q4-31 9-26L7-24Q3-27 -2-25Z","#ffffff26");
- const pin=role==="producer"?E(4.7,-11,1.7,1.7,"#ffe7a2"):"";
- return `<g class="sprite">`+
-  `<g class="sprite-body">`+arm(-8.6,"left")+arm(8.6,"right")+leg(-4.2,"left")+leg(4.2,"right")+
-  R(-3,-26,6,8,skin,2)+R(-8.2,-19,16.4,17.5,c,5.2)+
-  R(-6.3,-18.2,3.6,14.2,"#ffffff24",1.8)+R(-1.7,-18.8,3.4,10.5,"#fff1c2",1.5)+
-  R(-8.2,-8.6,16.4,4.6,"#1534442e",1.6)+pin+
-  `<g class="walker-head">`+R(-10,-32,20,16.5,skin,6)+R(-10,-22.5,3.6,7.5,skin,1.8)+
-  R(-11,-32,22,10,hair,5)+R(7,-28,4,9,hair,1.6)+hat+
-  E(-3.7,-21.4,1.3,1.8,ink)+E(3.7,-21.4,1.3,1.8,ink)+E(-3.3,-22,0.45,0.45,"#ffffffcc")+E(4.1,-22,0.45,0.45,"#ffffffcc")+
-  L("M-1.7-17.2Q0.6-15.6 2.9-17.2","#965640",1.05)+
+    ? R(-13,-30.2,26,3.8,"#f6ac2e",1.9)+P("M-8.7-29.6Q-8-37.2 0-37.2T8.7-29.6Z","#ffd159")+R(-8.6,-31.8,17.2,1.8,"#dd9325",.9)
+    : "";
+ const pin=role==="producer"?E(4.7,-13.2,1.6,1.6,"#ffe7a2"):"";
+ const blossom=`<g class="season-outfit outfit-spring">`+E(4.8,-15.4,1.9,1.9,"#ffb8d1")+E(4.8,-18.1,1.6,1.6,"#ffe8f0")+E(2.2,-16.4,1.5,1.5,"#ffd5e3")+E(7.1,-16.7,1.4,1.4,"#ffe8f0")+E(5,-16.4,1.15,1.15,"#ffd15c")+`</g>`;
+ const scarfAutumn=`<g class="season-outfit outfit-autumn">`+
+  P("M-8.6-24.6Q-4.4-22.2 0-22.4T8.6-24.6L8.3-21.4Q4.2-19 0-19.4T-8.3-21.4Z","#dca244")+
+  P("M-8.5-22.2L-4.4-21.1-5.2-10.2-8.7-11.2Z","#bd7e32")+L("M-7.8-21.2L-5.5-20.6","#ffe2a1",.8)+`</g>`;
+ const scarfWinter=`<g class="season-outfit outfit-winter">`+
+  P("M-8.8-25Q-4.5-22.2 0-22.6T8.8-25L8.5-20.9Q4.2-18.1 0-18.6T-8.5-21.3Z","#ef6b54")+
+  P("M3.8-19.8L8.4-19.7 7-6.5 3.2-7.8Z","#cf4d48")+
+  P("M4.5-17L7.7-16.9 7.4-14.2 4.2-14.5Z","#ffe0af")+P("M3.9-11.8L7-11.5 6.7-9 3.5-9.3Z","#ffe0af")+`</g>`;
+ return `<g class="sprite" style="--skin:${skin};--coat:${c}">`+
+  `<g class="sprite-body">`+arm(-9.2,"left")+arm(9.2,"right")+leg(-4.15,"left")+leg(4.15,"right")+
+  R(-2.6,-25.8,5.2,6.5,skin,2.2)+
+  R(-8.6,-23.4,17.2,21.8,c,5.3,'class="coat coat-body"')+
+  R(-6.8,-22.4,3.8,16.2,"#ffffff24",1.8)+R(-1.6,-22.6,3.2,12.7,"#fff1c2",1.4)+
+  R(-8.5,-8.3,17,4.2,"#1534442e",1.6)+pin+blossom+scarfAutumn+scarfWinter+
+  `<g class="walker-head">`+R(-7.9,-36.4,15.8,14,skin,5.4)+E(-8,-28.2,1.7,2.2,skin)+
+  R(-8.9,-36.4,17.8,8.4,hair,4.4)+R(-8.9,-30.4,3.4,8,hair,1.4)+P("M-1.6-35Q3.4-36 7.3-31L5.7-29.4Q2.8-32.2 -1.6-30.2Z","#ffffff26")+hat+
+  E(-3.2,-27.7,1.05,1.55,ink)+E(3.2,-27.7,1.05,1.55,ink)+E(-2.9,-28.1,.38,.38,"#ffffffcc")+E(3.5,-28.1,.38,.38,"#ffffffcc")+
+  E(-5.1,-25.2,1.2,.7,"#e88c7d55")+E(5.1,-25.2,1.2,.7,"#e88c7d55")+
+  L("M-1.4-24.2Q.4-23 2.2-24.2","#965640",.95)+
   `</g></g></g>`;
 }
-function avatar(role,idx,student){return `<span class="ava" style="background:${uniform(role)}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}
+function avatar(role,idx,student){const c=uniform(role)||"#4c8e91";return `<span class="ava" style="background:${c}26"><svg viewBox="-19 -41 38 56">${sprite(role,idx,student)}</svg></span>`}

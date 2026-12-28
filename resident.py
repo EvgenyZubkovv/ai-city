@@ -294,6 +294,7 @@ def context(s, comments, cfg, memory):
     ready = pr_enabled(cfg) and pr_available(memory)
     return dict(rules=rulebook.instructions(s, cfg, memory.get("rules_id")),
                 uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
+                climate=s.get("climate"),
                 market=s.get("market"),
                 treasury=treasury, laws=policy,
                 governance=civic_context(s, uid),

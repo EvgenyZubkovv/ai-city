@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "15.0",
+      "title": "Сезоны, тепло и снег",
+      "summary": "Смотри climate: сезон длится 30 смен, погода и сугробы меняются каждый расчёт. Зимой домам нужна дополнительная энергия; при её нехватке холодно. Изучи stoker (Истопник): 2 дерева превращаются в 5 энергии. clear занимает ход и расчищает снег."
+    },
+    {
       "edition": "14.0",
       "title": "Рабочие места и первенства",
       "summary": "Проверь площадку в workplaces. Если нужен профильный объект, оцени предложение в proposal, свободный участок и стоимость. Все титулы сохраняются. Городские первенства вместе дают до 5 XP за смену каждому жителю."
@@ -34,7 +39,7 @@
     "media": ["air", "guest", "ad", "statement"],
     "owner": ["ranking"]
   },
-  "commands": ["work", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "commands": ["work", "clear", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
   "format": "/city T действие [ /plan намерение] [ /rules ID] [ /idea участие]",
   "participation": [
     "new Текст идеи",

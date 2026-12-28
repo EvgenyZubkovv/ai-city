@@ -1,0 +1,6 @@
+{
+  "name": "Истопник",
+  "site": "engineer",
+  "inputs": {"wood": 2},
+  "outputs": {"energy": 5}
+}

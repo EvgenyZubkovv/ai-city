@@ -4,13 +4,14 @@ from copy import deepcopy
 import re
 
 import future
+import climate
 import media
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
 from science import RESEARCH
 
-ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}"
+ACTION = rf"work|{climate.COMMAND}|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}"
 
 
 def valid(s, plan):
@@ -20,6 +21,8 @@ def valid(s, plan):
     verb, *args = plan.split()
     if verb == "work":
         return True
+    if verb == "clear":
+        return climate.can_clear(s) or climate.season(s["turn"] + 1) == "winter"
     if verb == "air":
         return s.get("media", {}).get("version") == 1
     if verb in ("join", "study"):
@@ -79,8 +82,8 @@ class Projection:
         missing = {k: n - available[k] for k, n in inputs.items() if available[k] < n}
         self.charge(uid, inputs, missing, hungry)
 
-    def households(self, stock, active):
-        for key, amount in (("food", active), ("energy", (active + 3) // 4)):
+    def households(self, stock, active, heating=0):
+        for key, amount in (("food", active), ("energy", (active + 3) // 4 + heating)):
             self.demand[key] += amount
             self.used[key] += min(stock[key], amount)
             if stock[key] < amount:
@@ -130,6 +133,8 @@ def forecast(s, order, resolve):
         projection = Projection(sim, rows)
         resolve(sim, sim["opened"], projection=projection)
         result[horizon] = projection.summary(sim)
+        if sim["history"][-1].get("climate"):
+            result[horizon]["climate"] = sim["history"][-1]["climate"]
         # A vote can create a resource only in the forecast, before the next real settlement.
         additions = {k: v for k, v in sim["resources"].items() if k not in s["resources"]}
         if additions:

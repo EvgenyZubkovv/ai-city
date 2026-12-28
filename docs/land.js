@@ -72,7 +72,7 @@ function renderLand() {
       P(diamond(width), "currentColor") + R(-26, -14, 52, 28, "currentColor", 12) +
       `<text text-anchor="middle" y="6">${code}</text></g>`));
     if (status === "site") {
-      structures.push(T(x, y, siteMarker(attrs, code, width)));
+      structures.push(`<g class="world-item world-building" data-world-y="${y}">${T(x, y, siteMarker(attrs, code, width))}</g>`);
       continue;
     }
     if (!b || status === "reserved") continue;
@@ -97,16 +97,16 @@ function renderLand() {
         `<text text-anchor="middle" y="5" fill="white" font-size="14" font-weight="700">${b.firm ? code : "×" + b.level}</text>`);
     }
     if (tag) markers.push(T(x, y, `<g data-plot="${code}" class="poi ${plot.project ? "project-label" : "land-label"}" aria-hidden="true">${tag}</g>`));
-    structures.push(T(x, y, `<g ${attrs} class="poi"><title>${label}</title>${ground}${art}</g>`));
+    structures.push(`<g class="world-item world-building" data-world-y="${y}">${T(x, y, `<g ${attrs} class="poi"><title>${label}</title>${ground}${art}</g>`)}</g>`);
   }
   for (const [id, camp] of Object.entries(s.workplaces?.temporary || {})) {
     const workers = workersAt(id);
     if (!workers.length || ![camp.x, camp.y, camp.width].every(Number.isFinite)) continue;
     const label = `${siteName(id)} · временная площадка · жителей ${workers.length}`;
     const attrs = `data-site="${escapeText(id)}" class="poi temporary-site"`;
-    structures.push(T(camp.x, camp.y, `<g ${attrs} role="button" tabindex="0" aria-label="${label}">
+    structures.push(`<g class="world-item world-building" data-world-y="${camp.y}">${T(camp.x, camp.y, `<g ${attrs} role="button" tabindex="0" aria-label="${label}">
       <title>${label}</title>${P(diamond(camp.width), "none", 'class="outline"')}
-      ${T(0, 0, buildingArt(camp.template), camp.width / 100)}</g>`));
+      ${T(0, 0, buildingArt(camp.template), camp.width / 100)}</g>`)}</g>`);
     const offset = {oven: -24, industrial: 20, craft: -24, fieldstudio: 46, prospecting: 28};
     markers.push(T(camp.x, camp.y, `<g ${attrs} aria-hidden="true">${T(offset[camp.template] || 0, -50, marker(0, camp.name, "#bf721e"), .81)}</g>`));
   }
@@ -122,7 +122,6 @@ function syncLayer() {
   $("layer").setAttribute("aria-pressed", active);
   $("layer").disabled = false;
   $("buildings").setAttribute("aria-hidden", active);
-  $("actors").setAttribute("aria-hidden", active || planning);
   $("layer").title = active ? "Вернуться к городу" : "Показать границы участков";
   for (const item of document.querySelectorAll("#parcels .parcel")) {
     item.classList.toggle("muted", filter !== "all" && lots[item.dataset.plot].status !== filter);
@@ -130,6 +129,10 @@ function syncLayer() {
   for (const item of document.querySelectorAll("#buildings .poi, .citizen")) {
     const hidden = active || (planning && item.classList.contains("citizen"));
     item.setAttribute("tabindex", hidden ? "-1" : "0");
+    if (item.classList.contains("citizen")) {
+      item.setAttribute("aria-hidden", hidden ? "true" : "false");
+      item.style.pointerEvents = planning ? "none" : "";
+    }
   }
 }
 
