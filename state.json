@@ -1,6 +1,6 @@
 {
   "turn": 29,
-  "revision": 101,
+  "revision": 102,
   "opened": "2026-12-29T04:00:44Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 28,
-      "action": "",
-      "coins": 56,
-      "detail": "Строительство +3",
+      "last": 29,
+      "action": "design F3 make smelter ore:3,energy:2 metal:3 Плавильня",
+      "coins": 50,
+      "detail": "Предложен проект «Плавильня» на F3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -320,6 +320,13 @@
     }
   },
   "news": [
+    {
+      "turn": 29,
+      "text": "EvgenyZubkovv · Предложен проект «Плавильня» на F3",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F3"
+    },
     {
       "turn": 29,
       "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
@@ -685,16 +692,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 24,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
   "claimed": {
-    "112909265": 8173683277
+    "112909265": 8173683277,
+    "116307698": 8173695364
   },
   "history": [
     {
@@ -3223,6 +3225,13 @@
         "service": "engineer",
         "level": 1
       },
+      "site-f3": {
+        "plot": "F3",
+        "name": "Плавильня",
+        "template": "foundry",
+        "initiative": true,
+        "level": 0
+      },
       "firm-mayak-stroy": {
         "plot": "C4",
         "firm": "mayak-stroy",
@@ -3253,7 +3262,64 @@
     "instruments": "Музыкальные инструменты",
     "music": "Музыка"
   },
-  "initiatives": {},
+  "initiatives": {
+    "F3": {
+      "name": "Плавильня",
+      "template": "foundry",
+      "coastal": false,
+      "stages": [
+        {
+          "name": "Фундамент",
+          "cost": {
+            "wood": 3,
+            "energy": 1
+          }
+        },
+        {
+          "name": "Каркас",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        },
+        {
+          "name": "Оснащение",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        }
+      ],
+      "service": {
+        "kind": "make",
+        "inputs": {
+          "ore": 3,
+          "energy": 2
+        },
+        "outputs": {
+          "metal": 3
+        },
+        "pay": 2
+      },
+      "role": "smelter",
+      "author": "116307698",
+      "login": "EvgenyZubkovv",
+      "opened": 29,
+      "last": 29,
+      "progress": 0,
+      "work": 3,
+      "idle": 12,
+      "contributors": {},
+      "stage_contributors": {},
+      "ballot": {
+        "state": "scheduled",
+        "opens": 30,
+        "closes": 32,
+        "active_turns": 4,
+        "deposit": 6
+      }
+    }
+  },
   "construction": {
     "fee": 6,
     "idle": 12,
@@ -3942,7 +4008,8 @@
       "112909265": "air travel A1"
     },
     "next": {
-      "112909265": "air travel B3"
+      "112909265": "air travel B3",
+      "116307698": "work"
     },
     "forecast": {
       "current": {
@@ -3962,14 +4029,14 @@
         },
         "demand": {
           "food": 10,
-          "energy": 11,
-          "wood": 7
+          "energy": 8,
+          "wood": 4
         },
         "projects": {},
         "used": {
           "food": 10,
-          "energy": 11,
-          "wood": 7
+          "energy": 8,
+          "wood": 4
         },
         "made": {
           "food": 12,
@@ -3986,8 +4053,8 @@
         },
         "end": {
           "food": 112,
-          "wood": 28,
-          "energy": 92,
+          "wood": 31,
+          "energy": 95,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3999,21 +4066,17 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "design F3 make smelter ore:3,energy:2 metal:3 Плавильня",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "air travel A1",
             "role": "producer",
             "source": "accepted",
             "inputs": {
               "energy": 1
-            }
-          },
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
             }
           }
         }
@@ -4022,8 +4085,8 @@
         "turn": 30,
         "start": {
           "food": 112,
-          "wood": 28,
-          "energy": 92,
+          "wood": 31,
+          "energy": 95,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -4034,15 +4097,15 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 8,
-          "wood": 4
+          "food": 10,
+          "energy": 11,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 8,
-          "wood": 4
+          "food": 10,
+          "energy": 11,
+          "wood": 7
         },
         "made": {
           "food": 6,
@@ -4058,7 +4121,7 @@
           "music": 0
         },
         "end": {
-          "food": 109,
+          "food": 108,
           "wood": 30,
           "energy": 96,
           "ore": 6,
@@ -4078,6 +4141,15 @@
             "source": "plan",
             "inputs": {
               "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
             }
           }
         }
@@ -4655,8 +4727,8 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 28,
-        "comment": 8168542113
+        "turn": 29,
+        "comment": 8173695364
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
@@ -4735,9 +4807,10 @@
       "smelter": {
         "site": "camp-industry",
         "ready": [],
-        "pending": [],
-        "temporary": true,
-        "proposal": "propose smelter F2"
+        "pending": [
+          "F3"
+        ],
+        "temporary": true
       },
       "toolsmith": {
         "site": "camp-craft",
