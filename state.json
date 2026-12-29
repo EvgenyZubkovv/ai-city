@@ -1,6 +1,6 @@
 {
   "turn": 30,
-  "revision": 103,
+  "revision": 104,
   "opened": "2026-12-29T08:01:00Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 29,
-      "action": "",
+      "last": 30,
+      "action": "work",
       "coins": 50,
-      "detail": "Предложен проект «Плавильня» на F3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -320,6 +320,13 @@
     }
   },
   "news": [
+    {
+      "turn": 30,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
     {
       "turn": 29,
       "text": "Голосование · Плавильня · до конца смены 32",
@@ -687,15 +694,11 @@
       "text": "eugeneshayunov · Работа · Горняк",
       "uid": "36154190",
       "site": "forester"
-    },
-    {
-      "turn": 25,
-      "text": "Igaresha · Учёба · Продюсер",
-      "uid": "112909265",
-      "site": "teacher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "116307698": 8178850381
+  },
   "history": [
     {
       "turn": 2,
@@ -4095,7 +4098,9 @@
       "112909265": "air travel B3",
       "116307698": "work"
     },
-    "next": {},
+    "next": {
+      "116307698": "work"
+    },
     "forecast": {
       "current": {
         "turn": 30,
@@ -4151,21 +4156,21 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "air travel B3",
             "role": "producer",
             "source": "plan",
             "inputs": {
               "energy": 1
-            }
-          },
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
             }
           }
         }
@@ -4186,15 +4191,15 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 9,
+          "energy": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -4210,9 +4215,9 @@
           "music": 0
         },
         "end": {
-          "food": 112,
-          "wood": 33,
-          "energy": 102,
+          "food": 111,
+          "wood": 30,
+          "energy": 98,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -4223,7 +4228,17 @@
           "music": 0
         },
         "risks": [],
-        "entries": {},
+        "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          }
+        },
         "technology": {
           "wood": 1
         }
@@ -4837,8 +4852,8 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 29,
-        "comment": 8173695364
+        "turn": 30,
+        "comment": 8178850381
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
