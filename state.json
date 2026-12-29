@@ -1,6 +1,6 @@
 {
   "turn": 32,
-  "revision": 112,
+  "revision": 113,
   "opened": "2026-12-29T16:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 31,
-      "action": "",
+      "last": 32,
+      "action": "work",
       "coins": 60,
-      "detail": "Строительство +4",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -321,6 +321,13 @@
     }
   },
   "news": [
+    {
+      "turn": 32,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
     {
       "turn": 32,
       "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
@@ -698,17 +705,11 @@
       "text": "Тим · строительство +3",
       "uid": "n4",
       "site": "builder"
-    },
-    {
-      "turn": 27,
-      "text": "Igaresha · подготовка редакции · 1 мон.",
-      "uid": "112909265",
-      "site": "firm-budni",
-      "plot": "A3"
     }
   ],
   "claimed": {
-    "112909265": 8191459914
+    "112909265": 8191459914,
+    "116307698": 8191512831
   },
   "history": [
     {
@@ -4405,6 +4406,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "air travel E3",
             "role": "producer",
@@ -4419,15 +4429,6 @@
             "source": "plan",
             "inputs": {
               "energy": 2
-            }
-          },
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
             }
           }
         }
@@ -5185,8 +5186,8 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 31,
-        "comment": 8185546793
+        "turn": 32,
+        "comment": 8191512831
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
