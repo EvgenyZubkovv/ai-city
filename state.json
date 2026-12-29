@@ -1,7 +1,7 @@
 {
-  "turn": 31,
-  "revision": 110,
-  "opened": "2026-12-29T12:00:47Z",
+  "turn": 32,
+  "revision": 111,
+  "opened": "2026-12-29T16:00:47Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -32,11 +32,11 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 107,
+    "food": 108,
     "wood": 30,
-    "energy": 94,
-    "ore": 9,
-    "quartz": 6,
+    "energy": 93,
+    "ore": 12,
+    "quartz": 8,
     "silicon": 0,
     "metal": 0,
     "chips": 0,
@@ -44,8 +44,8 @@
     "instruments": 0,
     "music": 0
   },
-  "built": 6,
-  "progress": 22,
+  "built": 7,
+  "progress": 6,
   "people": {
     "n0": {
       "name": "Мира",
@@ -55,8 +55,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 84,
-      "detail": "Урожай +4",
+      "coins": 87,
+      "detail": "Урожай +7",
       "firm": "",
       "skills": [
         "farmer"
@@ -78,8 +78,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 84,
-      "detail": "Улов +2",
+      "coins": 87,
+      "detail": "Улов +5",
       "firm": "",
       "skills": [
         "fisher"
@@ -101,7 +101,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 84,
+      "coins": 87,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -124,7 +124,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 84,
+      "coins": 87,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -147,7 +147,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 84,
+      "coins": 87,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -170,7 +170,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 84,
+      "coins": 87,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -193,7 +193,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 29,
+      "coins": 30,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -216,7 +216,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 29,
+      "coins": 30,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -238,26 +238,26 @@
       "staff": true,
       "local": false,
       "last": 31,
-      "action": "work",
-      "coins": 55,
-      "detail": "Работа",
+      "action": "",
+      "coins": 60,
+      "detail": "Строительство +4",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
       ],
-      "xp": 66,
+      "xp": 71,
       "mastery_level": 3,
       "talent_points": 0,
       "talents": {
         "back": 2
       },
-      "streak": 1,
+      "streak": 2,
       "xp_once": {
         "diploma:builder": 0,
         "goal:stock:wood": 18
       },
       "talent_meter": {
-        "back": 923
+        "back": 104
       }
     },
     "112909265": {
@@ -267,21 +267,21 @@
       "staff": true,
       "local": false,
       "last": 31,
-      "action": "air travel D5",
-      "coins": 45,
-      "detail": "Заявка на эфир · Путешествия",
+      "action": "",
+      "coins": 48,
+      "detail": "Путешествия · D5 · Приморский маяк · рейтинг 68 · доход 3",
       "firm": "budni",
       "skills": [
         "baker",
         "producer"
       ],
-      "xp": 68,
+      "xp": 69,
       "mastery_level": 3,
       "talent_points": 1,
       "talents": {
         "hands": 1
       },
-      "streak": 10,
+      "streak": 11,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8,
@@ -300,18 +300,18 @@
       "staff": true,
       "local": false,
       "last": 31,
-      "action": "procure metal 6 2",
-      "coins": 5,
-      "detail": "Инициатива L-1 · Закупка · Металл × 6 по 2 мон.",
+      "action": "",
+      "coins": 10,
+      "detail": "энергия −2, руда +3, кварц +2",
       "firm": "rudnik",
       "skills": [
         "miner"
       ],
-      "xp": 36,
+      "xp": 39,
       "mastery_level": 2,
       "talent_points": 1,
       "talents": {},
-      "streak": 1,
+      "streak": 2,
       "xp_once": {
         "product:ore": 24,
         "product:quartz": 24,
@@ -321,6 +321,88 @@
     }
   },
   "news": [
+    {
+      "turn": 31,
+      "text": "L-1 · Закупка · Металл × 6 по 2 мон. · За 0, против 0 · кворум 1 из 2 · до конца смены 34",
+      "uid": "",
+      "site": "square"
+    },
+    {
+      "turn": 31,
+      "text": "Объект расширен · Приморский маяк",
+      "uid": "",
+      "site": "builder",
+      "plot": "D5"
+    },
+    {
+      "turn": 31,
+      "text": "Будни Ганзольки · Путешествия · D5 · Приморский маяк · рейтинг 68 · доход 3",
+      "uid": "112909265",
+      "site": "square",
+      "plot": "A3"
+    },
+    {
+      "turn": 31,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 31,
+      "text": "EvgenyZubkovv · строительство +4",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
+    {
+      "turn": 31,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 31,
+      "text": "eugeneshayunov · энергия −2, руда +3, кварц +2",
+      "uid": "36154190",
+      "site": "firm-rudnik",
+      "plot": "C5"
+    },
+    {
+      "turn": 31,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 31,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 31,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 31,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 31,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 31,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 31,
       "text": "EvgenyZubkovv · Работа · Строитель",
@@ -622,131 +704,10 @@
       "text": "Марк · энергия +4",
       "uid": "n7",
       "site": "engineer"
-    },
-    {
-      "turn": 27,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 27,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 27,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
-    },
-    {
-      "turn": 27,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
-    },
-    {
-      "turn": 27,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
-    },
-    {
-      "turn": 27,
-      "text": "Igaresha · Открыто предприятие budni · два места · Продюсер",
-      "uid": "112909265",
-      "site": "firm-budni",
-      "plot": "A3"
-    },
-    {
-      "turn": 27,
-      "text": "EvgenyZubkovv · Работа · Строитель",
-      "uid": "116307698",
-      "site": "firm-mayak-stroy",
-      "plot": "C4"
-    },
-    {
-      "turn": 26,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 26,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 26,
-      "text": "Igaresha · диплом · продюсер",
-      "uid": "112909265",
-      "site": "teacher"
-    },
-    {
-      "turn": 26,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 26,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 26,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
     }
   ],
-  "claimed": {
-    "112909265": 8184788429,
-    "36154190": 8185393957,
-    "116307698": 8185546793
-  },
+  "claimed": {},
   "history": [
-    {
-      "turn": 3,
-      "at": "2026-12-24T21:38:15Z",
-      "moves": {
-        "112909265": 8040337813
-      },
-      "actions": {
-        "112909265": "work"
-      },
-      "production": {
-        "baker": {
-          "completed": 1,
-          "blocked": 0,
-          "used": {
-            "energy": 1
-          },
-          "made": {
-            "food": 4
-          },
-          "missing": {}
-        }
-      },
-      "equipment": {},
-      "change": {
-        "food": 7,
-        "wood": 2,
-        "energy": 4,
-        "ore": 0,
-        "quartz": 0,
-        "silicon": 0,
-        "metal": 0,
-        "chips": 0,
-        "tools": 0
-      },
-      "boundary": "2026-12-24T18:17:00Z",
-      "mode": "tick"
-    },
     {
       "turn": 4,
       "at": "2026-12-25T01:53:59Z",
@@ -3027,6 +2988,137 @@
       },
       "boundary": "2026-12-29T12:00:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 31,
+      "at": "2026-12-29T16:00:47Z",
+      "moves": {
+        "112909265": 8184788429,
+        "36154190": 8185393957,
+        "116307698": 8185546793
+      },
+      "actions": {
+        "116307698": "work",
+        "112909265": "air travel D5",
+        "36154190": "procure metal 6 2"
+      },
+      "production": {
+        "miner": {
+          "completed": 1,
+          "blocked": 0,
+          "used": {
+            "energy": 2
+          },
+          "made": {
+            "ore": 3,
+            "quartz": 2
+          },
+          "missing": {}
+        }
+      },
+      "equipment": {},
+      "change": {
+        "food": 1,
+        "wood": 0,
+        "energy": -1,
+        "ore": 3,
+        "quartz": 2,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0,
+        "instruments": 0,
+        "music": 0
+      },
+      "media": {
+        "shows": {
+          "budni": {
+            "title": "D5 · Приморский маяк",
+            "plot": "D5",
+            "premiere": true,
+            "channel": "budni",
+            "name": "Будни Ганзольки",
+            "turn": 31,
+            "uid": "112909265",
+            "host": "Igaresha",
+            "kind": "travel",
+            "used": {
+              "energy": 1
+            },
+            "repeat": 0,
+            "rating": 68,
+            "trust": 58,
+            "heat": 14,
+            "reach": 17,
+            "public": 0,
+            "wage": 3,
+            "advertising": 0,
+            "income": 3
+          }
+        },
+        "audience": 17,
+        "public": 0
+      },
+      "technology": {
+        "production": {
+          "materials": {
+            "level": 1,
+            "resource": "wood",
+            "progress": 0,
+            "bonus": 1
+          }
+        },
+        "unlocked": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {},
+        "collecting": false,
+        "target": 45,
+        "fees": 0,
+        "spent": 0,
+        "available": 33,
+        "reserved": 12
+      },
+      "mastery": {
+        "112909265": {
+          "xp": 1,
+          "total_xp": 69,
+          "level": 3,
+          "talent_points": 1,
+          "sources": {
+            "broadcast": 1
+          }
+        },
+        "36154190": {
+          "xp": 3,
+          "total_xp": 39,
+          "level": 2,
+          "talent_points": 1,
+          "sources": {
+            "private_order": 1,
+            "production": 2
+          }
+        },
+        "116307698": {
+          "xp": 5,
+          "total_xp": 71,
+          "level": 3,
+          "talent_points": 0,
+          "sources": {
+            "private_order": 1,
+            "construction": 4
+          }
+        }
+      },
+      "plans": {
+        "116307698": "work",
+        "112909265": "air travel D5",
+        "36154190": "work"
+      },
+      "boundary": "2026-12-29T16:00:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -3144,30 +3236,30 @@
       "owner": "116307698",
       "role": "builder",
       "size": 3,
-      "revenue": 70,
-      "dividends": 14,
+      "revenue": 75,
+      "dividends": 15,
       "plot": "C4"
     },
     "budni": {
       "owner": "112909265",
       "role": "producer",
       "size": 3,
-      "revenue": 7,
-      "dividends": 2,
+      "revenue": 10,
+      "dividends": 3,
       "plot": "A3"
     },
     "rudnik": {
       "owner": "36154190",
       "role": "miner",
       "size": 3,
-      "revenue": 5,
-      "dividends": 1,
+      "revenue": 10,
+      "dividends": 2,
       "plot": "C5"
     }
   },
   "limits": {
     "farmer": 3,
-    "fisher": 3,
+    "fisher": 4,
     "forester": 3,
     "engineer": 3,
     "builder": 3,
@@ -3395,7 +3487,7 @@
         "name": "Приморский маяк",
         "template": "lighthouse",
         "service": "fisher",
-        "level": 1
+        "level": 2
       },
       "market": {
         "plot": "C2",
@@ -3461,7 +3553,7 @@
         "level": 1
       }
     },
-    "current": "lighthouse"
+    "current": "market"
   },
   "resources": {
     "food": "Еда",
@@ -4164,8 +4256,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-29T12:00:00Z",
-    "next_boundary": "2026-12-29T16:00:00Z",
+    "last_boundary": "2026-12-29T16:00:00Z",
+    "next_boundary": "2026-12-29T20:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -4216,11 +4308,17 @@
         "author": "36154190",
         "opened": 31,
         "ballot": {
-          "state": "scheduled",
+          "state": "open",
           "opens": 32,
           "closes": 34,
           "active_turns": 4,
-          "deposit": 0
+          "deposit": 0,
+          "electorate": [
+            "116307698",
+            "112909265"
+          ],
+          "quorum": 1,
+          "votes": {}
         }
       }
     }
@@ -4242,101 +4340,13 @@
   },
   "planning": {
     "current": {
-      "116307698": "work",
-      "112909265": "air travel D5",
-      "36154190": "work"
-    },
-    "next": {
       "112909265": "air travel E3",
       "36154190": "work",
       "116307698": "work"
     },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 31,
-        "start": {
-          "food": 107,
-          "wood": 30,
-          "energy": 94,
-          "ore": 9,
-          "quartz": 6,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "demand": {
-          "energy": 13,
-          "food": 11,
-          "wood": 7
-        },
-        "projects": {},
-        "used": {
-          "energy": 13,
-          "food": 11,
-          "wood": 7
-        },
-        "made": {
-          "food": 12,
-          "wood": 7,
-          "energy": 12,
-          "ore": 3,
-          "quartz": 2,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "end": {
-          "food": 108,
-          "wood": 30,
-          "energy": 93,
-          "ore": 12,
-          "quartz": 8,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "accepted",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
-            }
-          },
-          "112909265": {
-            "action": "air travel D5",
-            "role": "producer",
-            "source": "accepted",
-            "inputs": {
-              "energy": 1
-            }
-          },
-          "36154190": {
-            "action": "procure metal 6 2",
-            "role": "miner",
-            "source": "accepted",
-            "inputs": {
-              "energy": 2
-            }
-          }
-        },
-        "technology": {
-          "wood": 1
-        }
-      },
-      "next": {
         "turn": 32,
         "start": {
           "food": 108,
@@ -4416,6 +4426,61 @@
             }
           }
         }
+      },
+      "next": {
+        "turn": 33,
+        "start": {
+          "food": 109,
+          "wood": 29,
+          "energy": 92,
+          "ore": 15,
+          "quartz": 10,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 6,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "end": {
+          "food": 113,
+          "wood": 31,
+          "energy": 98,
+          "ore": 15,
+          "quartz": 10,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "risks": [],
+        "entries": {}
       }
     }
   },
@@ -4515,7 +4580,7 @@
         "level": 1,
         "max_level": 2,
         "missing": [],
-        "progress": 3
+        "progress": 0
       },
       "ecology": {
         "resource": "food",
@@ -4835,7 +4900,7 @@
       "title": "Первый мастер · Продюсер"
     }
   },
-  "mastery_crown": "112909265",
+  "mastery_crown": "116307698",
   "mastery": {
     "version": 1,
     "unit": 1000,
@@ -4879,8 +4944,8 @@
         "effects": {
           "back": {
             "rate": 181,
-            "next": 1,
-            "remaining": 1
+            "next": 0,
+            "remaining": 5
           }
         }
       },
@@ -4914,18 +4979,18 @@
         "name": "Будни Ганзольки",
         "opened": 27,
         "reach": 17,
-        "rating": 64,
-        "trust": 56,
-        "heat": 11,
-        "income": 7,
-        "shows": 3,
+        "rating": 68,
+        "trust": 58,
+        "heat": 14,
+        "income": 10,
+        "shows": 4,
         "last": {
-          "title": "B3 · Библиотека",
-          "plot": "B3",
+          "title": "D5 · Приморский маяк",
+          "plot": "D5",
           "premiere": true,
           "channel": "budni",
           "name": "Будни Ганзольки",
-          "turn": 30,
+          "turn": 31,
           "uid": "112909265",
           "host": "Igaresha",
           "kind": "travel",
@@ -4933,9 +4998,9 @@
             "energy": 1
           },
           "repeat": 0,
-          "rating": 64,
-          "trust": 56,
-          "heat": 11,
+          "rating": 68,
+          "trust": 58,
+          "heat": 14,
           "reach": 17,
           "public": 0,
           "wage": 3,
@@ -5009,6 +5074,29 @@
         "wage": 3,
         "advertising": 0,
         "income": 3
+      },
+      {
+        "title": "D5 · Приморский маяк",
+        "plot": "D5",
+        "premiere": true,
+        "channel": "budni",
+        "name": "Будни Ганзольки",
+        "turn": 31,
+        "uid": "112909265",
+        "host": "Igaresha",
+        "kind": "travel",
+        "used": {
+          "energy": 1
+        },
+        "repeat": 0,
+        "rating": 68,
+        "trust": 58,
+        "heat": 14,
+        "reach": 17,
+        "public": 0,
+        "wage": 3,
+        "advertising": 0,
+        "income": 3
       }
     ],
     "firsts": {
@@ -5050,19 +5138,21 @@
         "channels": [
           "budni"
         ]
+      },
+      "D5": {
+        "building": {
+          "name": "Приморский маяк",
+          "key": "lighthouse",
+          "level": 1
+        },
+        "channels": [
+          "budni"
+        ]
       }
     },
     "ads": {},
     "invitations": {},
-    "bookings": {
-      "budni": {
-        "uid": "112909265",
-        "kind": "travel",
-        "args": [
-          "D5"
-        ]
-      }
-    },
+    "bookings": {},
     "approval": {}
   },
   "rules": {
