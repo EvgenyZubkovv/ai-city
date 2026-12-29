@@ -1,6 +1,6 @@
 {
   "turn": 28,
-  "revision": 98,
+  "revision": 99,
   "opened": "2026-12-29T00:00:48Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 27,
-      "action": "",
+      "last": 28,
+      "action": "work",
       "coins": 52,
-      "detail": "Строительство +3",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -266,10 +266,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 27,
-      "action": "",
+      "last": 28,
+      "action": "air news",
       "coins": 38,
-      "detail": "Подготовка редакции · 1 мон.",
+      "detail": "Заявка на эфир · Новости",
       "firm": "budni",
       "skills": [
         "baker",
@@ -320,6 +320,20 @@
     }
   },
   "news": [
+    {
+      "turn": 28,
+      "text": "Igaresha · Заявка на эфир · Новости · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
+    {
+      "turn": 28,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
     {
       "turn": 27,
       "text": "Готов новый объект · Обсерватория",
@@ -677,21 +691,12 @@
       "text": "Ася · практика и стипендии для учеников",
       "uid": "n5",
       "site": "teacher"
-    },
-    {
-      "turn": 23,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 23,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "116307698": 8168542113,
+    "112909265": 8168546014
+  },
   "history": [
     {
       "turn": 1,
@@ -3818,7 +3823,10 @@
       "116307698": "work",
       "112909265": "air news"
     },
-    "next": {},
+    "next": {
+      "116307698": "work",
+      "112909265": "air travel A1"
+    },
     "forecast": {
       "current": {
         "turn": 28,
@@ -3877,7 +3885,7 @@
           "116307698": {
             "action": "work",
             "role": "builder",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "wood": 3,
               "energy": 3
@@ -3886,7 +3894,7 @@
           "112909265": {
             "action": "air news",
             "role": "producer",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {}
           }
         }
@@ -3907,15 +3915,15 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 10,
+          "energy": 11,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
-          "wood": 4
+          "food": 10,
+          "energy": 11,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -3931,9 +3939,9 @@
           "music": 0
         },
         "end": {
-          "food": 114,
-          "wood": 31,
-          "energy": 97,
+          "food": 112,
+          "wood": 28,
+          "energy": 92,
           "ore": 6,
           "quartz": 4,
           "silicon": 0,
@@ -3944,7 +3952,25 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
+          "112909265": {
+            "action": "air travel A1",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -4105,7 +4131,7 @@
     }
   },
   "future": {
-    "next_id": 3,
+    "next_id": 4,
     "ideas": {
       "I-1": {
         "text": "За три смены запас древесины снизился с 21 до 18. Предлагаю накопить 24 к началу стройки библиотеки. Кто готов поработать в лесу?",
@@ -4180,10 +4206,23 @@
           "quorum": 1
         },
         "closed": 24
+      },
+      "I-3": {
+        "text": "Шахте и телестудии город предлагает один участок F2. Предлагаю отдать его шахте, а для студии подобрать место у рынка. Какой адрес удобнее для съёмок?",
+        "author": "116307698",
+        "opened": 28,
+        "state": "discussion",
+        "replies": [],
+        "supporters": []
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "116307698": {
+        "id": "I-3",
+        "action": "new"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -4448,7 +4487,13 @@
     "places": {},
     "ads": {},
     "invitations": {},
-    "bookings": {},
+    "bookings": {
+      "budni": {
+        "uid": "112909265",
+        "kind": "news",
+        "args": []
+      }
+    },
     "approval": {}
   },
   "rules": {
@@ -4459,13 +4504,13 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 27,
-        "comment": 8163371378
+        "turn": 28,
+        "comment": 8168542113
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 27,
-        "comment": 8163389056
+        "turn": 28,
+        "comment": 8168546014
       }
     }
   },
