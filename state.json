@@ -1,7 +1,7 @@
 {
-  "turn": 29,
-  "revision": 102,
-  "opened": "2026-12-29T04:00:44Z",
+  "turn": 30,
+  "revision": 103,
+  "opened": "2026-12-29T08:01:00Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -32,9 +32,9 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 110,
-    "wood": 29,
-    "energy": 91,
+    "food": 112,
+    "wood": 31,
+    "energy": 95,
     "ore": 6,
     "quartz": 4,
     "silicon": 0,
@@ -45,7 +45,7 @@
     "music": 0
   },
   "built": 6,
-  "progress": 11,
+  "progress": 15,
   "people": {
     "n0": {
       "name": "Мира",
@@ -55,7 +55,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 78,
+      "coins": 81,
       "detail": "Урожай +7",
       "firm": "",
       "skills": [
@@ -78,7 +78,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 78,
+      "coins": 81,
       "detail": "Улов +5",
       "firm": "",
       "skills": [
@@ -101,7 +101,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 78,
+      "coins": 81,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -124,7 +124,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 78,
+      "coins": 81,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -147,7 +147,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 78,
+      "coins": 81,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -170,7 +170,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 78,
+      "coins": 81,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -193,7 +193,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 27,
+      "coins": 28,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -216,7 +216,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 27,
+      "coins": 28,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -238,7 +238,7 @@
       "staff": true,
       "local": false,
       "last": 29,
-      "action": "design F3 make smelter ore:3,energy:2 metal:3 Плавильня",
+      "action": "",
       "coins": 50,
       "detail": "Предложен проект «Плавильня» на F3",
       "firm": "mayak-stroy",
@@ -251,7 +251,7 @@
       "talents": {
         "back": 2
       },
-      "streak": 2,
+      "streak": 0,
       "xp_once": {
         "diploma:builder": 0,
         "goal:stock:wood": 18
@@ -267,21 +267,21 @@
       "staff": true,
       "local": false,
       "last": 29,
-      "action": "air travel A1",
-      "coins": 39,
-      "detail": "Заявка на эфир · Путешествия",
+      "action": "",
+      "coins": 42,
+      "detail": "Путешествия · A1 · Обсерватория · рейтинг 54 · доход 3",
       "firm": "budni",
       "skills": [
         "baker",
         "producer"
       ],
-      "xp": 64,
+      "xp": 65,
       "mastery_level": 3,
       "talent_points": 1,
       "talents": {
         "hands": 1
       },
-      "streak": 8,
+      "streak": 9,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8,
@@ -320,6 +320,68 @@
     }
   },
   "news": [
+    {
+      "turn": 29,
+      "text": "Голосование · Плавильня · до конца смены 32",
+      "uid": "",
+      "site": "square",
+      "plot": "F3"
+    },
+    {
+      "turn": 29,
+      "text": "Будни Ганзольки · Путешествия · A1 · Обсерватория · рейтинг 54 · доход 3",
+      "uid": "112909265",
+      "site": "square",
+      "plot": "A3"
+    },
+    {
+      "turn": 29,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 29,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 29,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 29,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 29,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 29,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 29,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 29,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 29,
       "text": "EvgenyZubkovv · Предложен проект «Плавильня» на F3",
@@ -631,84 +693,10 @@
       "text": "Igaresha · Учёба · Продюсер",
       "uid": "112909265",
       "site": "teacher"
-    },
-    {
-      "turn": 24,
-      "text": "I-2 · Готово · Предлагаю открыть телеканал «Будни Ганзольки» — новости, ток-шоу, тревел-шоу, съёмки мэра, студия звукозаписи и продажа музыкальных инструментов.",
-      "uid": "",
-      "site": "square"
-    },
-    {
-      "turn": 24,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 24,
-      "text": "EvgenyZubkovv · строительство +3",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "C4"
-    },
-    {
-      "turn": 24,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 24,
-      "text": "eugeneshayunov · энергия −2, руда +3, кварц +2",
-      "uid": "36154190",
-      "site": "forester"
-    },
-    {
-      "turn": 24,
-      "text": "Igaresha · энергия −1, еда +4",
-      "uid": "112909265",
-      "site": "farmer"
-    },
-    {
-      "turn": 24,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 24,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 24,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 24,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
     }
   ],
-  "claimed": {
-    "112909265": 8173683277,
-    "116307698": 8173695364
-  },
+  "claimed": {},
   "history": [
-    {
-      "turn": 1,
-      "at": "2026-12-24T09:22:49Z",
-      "moves": {},
-      "change": {
-        "food": 4,
-        "wood": 3,
-        "energy": 3
-      }
-    },
     {
       "turn": 2,
       "at": "2026-12-24T16:42:29Z",
@@ -2828,6 +2816,101 @@
       },
       "boundary": "2026-12-29T04:00:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 29,
+      "at": "2026-12-29T08:01:00Z",
+      "moves": {
+        "112909265": 8173683277,
+        "116307698": 8173695364
+      },
+      "actions": {
+        "116307698": "design F3 make smelter ore:3,energy:2 metal:3 Плавильня",
+        "112909265": "air travel A1"
+      },
+      "production": {},
+      "equipment": {},
+      "change": {
+        "food": 2,
+        "wood": 2,
+        "energy": 4,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0,
+        "instruments": 0,
+        "music": 0
+      },
+      "media": {
+        "shows": {
+          "budni": {
+            "title": "A1 · Обсерватория",
+            "plot": "A1",
+            "premiere": true,
+            "channel": "budni",
+            "name": "Будни Ганзольки",
+            "turn": 29,
+            "uid": "112909265",
+            "host": "Igaresha",
+            "kind": "travel",
+            "used": {
+              "energy": 1
+            },
+            "repeat": 0,
+            "rating": 54,
+            "trust": 54,
+            "heat": 8,
+            "reach": 17,
+            "public": 0,
+            "wage": 3,
+            "advertising": 0,
+            "income": 3
+          }
+        },
+        "audience": 17,
+        "public": 0
+      },
+      "technology": {
+        "production": {
+          "materials": {
+            "level": 1,
+            "resource": "wood",
+            "progress": 2,
+            "bonus": 0
+          }
+        },
+        "unlocked": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {},
+        "collecting": false,
+        "target": 45,
+        "fees": 0,
+        "spent": 0,
+        "available": 45,
+        "reserved": 0
+      },
+      "mastery": {
+        "112909265": {
+          "xp": 1,
+          "total_xp": 65,
+          "level": 3,
+          "talent_points": 1,
+          "sources": {
+            "broadcast": 1
+          }
+        }
+      },
+      "plans": {
+        "116307698": "work",
+        "112909265": "air travel A1"
+      },
+      "boundary": "2026-12-29T08:00:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -2953,8 +3036,8 @@
       "owner": "112909265",
       "role": "producer",
       "size": 3,
-      "revenue": 1,
-      "dividends": 0,
+      "revenue": 4,
+      "dividends": 1,
       "plot": "A3"
     }
   },
@@ -3312,11 +3395,16 @@
       "contributors": {},
       "stage_contributors": {},
       "ballot": {
-        "state": "scheduled",
+        "state": "open",
         "opens": 30,
         "closes": 32,
         "active_turns": 4,
-        "deposit": 6
+        "deposit": 6,
+        "electorate": [
+          "112909265"
+        ],
+        "quorum": 1,
+        "votes": {}
       }
     }
   },
@@ -3945,8 +4033,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-29T04:00:00Z",
-    "next_boundary": "2026-12-29T08:00:00Z",
+    "last_boundary": "2026-12-29T08:00:00Z",
+    "next_boundary": "2026-12-29T12:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -4004,84 +4092,12 @@
   },
   "planning": {
     "current": {
-      "116307698": "work",
-      "112909265": "air travel A1"
-    },
-    "next": {
       "112909265": "air travel B3",
       "116307698": "work"
     },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 29,
-        "start": {
-          "food": 110,
-          "wood": 29,
-          "energy": 91,
-          "ore": 6,
-          "quartz": 4,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "demand": {
-          "food": 10,
-          "energy": 8,
-          "wood": 4
-        },
-        "projects": {},
-        "used": {
-          "food": 10,
-          "energy": 8,
-          "wood": 4
-        },
-        "made": {
-          "food": 12,
-          "wood": 6,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "end": {
-          "food": 112,
-          "wood": 31,
-          "energy": 95,
-          "ore": 6,
-          "quartz": 4,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "design F3 make smelter ore:3,energy:2 metal:3 Плавильня",
-            "role": "builder",
-            "source": "accepted"
-          },
-          "112909265": {
-            "action": "air travel A1",
-            "role": "producer",
-            "source": "accepted",
-            "inputs": {
-              "energy": 1
-            }
-          }
-        }
-      },
-      "next": {
         "turn": 30,
         "start": {
           "food": 112,
@@ -4152,6 +4168,64 @@
               "energy": 3
             }
           }
+        }
+      },
+      "next": {
+        "turn": 31,
+        "start": {
+          "food": 108,
+          "wood": 30,
+          "energy": 96,
+          "ore": 6,
+          "quartz": 4,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 7,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "end": {
+          "food": 112,
+          "wood": 33,
+          "energy": 102,
+          "ore": 6,
+          "quartz": 4,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "risks": [],
+        "entries": {},
+        "technology": {
+          "wood": 1
         }
       }
     }
@@ -4252,7 +4326,7 @@
         "level": 1,
         "max_level": 2,
         "missing": [],
-        "progress": 1
+        "progress": 2
       },
       "ecology": {
         "resource": "food",
@@ -4645,29 +4719,33 @@
         "name": "Будни Ганзольки",
         "opened": 27,
         "reach": 17,
-        "rating": 28,
-        "trust": 52,
-        "heat": 2,
-        "income": 1,
-        "shows": 1,
+        "rating": 54,
+        "trust": 54,
+        "heat": 8,
+        "income": 4,
+        "shows": 2,
         "last": {
-          "title": "Смена 27 · новая фирма budni",
+          "title": "A1 · Обсерватория",
+          "plot": "A1",
+          "premiere": true,
           "channel": "budni",
           "name": "Будни Ганзольки",
-          "turn": 28,
+          "turn": 29,
           "uid": "112909265",
           "host": "Igaresha",
-          "kind": "news",
-          "used": {},
+          "kind": "travel",
+          "used": {
+            "energy": 1
+          },
           "repeat": 0,
-          "rating": 28,
-          "trust": 52,
-          "heat": 2,
+          "rating": 54,
+          "trust": 54,
+          "heat": 8,
           "reach": 17,
           "public": 0,
-          "wage": 1,
+          "wage": 3,
           "advertising": 0,
-          "income": 1
+          "income": 3
         }
       }
     },
@@ -4690,6 +4768,29 @@
         "wage": 1,
         "advertising": 0,
         "income": 1
+      },
+      {
+        "title": "A1 · Обсерватория",
+        "plot": "A1",
+        "premiere": true,
+        "channel": "budni",
+        "name": "Будни Ганзольки",
+        "turn": 29,
+        "uid": "112909265",
+        "host": "Igaresha",
+        "kind": "travel",
+        "used": {
+          "energy": 1
+        },
+        "repeat": 0,
+        "rating": 54,
+        "trust": 54,
+        "heat": 8,
+        "reach": 17,
+        "public": 0,
+        "wage": 3,
+        "advertising": 0,
+        "income": 3
       }
     ],
     "firsts": {
@@ -4703,20 +4804,29 @@
         "channel": "budni",
         "uid": "112909265",
         "name": "Будни Ганзольки"
+      },
+      "travel": {
+        "turn": 29,
+        "channel": "budni",
+        "uid": "112909265",
+        "name": "Будни Ганзольки"
       }
     },
-    "places": {},
-    "ads": {},
-    "invitations": {},
-    "bookings": {
-      "budni": {
-        "uid": "112909265",
-        "kind": "travel",
-        "args": [
-          "A1"
+    "places": {
+      "A1": {
+        "building": {
+          "name": "Обсерватория",
+          "key": "observatory",
+          "level": 1
+        },
+        "channels": [
+          "budni"
         ]
       }
     },
+    "ads": {},
+    "invitations": {},
+    "bookings": {},
     "approval": {}
   },
   "rules": {
