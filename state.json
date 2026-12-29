@@ -1,7 +1,7 @@
 {
-  "turn": 32,
-  "revision": 114,
-  "opened": "2026-12-29T16:00:47Z",
+  "turn": 33,
+  "revision": 115,
+  "opened": "2026-12-29T20:00:49Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -32,9 +32,9 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 108,
-    "wood": 30,
-    "energy": 93,
+    "food": 109,
+    "wood": 29,
+    "energy": 94,
     "ore": 12,
     "quartz": 8,
     "silicon": 0,
@@ -45,7 +45,7 @@
     "music": 0
   },
   "built": 7,
-  "progress": 6,
+  "progress": 13,
   "people": {
     "n0": {
       "name": "Мира",
@@ -55,7 +55,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 87,
+      "coins": 90,
       "detail": "Урожай +7",
       "firm": "",
       "skills": [
@@ -78,7 +78,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 87,
+      "coins": 90,
       "detail": "Улов +5",
       "firm": "",
       "skills": [
@@ -101,7 +101,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 87,
+      "coins": 90,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -124,7 +124,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 87,
+      "coins": 90,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -147,7 +147,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 87,
+      "coins": 90,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -170,7 +170,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 87,
+      "coins": 90,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -193,7 +193,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
+      "coins": 31,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -216,7 +216,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 30,
+      "coins": 31,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -238,26 +238,26 @@
       "staff": true,
       "local": false,
       "last": 32,
-      "action": "work",
-      "coins": 60,
-      "detail": "Работа",
+      "action": "",
+      "coins": 71,
+      "detail": "Строительство +3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
       ],
-      "xp": 71,
+      "xp": 75,
       "mastery_level": 3,
       "talent_points": 0,
       "talents": {
         "back": 2
       },
-      "streak": 2,
+      "streak": 3,
       "xp_once": {
         "diploma:builder": 0,
         "goal:stock:wood": 18
       },
       "talent_meter": {
-        "back": 104
+        "back": 285
       }
     },
     "112909265": {
@@ -267,21 +267,21 @@
       "staff": true,
       "local": false,
       "last": 32,
-      "action": "air travel E3",
-      "coins": 48,
-      "detail": "Заявка на эфир · Путешествия",
+      "action": "",
+      "coins": 51,
+      "detail": "Путешествия · E3 · Новая пристань · рейтинг 70 · доход 3",
       "firm": "budni",
       "skills": [
         "baker",
         "producer"
       ],
-      "xp": 69,
+      "xp": 70,
       "mastery_level": 3,
       "talent_points": 1,
       "talents": {
         "hands": 1
       },
-      "streak": 11,
+      "streak": 12,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8,
@@ -300,7 +300,7 @@
       "staff": true,
       "local": false,
       "last": 32,
-      "action": "fund design F4 make smelter ore:3,energy:2 metal:3 Горная плавильня",
+      "action": "",
       "coins": 8,
       "detail": "Предложен проект «Горная плавильня» на F4 · из казны до 9 мон.",
       "firm": "rudnik",
@@ -311,7 +311,7 @@
       "mastery_level": 2,
       "talent_points": 1,
       "talents": {},
-      "streak": 2,
+      "streak": 0,
       "xp_once": {
         "product:ore": 24,
         "product:quartz": 24,
@@ -321,6 +321,82 @@
     }
   },
   "news": [
+    {
+      "turn": 32,
+      "text": "Голосование · Горная плавильня · до конца смены 35",
+      "uid": "",
+      "site": "square",
+      "plot": "F4"
+    },
+    {
+      "turn": 32,
+      "text": "F3 · Плавильня · Нет кворума · за 0, против 0 · возвращено монет 6",
+      "uid": "",
+      "site": "square",
+      "plot": "F3"
+    },
+    {
+      "turn": 32,
+      "text": "Будни Ганзольки · Путешествия · E3 · Новая пристань · рейтинг 70 · доход 3",
+      "uid": "112909265",
+      "site": "square",
+      "plot": "A3"
+    },
+    {
+      "turn": 32,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 32,
+      "text": "EvgenyZubkovv · строительство +3",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
+    {
+      "turn": 32,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 32,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 32,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 32,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 32,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 32,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 32,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 32,
       "text": "eugeneshayunov · Предложен проект «Горная плавильня» на F4 · из казны до 9 мон.",
@@ -630,127 +706,10 @@
       "uid": "116307698",
       "site": "firm-mayak-stroy",
       "plot": "C4"
-    },
-    {
-      "turn": 28,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 28,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 28,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 28,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 28,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
-    },
-    {
-      "turn": 28,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
-    },
-    {
-      "turn": 28,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
-    },
-    {
-      "turn": 28,
-      "text": "Igaresha · Заявка на эфир · Новости · Продюсер",
-      "uid": "112909265",
-      "site": "firm-budni",
-      "plot": "A3"
-    },
-    {
-      "turn": 28,
-      "text": "EvgenyZubkovv · Работа · Строитель",
-      "uid": "116307698",
-      "site": "firm-mayak-stroy",
-      "plot": "C4"
-    },
-    {
-      "turn": 27,
-      "text": "Готов новый объект · Обсерватория",
-      "uid": "",
-      "site": "builder",
-      "plot": "A1"
-    },
-    {
-      "turn": 27,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 27,
-      "text": "EvgenyZubkovv · строительство +3",
-      "uid": "116307698",
-      "site": "firm-mayak-stroy",
-      "plot": "C4"
     }
   ],
-  "claimed": {
-    "112909265": 8191459914,
-    "116307698": 8191512831,
-    "36154190": 8192149969
-  },
+  "claimed": {},
   "history": [
-    {
-      "turn": 4,
-      "at": "2026-12-25T01:53:59Z",
-      "moves": {
-        "112909265": 8047571847
-      },
-      "actions": {
-        "112909265": "open iga-bakery"
-      },
-      "production": {
-        "baker": {
-          "completed": 1,
-          "blocked": 0,
-          "used": {
-            "energy": 1
-          },
-          "made": {
-            "food": 4
-          },
-          "missing": {}
-        }
-      },
-      "equipment": {},
-      "change": {
-        "food": 7,
-        "wood": 2,
-        "energy": 4,
-        "ore": 0,
-        "quartz": 0,
-        "silicon": 0,
-        "metal": 0,
-        "chips": 0,
-        "tools": 0
-      },
-      "boundary": "2026-12-25T00:17:00Z",
-      "mode": "tick"
-    },
     {
       "turn": 5,
       "at": "2026-12-25T07:27:04Z",
@@ -3125,6 +3084,134 @@
       },
       "boundary": "2026-12-29T16:00:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 32,
+      "at": "2026-12-29T20:00:49Z",
+      "moves": {
+        "112909265": 8191459914,
+        "116307698": 8191512831,
+        "36154190": 8192149969
+      },
+      "actions": {
+        "116307698": "work",
+        "112909265": "air travel E3",
+        "36154190": "fund design F4 make smelter ore:3,energy:2 metal:3 Горная плавильня"
+      },
+      "production": {},
+      "equipment": {},
+      "change": {
+        "food": 1,
+        "wood": -1,
+        "energy": 1,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0,
+        "instruments": 0,
+        "music": 0
+      },
+      "media": {
+        "shows": {
+          "budni": {
+            "title": "E3 · Новая пристань",
+            "plot": "E3",
+            "premiere": true,
+            "channel": "budni",
+            "name": "Будни Ганзольки",
+            "turn": 32,
+            "uid": "112909265",
+            "host": "Igaresha",
+            "kind": "travel",
+            "used": {
+              "energy": 1
+            },
+            "repeat": 0,
+            "rating": 70,
+            "trust": 60,
+            "heat": 17,
+            "reach": 17,
+            "public": 0,
+            "wage": 3,
+            "advertising": 0,
+            "income": 3
+          }
+        },
+        "audience": 17,
+        "public": 0
+      },
+      "decisions": {
+        "F3": {
+          "state": "no_quorum",
+          "decided": 32,
+          "yes": 0,
+          "no": 0,
+          "eligible": 1,
+          "quorum": 1,
+          "name": "Плавильня",
+          "author": "116307698",
+          "opened": 29,
+          "refund": 6
+        }
+      },
+      "technology": {
+        "production": {
+          "materials": {
+            "level": 1,
+            "resource": "wood",
+            "progress": 1,
+            "bonus": 0
+          }
+        },
+        "unlocked": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {
+          "F4": {
+            "reserved": 9,
+            "name": "Горная плавильня",
+            "opened": 32
+          }
+        },
+        "collecting": false,
+        "target": 45,
+        "fees": 0,
+        "spent": 0,
+        "available": 24,
+        "reserved": 21
+      },
+      "mastery": {
+        "112909265": {
+          "xp": 1,
+          "total_xp": 70,
+          "level": 3,
+          "talent_points": 1,
+          "sources": {
+            "broadcast": 1
+          }
+        },
+        "116307698": {
+          "xp": 4,
+          "total_xp": 75,
+          "level": 3,
+          "talent_points": 0,
+          "sources": {
+            "private_order": 1,
+            "construction": 3
+          }
+        }
+      },
+      "plans": {
+        "112909265": "air travel E3",
+        "36154190": "work",
+        "116307698": "work"
+      },
+      "boundary": "2026-12-29T20:00:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -3242,16 +3329,16 @@
       "owner": "116307698",
       "role": "builder",
       "size": 3,
-      "revenue": 75,
-      "dividends": 15,
+      "revenue": 80,
+      "dividends": 16,
       "plot": "C4"
     },
     "budni": {
       "owner": "112909265",
       "role": "producer",
       "size": 3,
-      "revenue": 10,
-      "dividends": 3,
+      "revenue": 13,
+      "dividends": 4,
       "plot": "A3"
     },
     "rudnik": {
@@ -3530,13 +3617,6 @@
         "service": "engineer",
         "level": 1
       },
-      "site-f3": {
-        "plot": "F3",
-        "name": "Плавильня",
-        "template": "foundry",
-        "initiative": true,
-        "level": 0
-      },
       "site-f4": {
         "plot": "F4",
         "name": "Горная плавильня",
@@ -3582,67 +3662,6 @@
     "music": "Музыка"
   },
   "initiatives": {
-    "F3": {
-      "name": "Плавильня",
-      "template": "foundry",
-      "coastal": false,
-      "stages": [
-        {
-          "name": "Фундамент",
-          "cost": {
-            "wood": 3,
-            "energy": 1
-          }
-        },
-        {
-          "name": "Каркас",
-          "cost": {
-            "wood": 2,
-            "energy": 2
-          }
-        },
-        {
-          "name": "Оснащение",
-          "cost": {
-            "wood": 2,
-            "energy": 2
-          }
-        }
-      ],
-      "service": {
-        "kind": "make",
-        "inputs": {
-          "ore": 3,
-          "energy": 2
-        },
-        "outputs": {
-          "metal": 3
-        },
-        "pay": 2
-      },
-      "role": "smelter",
-      "author": "116307698",
-      "login": "EvgenyZubkovv",
-      "opened": 29,
-      "last": 29,
-      "progress": 0,
-      "work": 3,
-      "idle": 12,
-      "contributors": {},
-      "stage_contributors": {},
-      "ballot": {
-        "state": "open",
-        "opens": 30,
-        "closes": 32,
-        "active_turns": 4,
-        "deposit": 6,
-        "electorate": [
-          "112909265"
-        ],
-        "quorum": 1,
-        "votes": {}
-      }
-    },
     "F4": {
       "name": "Горная плавильня",
       "template": "foundry",
@@ -3692,11 +3711,17 @@
       "contributors": {},
       "stage_contributors": {},
       "ballot": {
-        "state": "scheduled",
+        "state": "open",
         "opens": 33,
         "closes": 35,
         "active_turns": 4,
-        "deposit": 2
+        "deposit": 2,
+        "electorate": [
+          "116307698",
+          "112909265"
+        ],
+        "quorum": 1,
+        "votes": {}
       },
       "funding": {
         "budget": 9,
@@ -4329,8 +4354,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-29T16:00:00Z",
-    "next_boundary": "2026-12-29T20:00:00Z",
+    "last_boundary": "2026-12-29T20:00:00Z",
+    "next_boundary": "2026-12-30T00:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -4413,94 +4438,12 @@
   },
   "planning": {
     "current": {
-      "112909265": "air travel E3",
-      "36154190": "work",
-      "116307698": "work"
-    },
-    "next": {
       "112909265": "air travel C3",
       "36154190": "work"
     },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 32,
-        "start": {
-          "food": 108,
-          "wood": 30,
-          "energy": 93,
-          "ore": 12,
-          "quartz": 8,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "demand": {
-          "food": 11,
-          "energy": 11,
-          "wood": 7
-        },
-        "projects": {},
-        "used": {
-          "food": 11,
-          "energy": 11,
-          "wood": 7
-        },
-        "made": {
-          "food": 12,
-          "wood": 6,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "end": {
-          "food": 109,
-          "wood": 29,
-          "energy": 94,
-          "ore": 12,
-          "quartz": 8,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "work",
-            "role": "builder",
-            "source": "accepted",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
-            }
-          },
-          "112909265": {
-            "action": "air travel E3",
-            "role": "producer",
-            "source": "accepted",
-            "inputs": {
-              "energy": 1
-            }
-          },
-          "36154190": {
-            "action": "fund design F4 make smelter ore:3,energy:2 metal:3 Горная плавильня",
-            "role": "miner",
-            "source": "accepted"
-          }
-        }
-      },
-      "next": {
         "turn": 33,
         "start": {
           "food": 109,
@@ -4571,6 +4514,61 @@
             }
           }
         }
+      },
+      "next": {
+        "turn": 34,
+        "start": {
+          "food": 111,
+          "wood": 31,
+          "energy": 96,
+          "ore": 15,
+          "quartz": 10,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 6,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "end": {
+          "food": 115,
+          "wood": 33,
+          "energy": 102,
+          "ore": 15,
+          "quartz": 10,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "risks": [],
+        "entries": {}
       }
     }
   },
@@ -4670,7 +4668,7 @@
         "level": 1,
         "max_level": 2,
         "missing": [],
-        "progress": 0
+        "progress": 1
       },
       "ecology": {
         "resource": "food",
@@ -5035,7 +5033,7 @@
           "back": {
             "rate": 181,
             "next": 0,
-            "remaining": 5
+            "remaining": 4
           }
         }
       },
@@ -5069,18 +5067,18 @@
         "name": "Будни Ганзольки",
         "opened": 27,
         "reach": 17,
-        "rating": 68,
-        "trust": 58,
-        "heat": 14,
-        "income": 10,
-        "shows": 4,
+        "rating": 70,
+        "trust": 60,
+        "heat": 17,
+        "income": 13,
+        "shows": 5,
         "last": {
-          "title": "D5 · Приморский маяк",
-          "plot": "D5",
+          "title": "E3 · Новая пристань",
+          "plot": "E3",
           "premiere": true,
           "channel": "budni",
           "name": "Будни Ганзольки",
-          "turn": 31,
+          "turn": 32,
           "uid": "112909265",
           "host": "Igaresha",
           "kind": "travel",
@@ -5088,9 +5086,9 @@
             "energy": 1
           },
           "repeat": 0,
-          "rating": 68,
-          "trust": 58,
-          "heat": 14,
+          "rating": 70,
+          "trust": 60,
+          "heat": 17,
           "reach": 17,
           "public": 0,
           "wage": 3,
@@ -5187,6 +5185,29 @@
         "wage": 3,
         "advertising": 0,
         "income": 3
+      },
+      {
+        "title": "E3 · Новая пристань",
+        "plot": "E3",
+        "premiere": true,
+        "channel": "budni",
+        "name": "Будни Ганзольки",
+        "turn": 32,
+        "uid": "112909265",
+        "host": "Igaresha",
+        "kind": "travel",
+        "used": {
+          "energy": 1
+        },
+        "repeat": 0,
+        "rating": 70,
+        "trust": 60,
+        "heat": 17,
+        "reach": 17,
+        "public": 0,
+        "wage": 3,
+        "advertising": 0,
+        "income": 3
       }
     ],
     "firsts": {
@@ -5238,19 +5259,21 @@
         "channels": [
           "budni"
         ]
+      },
+      "E3": {
+        "building": {
+          "name": "Новая пристань",
+          "key": "pier",
+          "level": 1
+        },
+        "channels": [
+          "budni"
+        ]
       }
     },
     "ads": {},
     "invitations": {},
-    "bookings": {
-      "budni": {
-        "uid": "112909265",
-        "kind": "travel",
-        "args": [
-          "E3"
-        ]
-      }
-    },
+    "bookings": {},
     "approval": {}
   },
   "rules": {
@@ -5347,7 +5370,6 @@
         "site": "camp-industry",
         "ready": [],
         "pending": [
-          "F3",
           "F4"
         ],
         "temporary": true
