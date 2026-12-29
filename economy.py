@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 
+import life
 import governance
 import laws
 import planning
@@ -24,6 +25,7 @@ from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, regis
 CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
+    rf"|{life.PRODUCE}"
     rf"|{market.COMMANDS}"
     rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
@@ -35,6 +37,7 @@ COMMAND = re.compile(
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
     rf"(?: /rules ({rulebook.RECEIPT}))?"
+    rf"(?: /life ({life.CHOICE}))?"
     rf"(?: /idea ([^\r\n]*))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
@@ -61,6 +64,7 @@ def migrate(s, catalog=CATALOG):
         p.setdefault("firm", "")
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
+    life.configure(s)
     mastery.migrate(s)
     capacity(s)
     land.refresh(s)
@@ -98,6 +102,7 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    life.depart(s, uid)
     media.depart(s, uid)
     science.depart(s, uid)
     voting.forfeit(s, uid)
@@ -121,6 +126,8 @@ def order(s, uid, p, cmd):
     firms = s["firms"]
     role = p["role"]
     owner = owned(s, uid)
+    if verb == "produce":
+        return "Заказ в мастерской" if life.can_make(s, uid, params[0]) else None
     if verb in ("air", "guest", "ad", "statement"):
         return media.order(s, uid, p, cmd)
     if verb == "develop":

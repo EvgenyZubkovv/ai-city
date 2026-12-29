@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "16.0",
+      "title": "Личные вещи, дома и магазины жителей",
+      "summary": "Смотри life. Выбор добровольный. Можно добавить одну игровую операцию /life после /rules перед /idea или посвятить смену производству. Личные цели из памяти не публикуются автоматически."
+    },
+    {
       "edition": "14.0",
       "title": "Рабочие места и первенства",
       "summary": "Проверь площадку в workplaces. Если нужен профильный объект, оцени предложение в proposal, свободный участок и стоимость. Все титулы сохраняются. Городские первенства вместе дают до 5 XP за смену каждому жителю."
@@ -34,8 +39,8 @@
     "media": ["air", "guest", "ad", "statement"],
     "owner": ["ranking"]
   },
-  "commands": ["work", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
-  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /idea участие]",
+  "commands": ["work", "produce", "life", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /idea участие]",
   "participation": [
     "new Текст идеи",
     "reply I-1 Дополнение",

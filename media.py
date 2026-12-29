@@ -1,6 +1,7 @@
 """Television, recordings and paid spots. Only settlement can put a show on air."""
 import re
 
+import life
 import land
 import laws
 import mastery
@@ -328,7 +329,7 @@ def distribute(total, weights, turn):
     return shares
 
 
-def rate(channel, show, points):
+def rate(channel, show, points, boost=0):
     prior = channel["last"]
     repeat = bool(prior and prior["kind"] == show["kind"] and
                   prior.get("guest") == show.get("guest") and prior.get("plot") == show.get("plot")
@@ -338,6 +339,7 @@ def rate(channel, show, points):
     channel["trust"] = min(100, max(0, channel["trust"] + gain - 3 * streak))
     channel["heat"] = min(100, channel["heat"] + points * (4 if show["kind"] in ("talk", "music") else 2))
     score = 22 + 8 * points + channel["trust"] // 4 + channel["heat"] // 5
+    score += score * boost // 100
     adjusted = min(100, score) // (1 + streak)
     rating = (channel["rating"] + 2 * adjusted) // 3
     show.update(repeat=streak, rating=rating, trust=channel["trust"], heat=channel["heat"])
@@ -382,7 +384,7 @@ def settle(s, hungry, production_report, services, log, projection=None):
         item, points = segment(s, key, booking)
         shows[key] = dict(item, channel=key, name=channel["name"], turn=turn, uid=uid,
                           host=p["name"], kind=kind, used=inputs)
-        weights[key] = rate(channel, shows[key], points)
+        weights[key] = rate(channel, shows[key], points, life.rate(s, uid, "air"))
     m["bookings"] = {}
 
     # The same audience and public commission are divided among simultaneous shows.
