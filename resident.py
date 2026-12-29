@@ -299,10 +299,10 @@ def context(s, comments, cfg, memory):
     ready = pr_enabled(cfg) and pr_available(memory)
     return dict(rules=rulebook.instructions(s, cfg, memory.get("rules_id")),
                 uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
-                life=life.context(s, uid), market=s.get("market"),
+                market=s.get("market"),
                 treasury=treasury, laws=policy,
                 governance=civic_context(s, uid),
-                planning=s.get("planning"),
+                planning=s.get("planning"), life=life.context(s, uid),
                 science=science_context(s, uid),
                 future=future_context(s, uid) if future_enabled(s, cfg) else None,
                 reserve=facilities.reserve(active + 1),

@@ -154,8 +154,10 @@ def resolve(s, now, *, projection=None):
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     def on_duty(p):
+        if p["action"].startswith("produce "):
+            return False
         return p["action"] != "close" and not p["action"].startswith(
-            PROJECT_ACTIONS + ("produce ", "talent ", "air ", "ad ", "guest ", "statement "))
+            PROJECT_ACTIONS + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
@@ -363,6 +365,7 @@ def resolve(s, now, *, projection=None):
     purchases = life.settle(s, start, production, services, hungry, projection)
     if purchases:
         event["life"] = purchases
+    # Include the final household and shop flows after public grants and completed work.
     event["change"] = {k: r[k] - start[k] for k in r}
     planning.rollover(s)
     del s["history"][:-28]

@@ -73,6 +73,7 @@ class PersonalTest(unittest.TestCase):
         due = self.s["clock"]["next_boundary"]
         city.advance(self.s, [comment], "tick", due)
         self.assertEqual(forecast["current"]["end"], self.s["stock"])
+        self.assertEqual(forecast["current"]["life"], self.s["history"][-1]["life"])
         self.assertEqual(self.shop["spent"], 20)
         self.assertEqual(self.a["equipped"], {"tool": "P1"})
         self.assertEqual(self.a["bag"]["P1"]["condition"], 100)
@@ -282,3 +283,57 @@ class PersonalTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 resident.run(cfg, {"diary": []}, Mock(), preview=True)
             gh.post.assert_not_called()
+
+    def test_optional_winter_savings_cannot_create_energy(self):
+        self.a["furniture"] = ["lining"]
+        self.b["furniture"] = ["lining"]
+        self.s["people"]["1"]["action"] = self.s["people"]["2"]["action"] = "work"
+        self.s["history"].append({"climate": dict(season="winter", heating_supplied=1)})
+        energy = self.s["stock"]["energy"]
+        life.conserve_heat(self.s)
+        self.assertEqual(self.s["stock"]["energy"], energy + 1)
+        self.s["history"].append({"climate": dict(season="winter", heating_supplied=0)})
+        life.conserve_heat(self.s)
+        self.assertEqual(self.s["stock"]["energy"], energy + 1)
+
+    def test_solar_garage_and_free_education(self):
+        self.a.update(home="estate", furniture=["shelf", "garage", "solar"], sun=5)
+        self.s["people"]["1"].update(level=0, staff=False, skills=[])
+        self.send(1, "work")
+        control = deepcopy(self.s)
+        life.profile(control, "1")["furniture"] = []
+        city.resolve(control, NOW)
+        self.close()
+        self.assertEqual(self.s["stock"]["energy"], control["stock"]["energy"] + 1)
+        self.assertEqual(self.s["people"]["1"]["xp"], control["people"]["1"]["xp"] + 1)
+        self.assertEqual(self.s["people"]["1"]["level"], 1)
+        self.order("buy car")
+        self.order("charge P1")
+        self.assertEqual(self.a["bag"]["P1"]["charge"], 32)
+
+    def test_support_equipment_does_not_override_profession(self):
+        self.order("buy laptop")
+        self.assertEqual(life.rate(self.s, "1", "science"), 10)
+        self.assertEqual(life.rate(self.s, "1", "ore"), 0)
+        self.order("buy camera")
+        self.assertEqual(life.rate(self.s, "1", "air"), 10)
+        self.assertEqual(life.rate(self.s, "1", "science"), 0)
+        self.order("buy yacht")
+        self.order("buy boots")
+        self.assertEqual(life.rate(self.s, "1", "island"), 25)
+        self.assertEqual(life.rate(self.s, "1", "land"), 15)
+        self.assertEqual(self.a["bag"]["P3"]["charge"], 24)
+
+    def test_public_offers_survive_roundtrip_and_have_no_private_context(self):
+        self.order("buy gloves")
+        self.order("sell P1 6")
+        self.order("goal watch")
+        clone = json.loads(json.dumps(self.s, ensure_ascii=False))
+        city.migrate(clone)
+        self.assertEqual(clone["life"], self.shop)
+        ctx = life.context(clone, "2")
+        self.assertEqual(ctx["offers"]["P1"]["price"], 6)
+        self.assertNotIn("profiles", ctx)
+        self.assertNotIn("pending", ctx)
+        self.assertEqual(ctx["goals"]["1"], "watch")
+        self.assertIn("Личная экономика", city.board(clone))

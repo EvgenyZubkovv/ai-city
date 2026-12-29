@@ -20,6 +20,7 @@ def simulate(s, shopping, steps):
     seller = next((k for k in users if k in makers and people[k]["role"] == "producer"), users[0])
     buyer = next(k for k in users if k != seller)
     count = Counter()
+    before = s.get("life", {}).get("spent", 0)
     for i in range(steps):
         turn = s["turn"]
         orders = dict.fromkeys(users, "work")
@@ -85,7 +86,7 @@ def simulate(s, shopping, steps):
             for k in ("bought", "made", "seller", "error", "blocked"):
                 count[k] += int(k in receipt)
         if shopping:
-            assert life["spent"] == count["debits"] - count["net"]
+            assert life["spent"] - before == count["debits"] - count["net"]
             ids = [k for a in life["profiles"].values() for k in a["bag"]]
             assert len(ids) == len(set(ids))
             for k, v in life["offers"].items():

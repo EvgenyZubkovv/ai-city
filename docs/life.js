@@ -88,10 +88,10 @@ const CityLife = (() => {
     return items.join("");
   }
 
-  function dress() {
+  function dress(layer = $("scene")) {
     if (s.life?.version !== 1) return;
     let berth = 0;
-    for (const e of document.querySelectorAll("#scene .citizen")) {
+    for (const e of layer.querySelectorAll(".citizen")) {
       const uid = e.dataset.id, a = s.life.profiles[uid];
       if (!a) continue;
       const p = s.people[uid], item = a.bag[a.equipped.ride];
