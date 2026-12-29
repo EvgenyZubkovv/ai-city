@@ -1,6 +1,6 @@
 {
   "turn": 32,
-  "revision": 113,
+  "revision": 114,
   "opened": "2026-12-29T16:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -299,10 +299,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 31,
-      "action": "",
-      "coins": 10,
-      "detail": "энергия −2, руда +3, кварц +2",
+      "last": 32,
+      "action": "fund design F4 make smelter ore:3,energy:2 metal:3 Горная плавильня",
+      "coins": 8,
+      "detail": "Предложен проект «Горная плавильня» на F4 · из казны до 9 мон.",
       "firm": "rudnik",
       "skills": [
         "miner"
@@ -321,6 +321,13 @@
     }
   },
   "news": [
+    {
+      "turn": 32,
+      "text": "eugeneshayunov · Предложен проект «Горная плавильня» на F4 · из казны до 9 мон.",
+      "uid": "36154190",
+      "site": "builder",
+      "plot": "F4"
+    },
     {
       "turn": 32,
       "text": "EvgenyZubkovv · Работа · Строитель",
@@ -699,17 +706,12 @@
       "uid": "116307698",
       "site": "firm-mayak-stroy",
       "plot": "C4"
-    },
-    {
-      "turn": 27,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
     }
   ],
   "claimed": {
     "112909265": 8191459914,
-    "116307698": 8191512831
+    "116307698": 8191512831,
+    "36154190": 8192149969
   },
   "history": [
     {
@@ -3535,6 +3537,13 @@
         "initiative": true,
         "level": 0
       },
+      "site-f4": {
+        "plot": "F4",
+        "name": "Горная плавильня",
+        "template": "foundry",
+        "initiative": true,
+        "level": 0
+      },
       "firm-mayak-stroy": {
         "plot": "C4",
         "firm": "mayak-stroy",
@@ -3632,6 +3641,66 @@
         ],
         "quorum": 1,
         "votes": {}
+      }
+    },
+    "F4": {
+      "name": "Горная плавильня",
+      "template": "foundry",
+      "coastal": false,
+      "stages": [
+        {
+          "name": "Фундамент",
+          "cost": {
+            "wood": 3,
+            "energy": 1
+          }
+        },
+        {
+          "name": "Каркас",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        },
+        {
+          "name": "Оснащение",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        }
+      ],
+      "service": {
+        "kind": "make",
+        "inputs": {
+          "ore": 3,
+          "energy": 2
+        },
+        "outputs": {
+          "metal": 3
+        },
+        "pay": 2
+      },
+      "role": "smelter",
+      "author": "36154190",
+      "login": "eugeneshayunov",
+      "opened": 32,
+      "last": 32,
+      "progress": 0,
+      "work": 3,
+      "idle": 12,
+      "contributors": {},
+      "stage_contributors": {},
+      "ballot": {
+        "state": "scheduled",
+        "opens": 33,
+        "closes": 35,
+        "active_turns": 4,
+        "deposit": 2
+      },
+      "funding": {
+        "budget": 9,
+        "paid": 0
       }
     }
   },
@@ -4293,8 +4362,8 @@
     "taxes": 45,
     "fees": 0,
     "spent": 0,
-    "reserved": 12,
-    "available": 33,
+    "reserved": 21,
+    "available": 24,
     "target": 45
   },
   "laws": {
@@ -4349,7 +4418,8 @@
       "116307698": "work"
     },
     "next": {
-      "112909265": "air travel C3"
+      "112909265": "air travel C3",
+      "36154190": "work"
     },
     "forecast": {
       "current": {
@@ -4368,22 +4438,22 @@
           "music": 0
         },
         "demand": {
-          "energy": 13,
           "food": 11,
+          "energy": 11,
           "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 13,
           "food": 11,
+          "energy": 11,
           "wood": 7
         },
         "made": {
           "food": 12,
           "wood": 6,
           "energy": 12,
-          "ore": 3,
-          "quartz": 2,
+          "ore": 0,
+          "quartz": 0,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -4394,9 +4464,9 @@
         "end": {
           "food": 109,
           "wood": 29,
-          "energy": 92,
-          "ore": 15,
-          "quartz": 10,
+          "energy": 94,
+          "ore": 12,
+          "quartz": 8,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -4424,12 +4494,9 @@
             }
           },
           "36154190": {
-            "action": "work",
+            "action": "fund design F4 make smelter ore:3,energy:2 metal:3 Горная плавильня",
             "role": "miner",
-            "source": "plan",
-            "inputs": {
-              "energy": 2
-            }
+            "source": "accepted"
           }
         }
       },
@@ -4438,9 +4505,9 @@
         "start": {
           "food": 109,
           "wood": 29,
-          "energy": 92,
-          "ore": 15,
-          "quartz": 10,
+          "energy": 94,
+          "ore": 12,
+          "quartz": 8,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -4449,22 +4516,22 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 8,
+          "energy": 10,
+          "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 8,
+          "energy": 10,
+          "food": 10,
           "wood": 4
         },
         "made": {
           "food": 12,
           "wood": 6,
           "energy": 12,
-          "ore": 0,
-          "quartz": 0,
+          "ore": 3,
+          "quartz": 2,
           "silicon": 0,
           "metal": 0,
           "chips": 0,
@@ -4473,7 +4540,7 @@
           "music": 0
         },
         "end": {
-          "food": 112,
+          "food": 111,
           "wood": 31,
           "energy": 96,
           "ore": 15,
@@ -4493,6 +4560,14 @@
             "source": "plan",
             "inputs": {
               "energy": 1
+            }
+          },
+          "36154190": {
+            "action": "work",
+            "role": "miner",
+            "source": "plan",
+            "inputs": {
+              "energy": 2
             }
           }
         }
@@ -5196,8 +5271,8 @@
       },
       "36154190": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 31,
-        "comment": 8185393957
+        "turn": 32,
+        "comment": 8192149969
       }
     }
   },
@@ -5272,7 +5347,8 @@
         "site": "camp-industry",
         "ready": [],
         "pending": [
-          "F3"
+          "F3",
+          "F4"
         ],
         "temporary": true
       },
