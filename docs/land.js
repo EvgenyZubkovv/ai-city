@@ -77,7 +77,7 @@ function renderLand() {
     if (!b || status === "reserved") continue;
 
     const building = b.level === 0 ? "construction" : b.template;
-    const art = T(0, 0, plot.project ? projectArt(plot.project) : buildingArt(building, b.level), width / 100);
+    const art = T(0, 0, plot.project ? projectArt(plot.project) : CityLife.housing(code, buildingArt(building, b.level)), width / 100);
     let tag = "";
     if (plot.project) {
       tag = projectMarker(code, width, plot.project);

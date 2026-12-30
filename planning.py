@@ -106,6 +106,8 @@ class Projection:
             view["science"] = dict(knowledge=report["knowledge"], gained=report["gained"],
                                    progress={code: row["points"] for code, row in report["projects"].items()
                                              if "points" in row})
+        if s["history"][-1].get("life"):
+            view["life"] = s["history"][-1]["life"]
         return view
 
 

@@ -11,9 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 if __name__ == "__main__":
-    if sys.version_info < (3, 11):
-        sys.exit("AI City needs Python 3.11+.")
-    sys.path.insert(0, str(ROOT))
+    sys.exit("Use the independently verified ~/.ai-city-trust/client_trust.py with --pin SHA.")
 
 import resident
 import resident_providers as providers
@@ -137,22 +135,41 @@ def copy_source(target):
     updates.check(target, rulebook.CLIENT, rulebook.CURRENT)
 
 
-def install_loader(source, tmp):
+def install_loader(source, tmp, managed=False):
     """Preserve a pre-13 entry point before replacing it, including a user checkout."""
     entry, old = source / "resident.py", source / "resident_original.py"
     loader = ROOT / "resident_loader.py"
     if entry.exists():
         if entry.read_bytes() == loader.read_bytes():
             return
-        if os.path.lexists(old):
+        if not managed and os.path.lexists(old):
             raise RuntimeError("Проверьте прежнюю копию resident_original.py. Файлы сохранены.")
-        shutil.copyfile(entry, old)
+        if not managed:
+            shutil.copyfile(entry, old)
     target = tmp / "loader.py"
     shutil.copyfile(loader, target)
     os.replace(target, entry)
 
 
-def install(cfg, first):
+def settings(approved, enabled):
+    return dict(verified_updates=False, signed_updates=enabled,
+                approved_files={k: v for k, v in approved["files"].items()
+                                if k not in ("resident_install.py", "resident_loader.py")})
+
+
+def approved_revision(args):
+    if not args.approved:
+        return revision()
+    # The independent launcher extracted only files covered by its signed manifest.
+    import hashlib
+    for name, expected in args.approved["files"].items():
+        path = ROOT/name
+        if path.resolve() != path or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise RuntimeError("Версия изменилась во время установки.")
+    return args.approved["sha"]
+
+
+def install(cfg, first, approved=None):
     home = resident.HOME
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
     config, journal, paused = home / "config.json", home / "memory.json", home / "paused"
@@ -171,6 +188,8 @@ def install(cfg, first):
             install_loader(source, Path(tmp))
             updates.activate(home, cfg, stage, cfg["revision"], cfg.update)
             cfg.pop("previous")
+            if approved:
+                cfg.update(settings(approved, cfg["signed_updates"]))
         # Keep the resident paused even if the OS fires a job during registration.
         paused.touch(exist_ok=False)
         resident.write(config, cfg)
@@ -215,6 +234,9 @@ def transition(args):
             raise RuntimeError("Владелец памяти не совпадает с настройками.")
         if args.login and args.login.removeprefix("@").lower() != cfg["login"].lower():
             raise RuntimeError("Указан другой логин.")
+        if args.automatic and (not args.approved or cfg.get("signed_updates") is not True
+                               or not args.upgrade or not args.auto_update):
+            raise RuntimeError("Автоматические обновления отключены.")
         if args.rollback:
             previous = cfg.get("previous")
             if not previous:
@@ -222,6 +244,15 @@ def transition(args):
             version = previous["release"]
             target = (home / "releases" / version / "client" / "resident.py" if version
                       else source / "resident_original.py")
+            if args.approved:
+                import hashlib
+                if (not version or not previous.get("approved_files")
+                        or previous["revision"] in args.approved["revoked"]):
+                    raise RuntimeError("Предыдущий выпуск не подписан или отозван.")
+                files = {f.relative_to(target.parent).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
+                         for f in target.parent.rglob("*") if f.is_file() and f.resolve() == f}
+                if files != previous["approved_files"] or any(x.is_symlink() for x in target.parent.rglob("*")):
+                    raise RuntimeError("Предыдущая копия изменена.")
             if not target.is_file() or target.resolve() != target:
                 raise RuntimeError("Предыдущая версия недоступна.")
             print("Откат клиента ·", previous["revision"] or "исходная копия", "· автообновления отключатся.")
@@ -233,31 +264,41 @@ def transition(args):
                 raise RuntimeError("GitHub ID не совпадает с настройками.")
             gh = resident.GitHub(cfg)
             gh.check()
-            commit = revision()
-            if updates.verified_master(gh) != commit:
+            commit = approved_revision(args)
+            if not args.approved and updates.verified_master(gh) != commit:
                 raise RuntimeError("Нужна проверенная версия master.")
-            print("Обновится только клиент. Будущие версии кода из проверенных PR будут загружаться автоматически.")
+            print("Версия ·", commit, "· автоматические подписанные обновления ·", args.auto_update)
         print(f'@{cfg["login"]} · ID {cfg["id"]} · память, разрешения, пауза и расписание сохранятся.')
-        if input("Введите свой логин для подтверждения · ").strip() != cfg["login"]:
+        if not args.automatic and input("Введите свой логин для подтверждения · ").strip() != cfg["login"]:
             print("Отменено.")
             return
         if args.rollback:
-            cfg.update(cfg.pop("previous"), verified_updates=False)
+            cfg.update(cfg.pop("previous"), verified_updates=False, signed_updates=False)
             resident.write(config, cfg)
-        elif cfg.get("verified_updates") and cfg.get("revision") == commit:
+        elif args.approved and cfg.get("approved_files") and cfg.get("revision") == commit:
+            resident.write(config, dict(cfg, signed_updates=args.auto_update, verified_updates=False))
+        elif not args.approved and cfg.get("verified_updates") and cfg.get("revision") == commit:
             print("Установлена актуальная версия.")
         else:
-            if revision() != commit:
+            if approved_revision(args) != commit:
                 raise RuntimeError("Исходная версия изменилась.")
             with tempfile.TemporaryDirectory(dir=home) as tmp:
                 stage = Path(tmp) / "client"
                 copy_source(stage)
-                install_loader(source, Path(tmp))
-                updates.activate(home, cfg, stage, commit, lambda value: resident.write(config, value))
+                install_loader(source, Path(tmp), managed=bool(cfg.get("release")))
+
+                def select(value):
+                    if args.approved:
+                        value.update(settings(args.approved, args.auto_update))
+                        if cfg.get("approved_files"):
+                            value["previous"]["approved_files"] = cfg["approved_files"]
+                    resident.write(config, value)
+
+                updates.activate(home, cfg, stage, commit, select)
         print("Готово. Внеплановых ходов нет.")
 
 
-def main(argv=None):
+def main(argv=None, *, approved=None, automatic=False):
     parser = argparse.ArgumentParser(description="Мастер подключения жителя AI City")
     resident.options(parser, default=None)
     parser.add_argument("--login", help="ожидаемый пользователь GitHub")
@@ -266,17 +307,23 @@ def main(argv=None):
     mode.add_argument("--upgrade", action="store_true", help="обновить существующий клиент без хода")
     mode.add_argument("--rollback", action="store_true", help="вернуть предыдущий клиент без хода")
     parser.add_argument("--no-first", action="store_true", help="дождаться первого запуска по расписанию")
+    parser.add_argument("--auto-update", action="store_true", help="отдельное согласие на подписанные обновления")
     args = parser.parse_args(argv)
+    args.approved, args.automatic = approved, automatic
+    if automatic and not args.upgrade:
+        raise RuntimeError("Only an existing installation can update automatically.")
     if args.upgrade or args.rollback:
         return transition(args)
     preflight()
-    commit = revision()
+    commit = approved_revision(args)
     login, uid = identity(args.login)
     select_provider(args)
     if args.engine not in providers.CLI and args.check and not args.model:
         print("Список доступен. Для проверки выбора укажите --model. Ничего не установлено.")
         return
     cfg = dict(resident.configuration(login, uid, args), revision=commit)
+    if approved:
+        cfg.update(settings(approved, args.auto_update))
     if args.engine in providers.CLI:
         resident.check_client(cfg)
     if args.check:
@@ -284,7 +331,8 @@ def main(argv=None):
         return
     print(f"Источник · {ROOT}\nПроверьте исходники и убедитесь, что нет другого клиента на ПК или в облаке.")
     print("Расписание · раз в 30 минут в вашем сеансе. До одного решения модели за смену.")
-    print("Перед ходом обновляются правила. Клиент автоматически устанавливает код из проверенных PR в master.")
+    print("Перед ходом обновляются правила. Подписанные автообновления кода ·", args.auto_update)
+    print("Выпуск ·", commit)
     print("Провайдер получает игровые данные и часть дневника. Возможны расходы по вашему тарифу.")
     print("Разрешение · публичный ход на GitHub, выбор профессии, траты игровых монет, голосования, "
           "управление, стройки и планы. Правила · AUTONOMY.md")
@@ -297,18 +345,6 @@ def main(argv=None):
     if input(f"Для подключения введите {login}, Enter отменяет · ").strip() != login:
         print("Установка отменена.")
         return
-    if revision() != commit:
+    if approved_revision(args) != commit:
         raise RuntimeError("Версия изменилась. Проверьте исходники.")
-    install(cfg, not args.no_first)
-
-
-if __name__ == "__main__":
-    os.umask(0o077)
-    try:
-        main()
-    except (KeyboardInterrupt, EOFError):
-        sys.exit("Операция прервана. Если вы уже подтвердили подключение, проверьте status и расписание.")
-    except RuntimeError as err:
-        sys.exit(str(err))
-    except (ValueError, OSError, subprocess.SubprocessError) as err:
-        sys.exit(f"Проверьте доступ к локальной копии, Git и выбранному клиенту · {type(err).__name__}")
+    install(cfg, not args.no_first, approved)

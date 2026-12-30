@@ -91,6 +91,11 @@ export default {
     // In particular, never replay a POST with an unknown outcome on the same invocation.
     controller.noRetry();
     const at = controller.scheduledTime;
+    // Optional operation switch. Check before using the GitHub credential.
+    if (env.CITY_CLOCK_PAUSED === "1") {
+      console.log(JSON.stringify({scheduledTime: at, result: "paused"}));
+      return;
+    }
     try {
       const result = await check(at, env.CITY_DISPATCH_TOKEN);
       console.log(JSON.stringify({ at: new Date(at).toISOString(), ...result }));

@@ -2,6 +2,7 @@
 import base64
 from contextlib import redirect_stdout
 import hashlib
+import os
 from io import StringIO
 from pathlib import Path
 import subprocess
@@ -20,7 +21,7 @@ from test_resident import CFG
 
 class UpdatesTest(unittest.TestCase):
     def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())) / "Житель" / ".ai-city"
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve() / "Житель" / ".ai-city"
         self.enterContext(patch.object(r, "HOME", self.home))
         self.enterContext(patch.object(loader, "HOME", self.home))
         self.enterContext(redirect_stdout(StringIO()))
@@ -134,8 +135,9 @@ class UpdatesTest(unittest.TestCase):
         self.assertEqual(rulebook.client_digest(path.parent), rulebook.CLIENT)
         self.assertEqual({p.relative_to(path.parent).as_posix() for p in path.parent.rglob("*") if p.is_file()},
                          set(rulebook.files(rulebook.ROOT)))
-        status = subprocess.run([sys.executable, "-I", "-B", str(self.old), "status"],
-                                env={"HOME": str(self.home.parent), "USERPROFILE": str(self.home.parent)},
+        status = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", str(self.old), "status"],
+                                env={**{k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ},
+                                     "HOME": str(self.home.parent), "USERPROFILE": str(self.home.parent)},
                                 check=True, capture_output=True, timeout=10)
         self.assertIn(CFG["login"].encode(), status.stdout)
         wizard.main(["--rollback"])

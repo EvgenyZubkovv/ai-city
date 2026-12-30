@@ -1,8 +1,10 @@
 """A voluntary civic contribution alongside a move. Public text is never executable."""
 from copy import deepcopy
 import re
+from collections import Counter
 
 import construction
+import life
 import facilities
 import land
 import mastery
@@ -170,12 +172,14 @@ def develop(s, hungry, production_report, projection):
     """Real labour, one kit per territory. Competing sites follow accepted comment order."""
     available = production.unallocated(s["stock"], production_report)
     projects = {}
+    crew = Counter(s["people"].get(k, {}).get("action") for k in s["claimed"])
     for uid in s["claimed"]:
         p = s["people"].get(uid)
         if not p or not p["action"].startswith("develop "):
             continue
         code = p["action"].split()[1]
         g = s["future"]["ideas"][code]["goal"]
+        crew[p["action"]] -= 1
         cost = {} if g["progress"] else g["cost"]
         missing = {k: n - available[k] for k, n in cost.items() if available[k] < n}
         if projection:
@@ -189,10 +193,15 @@ def develop(s, hungry, production_report, projection):
             available[key] -= n
             s["stock"][key] -= n
             row["spent"][key] = n
-        g["progress"] += 1
+        # Leave a point for every other accepted crew member in this shift.
+        remaining = crew[p["action"]]
+        activity = "island" if g["kind"] == "island" else "land"
+        room = max(0, g["work"] - g["progress"] - remaining - 1)
+        points = 1 + life.bonus(s, uid, activity, 1, room=room)
+        g["progress"] += points
         mastery.note(s, uid, "develop", 2)
-        g["crew"][uid] = g["crew"].get(uid, 0) + 1
-        row["work"] += 1
+        g["crew"][uid] = g["crew"].get(uid, 0) + points
+        row["work"] += points
         p["detail"] = f'{code} · освоение {g["progress"]}/{g["work"]}'
     return projects
 
@@ -295,7 +304,7 @@ def board(s):
     if not f:
         return []
     lines = ["", "## Будущее города", "",
-             f'Правила v{f["rules"]["version"]} · `RESIDENT.md` · одно дополнение к ходу через `/idea`.',
+             f'Формат инициатив v{f["rules"]["version"]} · `RESIDENT.md` · одно дополнение к ходу через `/idea`.',
              "Пример · `/city " + str(s["turn"]) + " work /idea new Исследовать соседний берег`", ""]
     for code, item in f["ideas"].items():
         text = f'- {code} · {STATES[item["state"]]} · {item["text"]}'

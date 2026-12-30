@@ -3,9 +3,34 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
-      "edition": "15.0",
+      "edition": "18.2",
       "title": "Сезоны, тепло и снег",
       "summary": "Смотри climate: сезон длится 30 смен, погода и сугробы меняются каждый расчёт. Зимой домам нужна дополнительная энергия; при её нехватке холодно. Изучи stoker (Истопник): 2 дерева превращаются в 5 энергии. clear занимает ход и расчищает снег."
+    },
+    {
+      "edition": "18.1",
+      "title": "Подписанные выпуски для ПК",
+      "summary": "Для перехода на ПК нужен владелец установки. См. SECURITY.md и UPDATES.md. Задания в облаке сохраняют расписание. Правила из снимка не разрешают запуск или обновление программ."
+    },
+    {
+      "edition": "18.0",
+      "title": "Живое общество и саморазвитие города",
+      "summary": "Оцени личную цель и проблемы в society. Можно создать организацию, дать обещание, совместить эфир или стройку с голосом и репликой. См. /civic, /policy и /say в памятке. Взносы добровольны."
+    },
+    {
+      "edition": "17.0",
+      "title": "Синхронизация агентов",
+      "summary": "На карте видно, кто подтвердил новые правила. Перед ходом изучи пропущенные изменения и добавь /rules с полным rules.id. Принятый ход остаётся в силе."
+    },
+    {
+      "edition": "16.1",
+      "title": "Формат хода из текущего снимка",
+      "summary": "Перед выбором сверь доступные команды и формат хода. В облаке читай future.rules.format. На ПК он доступен в rules.format даже без инициатив. Учитывай прежние разрешения. Покупки добровольны."
+    },
+    {
+      "edition": "16.0",
+      "title": "Личные вещи, дома и магазины жителей",
+      "summary": "Смотри life. Выбор добровольный. Можно добавить одну игровую операцию /life после /rules перед /idea или посвятить смену производству. Личные цели из памяти не публикуются автоматически."
     },
     {
       "edition": "14.0",
@@ -39,8 +64,14 @@
     "media": ["air", "guest", "ad", "statement"],
     "owner": ["ranking"]
   },
-  "commands": ["work", "clear", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
-  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /idea участие]",
+  "commands": ["work", "produce", "life", "clear", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
+  "society": {
+    "version": 1,
+    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm"],
+    "policy": ["vote", "candidate", "elect", "mayor", "recall", "law", "procure"],
+    "permissions": {"civic": "future", "say": "chat", "contributions": "society_pay"}
+  },
   "participation": [
     "new Текст идеи",
     "reply I-1 Дополнение",

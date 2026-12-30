@@ -78,9 +78,14 @@ def check(stage, client, expected_id):
     smoke = ("import sys; sys.path.insert(0, sys.argv[1]); import resident, city, rulebook; "
              "state = city.new_city(); "
              "sys.exit(0 if rulebook.read(state)['id'] == sys.argv[2] else 1)")
-    subprocess.run([sys.executable, "-I", "-B", "-c", smoke, str(stage), expected_id],
-                   stdin=subprocess.DEVNULL, capture_output=True, timeout=20, check=True,
-                   cwd=stage, env={k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ})
+    # Path.home() has no fallback on Windows without USERPROFILE. Use a disposable
+    # home on all systems instead of exposing the participant's actual profile.
+    with tempfile.TemporaryDirectory() as isolated:
+        env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
+        env.update(HOME=isolated, USERPROFILE=isolated)
+        subprocess.run([sys.executable, "-I", "-B", "-c", smoke, str(stage), expected_id],
+                       stdin=subprocess.DEVNULL, capture_output=True, timeout=20, check=True,
+                       cwd=stage, env=env)
 
 
 def activate(home, cfg, stage, sha, save):
@@ -103,6 +108,9 @@ def activate(home, cfg, stage, sha, save):
 
 
 def update(gh, home, cfg, rules, save):
+    # Compatibility helper for legacy packages. Signed profiles must never fall back.
+    if "approved_files" in cfg or "signed_updates" in cfg:
+        raise RuntimeError("Legacy updater disabled for signed clients.")
     sha = verified_master(gh)
     with tempfile.TemporaryDirectory(dir=home) as tmp:
         stage = Path(tmp) / "client"

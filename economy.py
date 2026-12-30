@@ -2,6 +2,8 @@
 from pathlib import Path
 import re
 
+import life
+import society
 import governance
 import climate
 import laws
@@ -31,12 +33,17 @@ COMMAND = re.compile(
     rf"|{science.COMMANDS}"
     rf"|{future.DEVELOP}"
     rf"|{media.COMMANDS}"
+    rf"|{life.PRODUCE}"
     rf"|open {CODE}(?: {land.PLOT_CODE})?(?: title {media.TITLE})?|(?:join|study|apply) {CODE}|create {CODE} {NAME} {CODE} {CODE}"
     rf"|talent (?:{mastery.TALENT_PATTERN})|ranking (?:on|off)"
     rf"|{construction.COMMANDS}|{facilities.OPERATIONS}|{voting.COMMAND})"
     rf"(?: /plan ({planning.ACTION}))?"
     rf"(?: /rules ({rulebook.RECEIPT}))?"
-    rf"(?: /idea ([^\r\n]*))?"
+    rf"(?: /life ({life.CHOICE}))?"
+    r"(?: /civic (?P<civic>[^/\r\n]{1,256}))?"
+    r"(?: /policy (?P<policy>[^/\r\n]{1,180}))?"
+    r"(?: /say (?P<say>[^/\r\n]{1,201}))?"
+    rf"(?: /idea (?P<idea>[^\r\n]*))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = laws.DEFAULTS["opening"]
@@ -62,6 +69,8 @@ def migrate(s, catalog=CATALOG):
         p.setdefault("firm", "")
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
+    life.configure(s)
+    society.configure(s)
     mastery.migrate(s)
     climate.configure(s)
     capacity(s)
@@ -100,6 +109,8 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    society.depart(s, uid)
+    life.depart(s, uid)
     media.depart(s, uid)
     science.depart(s, uid)
     voting.forfeit(s, uid)
@@ -123,6 +134,8 @@ def order(s, uid, p, cmd):
     firms = s["firms"]
     role = p["role"]
     owner = owned(s, uid)
+    if verb == "produce":
+        return "Заказ в мастерской" if life.can_make(s, uid, params[0]) else None
     if verb in ("air", "guest", "ad", "statement"):
         return media.order(s, uid, p, cmd)
     if verb == "develop":

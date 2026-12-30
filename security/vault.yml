@@ -1,0 +1,37 @@
+# Copy into .github/workflows/ of the INDEPENDENT vault, with security/{vault,guard}.py.
+name: Archive AI City
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.event.repository.private && github.repository != 'EvgenyZubkovv/ai-city'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Pull public data as objects only
+        run: |
+          set -euo pipefail
+          git init -q --bare "$RUNNER_TEMP/world"
+          git -C "$RUNNER_TEMP/world" fetch -q --no-tags https://github.com/EvgenyZubkovv/ai-city.git refs/heads/world-state
+          tip=$(git -C "$RUNNER_TEMP/world" rev-parse FETCH_HEAD)
+          python3 -I -B security/vault.py capture archive --repo "$RUNNER_TEMP/world" --sha "$tip"
+          git add -- archive
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Archive $tip"
+          echo "publish=yes" >> "$GITHUB_ENV"
+      - name: Append only in the archive repository
+        if: env.publish == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

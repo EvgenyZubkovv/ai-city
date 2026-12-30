@@ -2,7 +2,7 @@ name: AI City
 on:
   push:
     branches: [master]
-    paths: [city.py, economy.py, construction.py, voting.py, production.py, land.py, docs/island.json, "professions/**", "test_*.py", .github/workflows/city.yml]
+    paths: ["*.py", "security/guard.py", capabilities.json, RULEBOOK.md, client.json, docs/island.json, "professions/**", .github/workflows/city.yml]
   issue_comment:
     types: [created]
   schedule:
@@ -17,20 +17,34 @@ on:
         type: choice
         options: [sync, tick, close]
         default: sync
-permissions:
-  contents: write
-  issues: read
+      approval:
+        description: "Для close только ID подтверждения владельца в Issue 1"
+        required: false
+        type: string
+permissions: {}
+# One lock spans reading through compare-and-push. Non-game events must never evict a pending game job.
+concurrency:
+  group: >-
+    ${{ github.repository == 'EvgenyZubkovv/ai-city' && github.ref == 'refs/heads/master' &&
+    (github.event_name != 'issue_comment' || (github.event.issue.number == 1 && !github.event.issue.pull_request &&
+    startsWith(github.event.comment.body, '/city '))) && 'city' || github.run_id }}
+  cancel-in-progress: false
 jobs:
   city:
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      check_updates: ${{ steps.stage.outputs.check_updates }}
+      engine: ${{ steps.stage.outputs.engine }}
+      base: ${{ steps.stage.outputs.base }}
+      digest: ${{ steps.stage.outputs.digest }}
+      mode: ${{ steps.stage.outputs.mode }}
     if: >-
       github.repository == 'EvgenyZubkovv/ai-city' && github.ref == 'refs/heads/master' &&
       (github.event_name != 'issue_comment' ||
       (github.event.issue.number == 1 && !github.event.issue.pull_request &&
       startsWith(github.event.comment.body, '/city ')))
-    # Only eligible jobs enter the writer queue. Read state after taking the lock.
-    concurrency:
-      group: city
-      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -47,6 +61,7 @@ jobs:
         with:
           ref: world-state
           path: .world
+          persist-credentials: false
       - name: Accept only regular data files
         shell: bash
         run: |
@@ -55,6 +70,7 @@ jobs:
             <(git -C .world ls-tree --format='%(objectmode) %(path)' HEAD)
       - name: Process the town square
         env:
+          APPROVAL: ${{ inputs.approval }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -64,17 +80,106 @@ jobs:
           echo "event=$GITHUB_EVENT_NAME mode=$MODE checked_at=$checked_at"
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/1/comments?per_page=100" |
             jq -es 'select(length > 0 and all(.[]; type == "array"))' > "$RUNNER_TEMP/turn.json"
-          python3 -I city.py "$MODE" "$checked_at" < "$RUNNER_TEMP/turn.json"
-      - name: Publish only to world-state
-        working-directory: .world
+          unset GH_TOKEN
+          python3 -I -B security/guard.py prepare .world --base "$(git -C .world rev-parse HEAD)" \
+            --at "$checked_at" --mode "$MODE" --approval="$APPROVAL" --pages "$RUNNER_TEMP/turn.json"
+          python3 -I -B city.py "$MODE" "$checked_at" < "$RUNNER_TEMP/turn.json"
+      - name: Seal a candidate for this run
+        id: stage
+        shell: bash
         run: |
-          git add -- CITY.md state.json
-          if git diff --cached --quiet; then
+          set -euo pipefail
+          if git -C .world diff --quiet HEAD -- CITY.md state.json; then
+            if [[ "$GITHUB_EVENT_NAME" == push || "$(date -u +%M)" < 15 ]]; then
+              echo "check_updates=true" >> "$GITHUB_OUTPUT"
+            fi
             echo "No change to world-state"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "City • $MODE"
-          # A stale checkout must fail rather than overwrite another writer's update.
-          git push origin HEAD:refs/heads/world-state
+          digest=$(python3 -I -B security/guard.py stage .world --candidate "$RUNNER_TEMP/candidate")
+          {
+            echo "base=$(git -C .world rev-parse HEAD)"
+            echo "engine=$(git rev-parse HEAD)"
+            echo "digest=$digest"
+            echo "mode=$MODE"
+            echo "check_updates=true"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.stage.outputs.digest != ''
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: city
+    if: needs.city.outputs.digest != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: master
+          persist-credentials: false
+          sparse-checkout: security/guard.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: world-state
+          path: .world
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+      - name: Verify the base, receipts and accounts without loading the engine
+        env:
+          ENGINE: ${{ needs.city.outputs.engine }}
+          BASE: ${{ needs.city.outputs.base }}
+          DIGEST: ${{ needs.city.outputs.digest }}
+          MODE: ${{ needs.city.outputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ENGINE"
+          test "$(git -C .world rev-parse HEAD)" = "$BASE"
+          python3 -I -B security/guard.py publish .world --candidate "$RUNNER_TEMP/candidate" --digest "$DIGEST"
+          git -C .world add -- CITY.md state.json
+          git -C .world -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "City • $MODE" -m "Engine-SHA: $ENGINE"
+      - name: Append only to world-state
+        working-directory: .world
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Never rebase a stale calculation. The next sync rereads Issue 1 and both tips.
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/world-state
+
+  updates:
+    needs: [city, publish]
+    if: >-
+      !cancelled() && needs.city.result == 'success' && needs.city.outputs.check_updates == 'true' &&
+      (needs.publish.result == 'success' || needs.city.outputs.digest == '') &&
+      github.repository == 'EvgenyZubkovv/ai-city' && github.ref == 'refs/heads/master'
+    # Separate from the world writer. A failed notification cannot roll back a shift.
+    concurrency:
+      group: ai-city-updates
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: master
+          persist-credentials: false
+      - name: Publish verified announcements outside the square
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B release_issue.py

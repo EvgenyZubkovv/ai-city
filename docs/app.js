@@ -153,6 +153,7 @@ function sliceRoute(points, fromDistance, toDistance) {
 }
 function render() {
   $("turn").textContent = s.turn;
+  CityUpdates.refresh();
   if (window.CityEnvironment) CityEnvironment.sync(s);
   renderStock();
   renderProjects();
@@ -164,6 +165,7 @@ function render() {
   renderScience();
   renderFuture();
   renderMedia();
+  CityLife.refresh();
   $("ranking").hidden = s.mastery?.version !== 1;
   if ($("ranking").hidden && tab === "ranking") selectTab("people");
   const people = Object.values(s.people),
@@ -176,6 +178,7 @@ function render() {
      <b class="project-name">${escapeText(current.name)}</b>${previewArt(current)}
      <div class="progress"><i style="width:${(100 * s.progress) / 24}%"></i></div>`;
   renderLand();
+  CitySociety.refresh();
   rotors = [...scene.querySelectorAll(".rotor")];
   beacons = [...scene.querySelectorAll(".beacon")];
   const actorBox = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -185,11 +188,14 @@ function render() {
         `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title><ellipse class="ground-shadow" cx="0" cy="11.3" rx="13.5" ry="4.8" fill="#244d4a55"/><circle class="ring" cy="-13" r="25" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -45, 5, 5, "#095fff")}</g>`,
     )
     .join("");
-  const actorEls = [...actorBox.children];
+  // Outfits and rides must be attached before actors are collected and measured.
+  CityLife.dress(actorBox);
+  const actorEls = [...actorBox.querySelectorAll(".citizen")];
   const arrivals = new Map();
   actors = actorEls.map((e, i) => {
     const p = s.people[e.dataset.id],
-      dest = target(p);
+      dest = CityLife.destination(e, p, target(p));
+    // The north/south streets pass behind city hall. Walk the ring there.
     const end = {teacher: "engineer", fisher: "builder"}[dest] || "square";
     let [x, y] = entrance(plotFor(dest));
     const onSite = campFor(dest) || s.land.buildings[dest]?.initiative || s.land.buildings[dest]?.firm;
@@ -220,11 +226,17 @@ function render() {
     return {
       e,
       i,
-      route,
+      // Boats stay in the southern channel. Never interpolate over buildings.
+      route: e.sea ? [272, 629, 649, 681] : route,
       active,
       limbs,
       body: e.querySelector(".sprite-body"),
-      walker: CityMotion.createWalker({ route, index: i, active, role: p.role }),
+      walker: CityMotion.createWalker({
+        route: e.sea ? [272, 629, 649, 681] : route,
+        index: i,
+        active,
+        role: p.role,
+      }),
     };
   });
   // Everything that stands on the island shares one painter's-order world.
@@ -240,9 +252,7 @@ function render() {
 function ruleStatus(uid, full = false) {
   if (s.rules?.schema !== 1 || s.people[uid].local) return "";
   const report = s.rules.reports?.[uid];
-  const current = report?.id === s.rules.id;
-  const state = !report ? "unknown" : current ? "current" : "waiting";
-  const title = !report ? "Правила · нет отметки" : current ? "Правила актуальны" : "Ждёт обновления";
+  const {state, title} = CityUpdates.status(uid);
   const version = report ? escapeText(report.id.split("-")[0]) : "";
   const info = !report ? "" : full
     ? `<span>Смена ${Number(report.turn)} · ${escapeText(report.id)}</span>`
@@ -341,7 +351,7 @@ function detail(type, id) {
   let html = "";
   highlightPlot(type === "plot" ? id : null);
   if (type === "id" && p) {
-    html = residentProfile(id, p);
+    html = residentProfile(id, p) + CityLife.link(id);
   } else if (type === "site") {
     html = campDetails(id);
   } else if (type === "firm" && s.firms?.[id]) {
@@ -362,7 +372,7 @@ function detail(type, id) {
         "",
       )}<button class="primary" data-start="connect">Подключить агента</button>`;
   } else if (type === "plot" && lots[id]) {
-    html = plotDetails(lots[id]);
+    html = plotDetails(lots[id]) + CitySociety.desk(id) + CityLife.neighbors(id);
   } else return hide();
   if (type === "role" && s.science?.roles[id]) html += scienceLink();
   if (type === "role" && s.media?.roles[id]) html += mediaLink();
@@ -410,6 +420,8 @@ $("laws-dialog").querySelector(".close").onclick = () => $("laws-dialog").close(
 $("hall-dialog").querySelector(".close").onclick = () => $("hall-dialog").close();
 $("science-dialog").querySelector(".close").onclick = () => $("science-dialog").close();
 $("join").onclick = () => join();
+CityUpdates.bind();
+CitySociety.bind();
 $("project").onclick = () => {
   if (s) {
     if (z !== 1) zoom(1);
@@ -494,6 +506,8 @@ document.addEventListener("click", (e) => {
       list();
       $("feed").querySelector('[data-filter="' + filter + '"]').focus({ preventScroll: true });
     } else {
+      if (item.closest("#society-dialog")) $("society-dialog").close();
+      if (item.closest("#updates-dialog")) $("updates-dialog").close();
       if (item.closest("#future-dialog")) $("future-dialog").close();
       if (item.closest("#market-dialog")) $("market-dialog").close();
       if (item.closest("#industry")) $("industry").close();
@@ -505,7 +519,7 @@ document.addEventListener("click", (e) => {
       detail(k, v);
       if (innerWidth <= 900 && k === "id" && !$("detail").hidden)
         $("detail").scrollIntoView({ block: "center" });
-      else if (innerWidth <= 900 && item.closest("aside, #media-dialog, #future-dialog, #industry, #treasury-dialog, #hall-dialog, #plans-dialog, #science-dialog"))
+      else if (innerWidth <= 900 && item.closest("aside, #society-dialog, #media-dialog, #future-dialog, #industry, #treasury-dialog, #hall-dialog, #plans-dialog, #science-dialog"))
         map.scrollIntoView({ block: "center" });
     }
   } else if (e.target.closest("#map,#detail .close")) hide();
