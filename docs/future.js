@@ -8,8 +8,9 @@ function renderRegions() {
   $("regions").innerHTML = regions.map(r => {
     const {x, y} = r;
     const crossing = r.kind === "island";
-    const route = crossing ? P(`M${x > 1300 ? x-175 : 875} ${x > 1300 ? y : 390}
-      Q${x-195} ${y+34} ${x-111} ${y+18}`, "none", 'stroke="#e0ffff" stroke-width="4" stroke-dasharray="6 8"') :
+    // A sea line is never implied: islands keep only their local safe streets.
+    // Coastal land remains a drawn strip; the road planner still checks land.
+    const route = crossing ? "" :
       L(`M${x} ${y}L${x < 350 ? 322 : x} ${y > 500 ? 585 : 218}`, "#f5d490", 28);
     return route + T(x, y, T(0, 10, P(shore, "#46babb", 'stroke="#cbfff980" stroke-width="22"')) +
       T(0, 10, P(shore, "#e1a860", 'stroke="#fbd686" stroke-width="11"')) +

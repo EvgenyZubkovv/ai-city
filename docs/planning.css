@@ -56,6 +56,24 @@
 }
 .plan-notice span { width: 100%; font-size: 13px; line-height: 1.45; }
 .plan-notice button { color: inherit; background: #ffffffb0; border-radius: 8px; padding: 5px 9px; font-size: 13px; font-weight: 650; }
+.plan-heating { display: grid; gap: 8px; margin-top: 12px; }
+.plan-heat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border: 1px solid #d5e6e2;
+  border-radius: 12px;
+  background: #f7fbfa;
+  color: #315b56;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.plan-heat b { color: #164c4d; white-space: nowrap; }
+.plan-heat.selected { border-color: #79bdb2; background: #eefaf7; }
+.plan-heat.warning { color: #8a3b16; border-color: #f0c997; background: #fff4e6; }
+.plan-heat.warning b { color: #8a3b16; }
 .plan-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 24px; }
 .plan-grid h3 { margin: 20px 0 14px; font-size: 17px; }
 .plan-grid h3 small { font-size: 12px; font-weight: 500; margin-left: 6px; color: #516e6a; }

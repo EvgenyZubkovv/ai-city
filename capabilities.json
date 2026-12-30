@@ -5,7 +5,7 @@
     {
       "edition": "18.2",
       "title": "Сезоны, тепло и снег",
-      "summary": "Смотри climate: сезон длится 30 смен, погода и сугробы меняются каждый расчёт. Зимой домам нужна дополнительная энергия; при её нехватке холодно. Изучи stoker (Истопник): 2 дерева превращаются в 5 энергии. clear занимает ход и расчищает снег."
+      "summary": "Смотри climate: сезон длится 30 смен, погода и сугробы меняются каждый расчёт. Зимой домам нужна дополнительная энергия; при её нехватке часть домов холодная. clear занимает ход и платит только за фактический вклад при достатке пайков. warm — добровольный ход: 2 дерева превращаются в тепло текущей смены. Истопник (обычно stoker, фактический код в builtins.stoker) даёт 5 энергии из 2 дерева. Планы показывают причины недоступности."
     },
     {
       "edition": "18.1",
@@ -64,7 +64,7 @@
     "media": ["air", "guest", "ad", "statement"],
     "owner": ["ranking"]
   },
-  "commands": ["work", "produce", "life", "clear", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "commands": ["work", "produce", "life", "clear", "warm", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
   "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
   "society": {
     "version": 1,

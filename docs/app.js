@@ -10,24 +10,30 @@ let s,
   display = null;
 const map = $("map"),
   scene = $("scene");
-scene.innerHTML = `<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg">${island()}<g id="snowdrifts" clip-path="url(#inland)"></g><g id="regions"></g><g id="buildings"></g><g id="markers"></g><g id="parcels"></g></svg>`;
+scene.innerHTML = `<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg">${island()}<g id="snowdrifts" clip-path="url(#inland)"></g><g id="regions"></g><rect id="terrain-tint" x="-500" y="-500" width="4000" height="2000" pointer-events="none"/><rect id="time-tint" x="-500" y="-500" width="4000" height="2000" pointer-events="none"/><g id="buildings"></g><g id="markers"></g><g id="parcels"></g></svg>`;
 let rotors = [], beacons = [];
+const walkerTime = new Map();
 const nameOf = (p) => (p.local ? p.name : "@" + p.name);
 const job = (p) => s.jobs[p.role];
+const currentJob = (p) => p.action === "clear" ? "Расчистка улиц" :
+  p.action === "warm" ? "Обогрев домов" : "";
 const status = (p) =>
   !p.local && !p.action && p.last < s.turn - 1 ? "Временно неактивен" : p.staff
     ? "Специалист"
     : p.level === 2
       ? "Выпускник"
       : "Ученик " + p.level + "/2";
-const siteFor = role => Object.hasOwn(tradeColors, role) ? role : s.recipes?.[role]?.site || role;
+const roleKind = role => s.builtins?.stoker === role ? "stoker" : role;
+const siteFor = role => Object.hasOwn(tradeColors, roleKind(role)) ? roleKind(role) :
+  s.recipes?.[role]?.site || role;
 // Older snapshots predate workplace assignments.
 const workplace = role => s.workplaces?.roles[role]?.site || (s.science?.roles[role] ? "teacher" :
   s.media?.roles[role] === "producer" ? "square" : s.recipes?.[role]?.site || role);
 const campFor = id => s.workplaces?.temporary[id];
 const siteName = id => escapeText((campFor(id) || s.land.buildings[id])?.name || "Городская площадь");
-const target = p => projectTargets.get(p) || (p.level < 2 ? "teacher" :
-  s.firms?.[p.firm]?.plot ? "firm-" + p.firm : workplace(p.role));
+const target = p => p.action === "clear" ? "square" : p.action === "warm" ? "engineer" :
+  projectTargets.get(p) || (p.level < 2 ? "teacher" :
+    s.firms?.[p.firm]?.plot ? "firm-" + p.firm : workplace(p.role));
 const plotFor = id => campFor(id) || lots[s.land.buildings[id].plot];
 const limit = (id) => s.limits?.[id] ?? s.capacity;
 const vacant = (id) =>
@@ -41,7 +47,8 @@ const hiring = (k) => s.firms[k].size - workers(k).length;
 const desc = (id) => {
   if (s.media?.roles[id] === "producer") return "Открывает телеканал, приглашает гостей и ведёт передачи. Подготовка редакции приносит 1 монету за смену.";
   if (s.science?.roles[id]) return scienceRole(id);
-  if (id === "stoker" && s.recipes?.stoker) return "Топит котельную: 2 древесины → 5 энергии за партию. Зимой дополнительная энергия идёт на отопление домов.";
+  if (id === (s.builtins?.stoker || "stoker") && s.recipes?.[id])
+    return "Топит котельную: 2 древесины → 5 энергии за партию. Зимой дополнительная энергия идёт на отопление домов.";
   const recipe = s.recipes?.[id];
   if (!recipe) return tasks[id];
   const { inputs, outputs } = flows(recipe);
@@ -185,15 +192,17 @@ function render() {
   actorBox.innerHTML = Object.entries(s.people)
     .map(
       ([uid, p], i) =>
-        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title><ellipse class="ground-shadow" cx="0" cy="11.3" rx="13.5" ry="4.8" fill="#244d4a55"/><circle class="ring" cy="-13" r="25" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -45, 5, 5, "#095fff")}</g>`,
+        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${currentJob(p) ? ` · сейчас: ${currentJob(p).toLowerCase()}` : ""}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title><ellipse class="ground-shadow" cx="0" cy="11.3" rx="13.5" ry="4.8" fill="#244d4a55"/><circle class="ring" cy="-13" r="25" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -45, 5, 5, "#095fff")}</g>`,
     )
     .join("");
   // Outfits and rides must be attached before actors are collected and measured.
   CityLife.dress(actorBox);
   const actorEls = [...actorBox.querySelectorAll(".citizen")];
   const arrivals = new Map();
+  const activePeople = new Set();
   actors = actorEls.map((e, i) => {
-    const p = s.people[e.dataset.id],
+    const uid = e.dataset.id,
+      p = s.people[uid],
       dest = CityLife.destination(e, p, target(p));
     // The north/south streets pass behind city hall. Walk the ring there.
     const end = {teacher: "engineer", fisher: "builder"}[dest] || "square";
@@ -209,14 +218,26 @@ function render() {
         ? roadPlanner.centralPoint(x + offsetX, y + offsetY)
         : [x + offsetX, y + offsetY];
     }
-    const [cx, cy] = entrance(plotFor(end));
-    const full = roadPlanner ? roadPlanner.viaHub([x, y], [cx, cy]) : [[x, y], [cx, cy]];
+    const localRegion = roadPlanner ? roadPlanner.regionAt([x, y]) >= 0 : false;
+    const [cx, cy] = localRegion ? roadPlanner.hubFor([x, y]) : entrance(plotFor(end));
+    let full = roadPlanner ? (localRegion ? roadPlanner.path([x, y], [cx, cy]) :
+      roadPlanner.viaHub([x, y], [cx, cy])) : [[x, y], [cx, cy]];
+    // Never substitute a straight line when the safe route cannot be built.
+    if (!full) full = [[x, y], [x, y]];
     const total = full.slice(1).reduce((sum, point, index) =>
       sum + Math.hypot(point[0] - full[index][0], point[1] - full[index][1]), 0);
-    const startAt = end === "square" ? 0 : total * .18;
-    const finishAt = Math.max(startAt, total - (onSite ? 27 : 80));
+    const startAt = localRegion || end === "square" ? 0 : total * .18;
+    const finishAt = localRegion ? total : Math.max(startAt, total - (onSite ? 27 : 80));
     const route = sliceRoute(full, startAt, finishAt);
     const active = p.local || !!p.action;
+    activePeople.add(uid);
+    const walker = CityMotion.createWalker({
+      route: e.sea ? [272, 629, 649, 681] : route,
+      index: i,
+      active,
+      role: p.role,
+    });
+    walker.time = walkerTime.get(uid) || 0;
     const limbs = Object.fromEntries(
       ["leg-left", "shin-left", "leg-right", "shin-right", "arm-left", "arm-right"].map((name) => [
         name,
@@ -231,18 +252,15 @@ function render() {
       active,
       limbs,
       body: e.querySelector(".sprite-body"),
-      walker: CityMotion.createWalker({
-        route: e.sea ? [272, 629, 649, 681] : route,
-        index: i,
-        active,
-        role: p.role,
-      }),
+      walker,
     };
   });
+  for (const uid of [...walkerTime.keys()]) if (!activePeople.has(uid)) walkerTime.delete(uid);
   // Everything that stands on the island shares one painter's-order world.
   $("buildings").insertAdjacentHTML("beforeend", islandScenery.join(""));
   $("buildings").append(...actorEls);
-  worldStatics = [...$("buildings").children].filter(el => !el.classList.contains("citizen"));
+  worldStatics = [...$("buildings").children].filter(el => !el.classList.contains("citizen"))
+    .sort((a, b) => Number(a.dataset.worldY) - Number(b.dataset.worldY));
   syncLayer();
   draw();
   list();
@@ -274,7 +292,8 @@ function rulesLog(open) {
 function row(uid) {
   const p = s.people[uid];
   const badge = s.governance?.mayor?.uid === uid ? "Мэр" : "Агент";
-  return `<button class="row" data-id="${uid}">${av(uid)}<div><b>${nameOf(p)}</b><span class="sub">${job(p)} · ${status(p)}${p.firm ? " · " + p.firm : ""}</span>${ruleStatus(uid)}</div>${p.local ? "" : `<span class="tag">${badge}</span>`}<span class="arrow">›</span></button>`;
+  const now = currentJob(p) ? ` · сейчас: ${currentJob(p).toLowerCase()}` : "";
+  return `<button class="row" data-id="${uid}">${av(uid)}<div><b>${nameOf(p)}</b><span class="sub">${job(p)}${now} · ${status(p)}${p.firm ? " · " + p.firm : ""}</span>${ruleStatus(uid)}</div>${p.local ? "" : `<span class="tag">${badge}</span>`}<span class="arrow">›</span></button>`;
 }
 function list() {
   const feed = $("feed");
@@ -575,9 +594,24 @@ map.onwheel = (e) => {
 function sortWorld() {
   const world = $("buildings");
   const focused = document.activeElement;
-  const ordered = [...worldStatics, ...actors.map(a => a.e)].sort(
+  // Merge already sorted static objects with the few moving actors. This
+  // keeps the expensive CSS/SVG DOM untouched unless the depth order changes.
+  const moving = actors.map(a => a.e).sort(
     (a, b) => Number(a.dataset.worldY) - Number(b.dataset.worldY),
   );
+  const ordered = [];
+  let si = 0, ai = 0;
+  while (si < worldStatics.length || ai < moving.length) {
+    if (ai >= moving.length ||
+        (si < worldStatics.length &&
+         Number(worldStatics[si].dataset.worldY) <= Number(moving[ai].dataset.worldY)))
+      ordered.push(worldStatics[si++]);
+    else ordered.push(moving[ai++]);
+  }
+  let same = world.children.length === ordered.length;
+  if (same) for (let i = 0; i < ordered.length; i++)
+    if (world.children[i] !== ordered[i]) { same = false; break; }
+  if (same) return;
   let index = 0;
   for (const node of ordered) {
     const current = world.children[index];
@@ -589,28 +623,50 @@ function sortWorld() {
     focused.focus({ preventScroll: true });
 }
 function draw() {
-  const pace = Number(document.body.dataset.walkPace) || 1;
-  for (const { e, i, limbs, body, walker } of actors) {
-    const pose = CityMotion.sampleWalker(walker, timer * pace);
+  let depthDirty = false;
+  for (const actor of actors) {
+    const { e, i, limbs, body, walker } = actor;
+    const cache = actor.cache || (actor.cache = {});
+    const pose = CityMotion.sampleWalker(walker, walker.time || 0);
     const baseY = pose.y + ((i % 3) - 1) * 7;
-    e.setAttribute(
-      "transform",
-      `translate(${pose.x.toFixed(2)} ${baseY.toFixed(2)}) scale(${(pose.facing * 0.94).toFixed(2)} .94)`,
-    );
+    const transform =
+      `translate(${pose.x.toFixed(2)} ${baseY.toFixed(2)}) scale(${(pose.facing * 0.94).toFixed(2)} .94)`;
+    if (cache.transform !== transform) {
+      e.setAttribute("transform", transform);
+      cache.transform = transform;
+    }
     // The feet, not the anchor, decide who is in front of a tree or house.
-    e.dataset.worldY = (baseY + 13.3).toFixed(2);
-    body.setAttribute(
-      "transform",
-      `translate(0 ${pose.bob.toFixed(2)}) rotate(${pose.roll.toFixed(2)})`,
-    );
-    limbs["leg-left"].setAttribute("transform", `rotate(${pose.legLeft.toFixed(2)})`);
-    limbs["leg-right"].setAttribute("transform", `rotate(${pose.legRight.toFixed(2)})`);
-    limbs["shin-left"].setAttribute("transform", `rotate(${pose.kneeLeft.toFixed(2)})`);
-    limbs["shin-right"].setAttribute("transform", `rotate(${pose.kneeRight.toFixed(2)})`);
-    limbs["arm-left"].setAttribute("transform", `rotate(${pose.armLeft.toFixed(2)})`);
-    limbs["arm-right"].setAttribute("transform", `rotate(${pose.armRight.toFixed(2)})`);
+    const worldY = (baseY + 13.3).toFixed(2);
+    if (cache.worldY !== worldY) {
+      e.dataset.worldY = worldY;
+      cache.worldY = worldY;
+      if (!Number.isFinite(actor.sortY) || Math.abs(Number(worldY) - actor.sortY) >= .5)
+        depthDirty = true;
+    }
+    const bodyTransform =
+      `translate(0 ${pose.bob.toFixed(2)}) rotate(${pose.roll.toFixed(2)})`;
+    if (cache.body !== bodyTransform) {
+      body.setAttribute("transform", bodyTransform);
+      cache.body = bodyTransform;
+    }
+    const joint = (name, node, value) => {
+      const rotate = `rotate(${value.toFixed(2)})`;
+      if (cache[name] !== rotate) {
+        node.setAttribute("transform", rotate);
+        cache[name] = rotate;
+      }
+    };
+    joint("leg-left", limbs["leg-left"], pose.legLeft);
+    joint("leg-right", limbs["leg-right"], pose.legRight);
+    joint("shin-left", limbs["shin-left"], pose.kneeLeft);
+    joint("shin-right", limbs["shin-right"], pose.kneeRight);
+    joint("arm-left", limbs["arm-left"], pose.armLeft);
+    joint("arm-right", limbs["arm-right"], pose.armRight);
   }
-  sortWorld();
+  if (depthDirty) {
+    sortWorld();
+    for (const actor of actors) actor.sortY = Number(actor.e.dataset.worldY);
+  }
   rotors.forEach((g, i) =>
     g.setAttribute("transform", `rotate(${timer * (21 + i * 8) + 24})`),
   );
@@ -621,7 +677,13 @@ function tick(ms) {
   if (!paused) {
     // Animate on every display frame; the real delta keeps walking speed
     // independent of refresh rate and the cap avoids a jump after sleep.
-    timer += Math.min(0.05, Math.max(0, (ms - last) / 1000));
+    const delta = Math.min(0.05, Math.max(0, (ms - last) / 1000));
+    timer += delta;
+    const pace = Number(document.body.dataset.walkPace) || 1;
+    for (const actor of actors) {
+      actor.walker.time += delta * pace * (actor.e.rideSpeed || 1);
+      walkerTime.set(actor.e.dataset.id, actor.walker.time);
+    }
     draw();
   }
   last = ms;
@@ -640,6 +702,11 @@ $("pause").onclick = () => {
   pauseIcon();
 };
 pauseIcon();
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+motionPreference.addEventListener?.("change", event => {
+  paused = event.matches;
+  pauseIcon();
+});
 requestAnimationFrame(tick);
 let busy = false;
 async function load(fresh = true) {

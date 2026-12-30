@@ -59,10 +59,7 @@ header {
   background: radial-gradient(ellipse 75% 72% at 47% 46%, transparent 52%, #074b6a32 112%);
 }
 
-#scene {
-  z-index: 1;
-  filter: saturate(1.06) contrast(1.012);
-}
+#scene { z-index: 1; }
 
 .hud,
 #controls,
@@ -81,8 +78,6 @@ header {
   background: var(--glass);
   border: 1px solid var(--glass-line);
   box-shadow: 0 10px 28px #083e5930, 0 2px 6px #0b46581f, inset 0 1px 0 #ffffffc7;
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  backdrop-filter: blur(18px) saturate(1.35);
 }
 
 #shift-clock:not([hidden]) {
@@ -147,23 +142,6 @@ aside {
 #detail {
   background: rgba(255, 255, 249, 0.94);
   box-shadow: 0 16px 48px #082d4952, 0 2px 7px #103e5221;
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
-}
-
-/* Buildings and labels sit on a shared soft shadow instead of floating flat. */
-#buildings .poi > g {
-  filter: drop-shadow(0 3px 2px #174b3f3b);
-  transition: filter 0.2s ease;
-}
-
-#buildings .poi:hover > g,
-#buildings .poi:focus-visible > g {
-  filter: drop-shadow(0 6px 5px #174b3f40) brightness(1.035) saturate(1.06);
-}
-
-.label .badge {
-  filter: drop-shadow(0 4px 6px #0b3e472c);
 }
 
 .label .badge rect {
@@ -200,18 +178,8 @@ aside {
     animation: boat-bob 5.4s ease-in-out var(--boat-delay, 0s) infinite alternate;
   }
 
-  .sea-glints {
-    animation: sea-glints 7.5s ease-in-out infinite alternate;
-  }
-
-  .meadow-grass {
-    animation: meadow-breathe 8s ease-in-out infinite alternate;
-  }
-
   body.city-paused .tree-sway,
-  body.city-paused .boat-bob,
-  body.city-paused .sea-glints,
-  body.city-paused .meadow-grass {
+  body.city-paused .boat-bob {
     animation-play-state: paused;
   }
 }

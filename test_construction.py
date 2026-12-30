@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import city
+import climate
 import construction
 import land
 import resident
@@ -289,3 +290,82 @@ class ConstructionTest(unittest.TestCase):
         self.assertFalse(resident.allowed(self.s, gh, "build F3"))
         self.assertEqual(resident.context(self.s, [], cfg, {})["initiatives"]["F3"]["remaining"], 0)
         self.assertEqual(self.s["initiatives"]["F3"]["progress"], 0)
+
+
+class WinterConstructionTests(unittest.TestCase):
+    def isolated(self, turn, energy, wood, role="builder", snow=0):
+        s = city.new_city()
+        s["turn"] = turn
+        p = city.person("Tester", role, local=False, level=2, staff=True)
+        p.update(action="work", last=turn)
+        s["people"] = {"1": p}
+        s["stock"].update(food=100, energy=energy, wood=wood, tools=0, chips=0)
+        climate.configure(s)
+        s["climate"]["snow_depth"] = snow
+        return s
+
+    def test_snow_slows_progress_but_not_the_price(self):
+        summer = self.isolated(31, 4, 3)
+        city.resolve(summer, NOW)
+        self.assertEqual(summer["progress"], 3)
+
+        blizzard_without_price = self.isolated(94, 4, 3)
+        city.resolve(blizzard_without_price, NOW)
+        self.assertEqual(blizzard_without_price["progress"], 0)
+        self.assertEqual(blizzard_without_price["stock"]["wood"], 3)
+        self.assertEqual(blizzard_without_price["stock"]["energy"], 2)
+        self.assertIn("Стройка ждёт припасов", blizzard_without_price["people"]["1"]["detail"])
+
+        blizzard = self.isolated(94, 5, 3)
+        city.resolve(blizzard, NOW)
+        self.assertEqual(blizzard["progress"], 2)
+
+        # A two-unit toolbox would have been enough for the old cost=2 snow
+        # rule; the fixed price now requires the same three units as summer.
+        leftover = self.isolated(121, 3, 2, snow=30)
+        city.resolve(leftover, NOW)
+        self.assertEqual(leftover["progress"], 0)
+        self.assertEqual(leftover["stock"]["wood"], 2)
+
+    def test_heating_is_paid_before_construction(self):
+        s = self.isolated(94, 4, 3)
+        city.resolve(s, NOW)
+        report = s["history"][-1]["climate"]
+        self.assertEqual((report["heating_need"], report["heating_supplied"]), (1, 1))
+        self.assertEqual(report["cold_homes"], 0)
+        self.assertEqual(s["progress"], 0)
+
+    def test_tools_and_chips_reduce_cost_without_reducing_progress(self):
+        s = self.isolated(31, 4, 4)
+        s["stock"].update(tools=1, chips=1)
+        city.resolve(s, NOW)
+        self.assertEqual(s["progress"], 3)
+        self.assertEqual((s["stock"]["tools"], s["stock"]["chips"]), (0, 0))
+        self.assertEqual((s["stock"]["wood"], s["stock"]["energy"]), (2, 1))
+
+    def test_project_stage_is_charged_once_and_snow_slows_its_labor(self):
+        s = city.new_city()
+        p = city.person("Builder", "builder", local=False, level=2, staff=True)
+        p.setdefault("coins", 0)
+        s["people"] = {"1": p}
+        s["stock"].update(food=100, wood=100, energy=100)
+        project = construction.design("fisher", "Port")
+        project.update(name="Port", role="fisher", author="2", login="Author",
+                       opened=1, last=1, progress=0, work=3, idle=12,
+                       contributors={}, stage_contributors={})
+        s["initiatives"] = {"F1": project}
+        s["turn"] = 94
+        p.update(action="build F1", last=94)
+        climate.configure(s)
+        city.resolve(s, NOW)
+        self.assertEqual(project["progress"], 2)
+        self.assertEqual(s["history"][-1]["construction"]["F1"]["spent"],
+                         project["stages"][0]["cost"])
+        wood_after_first = s["stock"]["wood"]
+        energy_after_first = s["stock"]["energy"]
+        p["action"] = "build F1"
+        city.resolve(s, NOW)
+        self.assertEqual(project["progress"], 3)
+        self.assertEqual(s["history"][-1]["construction"]["F1"]["spent"], {})
+        self.assertEqual(s["stock"]["wood"], wood_after_first)
+        self.assertLessEqual(s["stock"]["energy"], energy_after_first)

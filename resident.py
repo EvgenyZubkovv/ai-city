@@ -349,6 +349,7 @@ def context(s, comments, cfg, memory):
                 construction=rules, initiatives=initiatives, free_sites=sites,
                 workplaces=s.get("workplaces"),
                 jobs=s["jobs"], recipes=s["recipes"], projects=s["projects"],
+                builtins=s.get("builtins", {}),
                 built=s["built"], progress=s["progress"], history=s["history"][-3:],
                 free_plots=free_plots(s),
                 vacancies={k: seats(s, k) for k in s["jobs"]},

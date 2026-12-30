@@ -10,6 +10,7 @@ let seed=23, islandScenery=[], roadPlanner=null;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pine(x,y,k=1){
  const phase=(seed%997)/997;
+  const sway=Math.abs(Math.round(x*13+y*7+k*5))%5===0?"tree-sway":"tree-still";
  const g=rand()>.5?["#146f6b","#21937d","#35b48a","#7bdba2"]:["#166a82","#218891","#32b49f","#7ad8c1"];
  const style=`--sway-delay:${(-phase*6).toFixed(2)}s;--sway-duration:${(4.2+phase*2.4).toFixed(2)}s;--sway-angle:${(1.9+phase*.8).toFixed(2)}deg`;
  const crown=many(4,i=>{
@@ -18,14 +19,15 @@ function pine(x,y,k=1){
    P(`M0 -34Q-${h} -25 -${w} -4Q-${l} 8 0 13Q-${l*.36} 0 -${h*.48} -16Q-${h*.4} -28 0 -34Z`,"#ffffff22"));
  });
  return T(x,y,E(3,2,20,6,"#1d484044")+R(-3,-22,6,24,"#7c5135",2.5)+R(-2.5,-21,1.8,20,"#b1764d",1)+
-  `<g class="tree-sway" style="${style}">${crown}</g>`,k)
+  `<g class="${sway}" style="${style}">${crown}</g>`,k)
 }
 function bush(x,y,k=1){
  const phase=(seed%991)/991;
+  const sway=Math.abs(Math.round(x*11+y*5+k*3))%5===0?"tree-sway":"tree-still";
  const g=phase>.5?["#298c62","#3aa768","#61c975","#a0e17a"]:["#2b8774","#3ea07c","#67c787","#a5e690"];
  const style=`--sway-delay:${(-phase*7).toFixed(2)}s;--sway-duration:${(3.9+phase*1.8).toFixed(2)}s;--sway-angle:${(1.25+phase*.55).toFixed(2)}deg`;
  return T(x,y,E(3,2,19,6,"#1d484044")+R(-2,-20,5,22,"#8a5937")+
-  `<g class="tree-sway bush-sway" style="${style}">`+E(-7,-24,15,14,g[0])+E(6,-25,14,13,g[1])+E(0,-32,13,13,g[2])+E(-7,-35,8,7,g[3])+E(10,-25,5,7,g[2])+`</g>`,k)
+  `<g class="${sway} bush-sway" style="${style}">`+E(-7,-24,15,14,g[0])+E(6,-25,14,13,g[1])+E(0,-32,13,13,g[2])+E(-7,-35,8,7,g[3])+E(10,-25,5,7,g[2])+`</g>`,k)
 }
 const wood="#965938",cream="#fff0bd",ink="#284751";
 function windowBox(x,y){
@@ -74,7 +76,7 @@ function island(){
   <radialGradient id="lagoonLight" cx="50%" cy="46%" r="58%"><stop offset="0" stop-color="#d7fff3" stop-opacity=".5"/><stop offset=".68" stop-color="#a4f2e2" stop-opacity=".18"/><stop offset="1" stop-color="#7bdce1" stop-opacity="0"/></radialGradient>
   <clipPath id="inland">${P(land,"#fff")}</clipPath>
  </defs>`;
- out+=`<g class="sea-glints">`+many(1150,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25))+"</g>";
+  out+=`<g class="sea-glints">`+many(180,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25))+"</g>";
  out+=T(-25,22,P(land,"#37b6c23b",'stroke="#d8fffb33" stroke-width="85"'))+
   T(0,25,P(land,"url(#lagoonLight)",'stroke="url(#lagoonLight)" stroke-width="46"'))+
   T(0,25,P(land,"#63cdd0",'stroke="#b4f7ed" stroke-width="33"'))+
@@ -83,8 +85,8 @@ function island(){
   P(land,"url(#meadowWarm)")+
   T(0,9,P(land,"none",'stroke="#f4ffe0" stroke-opacity=".34" stroke-width="2.4"'));
  out+=`<g clip-path="url(#inland)">`+
- many(470,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c9ec80":"#82bc5d"))+
- `<g class="meadow-grass">`+many(160,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#6faa50",1.5)))+`</g>`;
+  many(260,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c9ec80":"#82bc5d"))+
+  `<g class="meadow-grass">`+many(90,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#6faa50",1.5)))+`</g>`;
  out+='<g id="roads"></g></g>';
  out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
  for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
@@ -98,7 +100,7 @@ function island(){
  }
  const petals=["#fff9e3","#ffe4a3","#ffc7cf","#d9ecff"];
  let flowers="";
- for(let i=0;i<48;i++){
+  for(let i=0;i<32;i++){
   const fx=118+rand()*768,fy=155+rand()*435,s=.55+rand()*.65,col=petals[i%petals.length];
   flowers+=T(fx,fy,E(0,0,3.4*s,1.45*s,col)+E(0,-2.4*s,1.45*s,1.45*s,col)+E(-2.5*s,0,1.45*s,1.45*s,col)+E(2.5*s,0,1.45*s,1.45*s,col)+E(0,0,.95*s,.95*s,"#f4ad37"));
  }
@@ -368,8 +370,9 @@ function roads(land) {
   }
   for (const shape of targets.values()) {
     const gate = roadPlanner.gate(shape);
-    if (Math.hypot(gate[0] - roadPlanner.hub[0], gate[1] - roadPlanner.hub[1]) > 2)
-      add(roadPlanner.path(gate, roadPlanner.hub));
+    const hub = roadPlanner.hubFor([shape.x, shape.y]);
+    if (Math.hypot(gate[0] - hub[0], gate[1] - hub[1]) > 2)
+      add(roadPlanner.path(gate, hub));
   }
   const ring = ringIds.map(id => land.plots[land.buildings[id]?.plot]).filter(Boolean);
   if (ring.length > 2) {
@@ -379,7 +382,7 @@ function roads(land) {
   for (const item of document.querySelectorAll("#buildings .temporary-site[data-site]")) {
     const camp = s.workplaces?.temporary?.[item.dataset.site];
     if (!camp) continue;
-    add(roadPlanner.path(roadPlanner.gate(camp), roadPlanner.hub));
+    add(roadPlanner.path(roadPlanner.gate(camp), roadPlanner.hubFor([camp.x, camp.y])));
   }
   const d = paths.join("");
   if (!d) return "";
@@ -400,7 +403,11 @@ function escapeText(text) {
 
 const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#2b6fa5"};
 const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a", stoker: "#b96436"};
-const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || tradeColors[role] || colors[role];
+const uniform = role => {
+  const kind = s.builtins?.stoker === role ? "stoker" : role;
+  return s.media?.roles[role] === "producer" ? "#bd5263" :
+    facultyColors[s.science?.roles[role]] || tradeColors[kind] || colors[role];
+};
 function sprite(role,idx,student){
  const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role)||"#4c8e91";
  const pants="#344d61", shoe="#223944";

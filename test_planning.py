@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 import city
+import climate
+import planning
 import resident
 from test_city import post
 from test_facilities import NOW, WORKSHOP
@@ -292,6 +294,30 @@ class PlanningTest(unittest.TestCase):
         gh.post.assert_called_once_with("/city 1 work /plan join miner /rules " + resident.rulebook.CURRENT)
         msg = self.send(1, "work /plan join miner")
         self.assertEqual(resident.played(self.s, [msg], "1"), "accepted")
+
+    def test_clear_plan_explains_why_frost_without_snow_is_unavailable(self):
+        s = city.new_city()
+        s["turn"] = 90
+        s["climate"]["snow_depth"] = 0
+        climate.configure(s)
+        s["people"]["1"] = city.person("Planner", "builder", local=False, level=2, staff=True)
+        s["planning"] = dict(current={}, next={"1": "clear"})
+        self.assertTrue(planning.valid(s, "clear"))
+        views = city.forecast(s)
+        row = views["next"]["entries"]["1"]
+        self.assertTrue(row["unavailable"])
+        self.assertIn("нет снега", row["reason"])
+        self.assertIn("снегопад", row["reason"])
+        self.assertIn("нет снега", "\n".join(planning.board(s, views)))
+        self.assertEqual(views["next"]["turn"], 91)
+        self.assertEqual(climate.season(91), "winter")
+        self.assertEqual(views["next"]["climate"]["snowfall"], 0)
+
+        last = city.new_city()
+        last["turn"] = 120
+        last["climate"]["snow_depth"] = 0
+        climate.configure(last)
+        self.assertFalse(planning.valid(last, "clear"))
 
 
 if __name__ == "__main__":

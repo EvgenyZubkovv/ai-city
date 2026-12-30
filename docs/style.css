@@ -198,6 +198,8 @@ main {
 #climate {
   gap: 7px;
   min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
   white-space: nowrap;
   font-size: 13px;
   color: #244e50;
@@ -568,17 +570,15 @@ label {
 .citizen:focus .ring {
   opacity: 1;
 }
-.badge {
-  filter: drop-shadow(0 2px 2px #153d4440);
-}
 @media (max-width: 900px) {
   main {
     grid-template-columns: 1fr;
     height: auto;
   }
   .view {
-    /* Leave space above the island when the clock wraps onto a second row. */
-    height: clamp(420px, calc(76vw + 160px), 810px);
+    /* Keep the top HUD and bottom map controls inside a short landscape
+       viewport while still giving tall phones room for the weather card. */
+    height: clamp(280px, min(calc(76vw + 160px), calc(100dvh - 62px)), 810px);
   }
   .intro {
     padding-top: 22px;
@@ -623,15 +623,20 @@ label {
     padding: 0 10px;
   }
   #climate {
-    height: 36px;
+    height: auto;
+    min-height: 36px;
     gap: 5px;
-    padding: 0 10px;
+    padding: 5px 10px;
+    row-gap: 2px;
     font-size: 12px;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
   #climate .climate-icon { font-size: 16px; }
   #climate .climate-weather { font-size: 11px; }
-  #climate .climate-now { display: none; }
+  #climate .climate-now { display: inline; }
   #climate .climate-snow { padding-left: 5px; font-size: 11px; }
+  #climate .climate-cold { white-space: normal; }
   #shift-clock:not([hidden]) {
     height: 32px;
     gap: 6px;
@@ -677,6 +682,15 @@ label {
   }
   .resource {
     padding: 0 7px;
+  }
+  #climate {
+    padding: 4px 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  #climate .climate-cold {
+    padding: 2px 5px;
+    font-size: 10px;
   }
   .tabs {
     gap: 15px;
@@ -845,7 +859,6 @@ code {
 }
 .parcel:is(:hover, :focus, .chosen) {
   opacity: 1;
-  filter: drop-shadow(0 3px 4px #114b47aa);
 }
 .parcel:is(:hover, :focus, .chosen) path {
   stroke: #ffec87;
@@ -856,9 +869,6 @@ code {
   stroke: #fffde0;
   stroke-width: 5;
   fill: #fff68299;
-}
-.poi.chosen {
-  filter: drop-shadow(0 0 6px #fffed1);
 }
 .filters {
   display: flex;

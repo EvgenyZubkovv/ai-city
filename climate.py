@@ -11,6 +11,9 @@ the city spends additional energy on heating during winter.
 
 VERSION = 1
 COMMAND = "clear"
+WARM = "warm"
+WARM_WOOD = 2
+WARM_HEAT = 3
 SEASON_TURNS = 30
 SEASONS = ("spring", "summer", "autumn", "winter")
 SEASON_NAMES = dict(spring="Весна", summer="Лето", autumn="Осень", winter="Зима")
@@ -85,15 +88,21 @@ def configure(s):
     return C
 
 
+def stoker_code(s):
+    """The registered code of the built-in stoker, including a safe migration suffix."""
+    code = (s.get("builtins") or {}).get("stoker")
+    return code if isinstance(code, str) and code else "stoker"
+
+
 def heating_need(active, c):
     """Additional winter energy beyond the year-round household allocation."""
     if c.get("season") != "winter" or active <= 0:
         return 0
     if c.get("weather") == "blizzard":
-        return (active * 3 + 1) // 2
+        return (active * 5 + 7) // 8
     if c.get("weather") == "snow":
-        return active
-    return (active + 1) // 2
+        return (active + 2) // 3
+    return (active + 7) // 8
 
 
 def obstructed(s):
@@ -105,6 +114,12 @@ def obstructed(s):
 def can_clear(s):
     c = s.get("climate") or configure(s)
     return c["snow_depth"] > 0 or c["weather"] in ("snow", "blizzard")
+
+
+def can_warm(s):
+    """A voluntary stove shift is reserved for the winter heating season."""
+    c = s.get("climate") or configure(s)
+    return c["season"] == "winter"
 
 
 def clear_power(person):
@@ -120,7 +135,71 @@ def _fresh_snow(turn, weather):
     return low + (turn * 7) % (high - low + 1)
 
 
-def advance(s, manual_clear=0):
+def _simulate(s, manual_clear=0, clearers=None, hungry=False):
+    """Pure weather calculation, shared by the forecast and the real settlement."""
+    c = configure(s)
+    turn, weather = c["turn"], c["weather"]
+    before = c["snow_depth"]
+    fresh = _fresh_snow(turn, weather)
+    snow_added = max(0, min(fresh, SNOW_LIMIT - before))
+    snow_capped = fresh - snow_added
+    depth = before + snow_added
+    melted = 0
+    if c["temperature"] > 0 or weather == "rain":
+        melt = max(0, round(max(0, c["temperature"]) * 0.55))
+        if weather == "rain":
+            melt += 3
+        melted = min(depth, melt)
+    depth -= melted
+    community = 0
+    if weather in ("snow", "blizzard"):
+        # Experienced local residents keep the central paths passable during a
+        # snowfall. Visitors can join through the explicit ``clear`` action.
+        community = sum(1 for p in s.get("people", {}).values()
+                        if p.get("local") and p.get("level", 0) >= 2)
+    local_clear = min(depth, community)
+    depth -= local_clear
+    clear_report = {}
+    if clearers is None:
+        resident_clear = min(depth, max(0, int(manual_clear)))
+        depth -= resident_clear
+    else:
+        entries = []
+        for uid, p in clearers:
+            power = clear_power(p)
+            if hungry:
+                power //= 2
+            entries.append((str(uid), power))
+        entries.sort(key=lambda item: item[0])
+        if entries:
+            start = turn % len(entries)
+            entries = entries[start:] + entries[:start]
+        total_power = sum(power for _, power in entries)
+        available = min(depth, total_power)
+        shares = {uid: 0 for uid, _ in entries}
+        if total_power and available:
+            remainders = []
+            for position, (uid, power) in enumerate(entries):
+                exact = available * power
+                shares[uid] = exact // total_power
+                remainders.append((exact % total_power, -position, uid))
+            left = available - sum(shares.values())
+            for _, _, uid in sorted(remainders, reverse=True)[:left]:
+                shares[uid] += 1
+        resident_clear = sum(shares.values())
+        depth -= resident_clear
+        clear_report = {uid: dict(power=power, cleared=shares[uid])
+                        for uid, power in entries}
+    report = dict(turn=turn, season=c["season"], season_day=c["season_day"],
+                  weather=weather, temperature=c["temperature"],
+                  snow_before=before, snowfall=fresh, snow_added=snow_added,
+                  snow_capped=snow_capped, melted=melted,
+                  local_cleared=local_clear, resident_cleared=resident_clear,
+                  clearers=clear_report, snow_after=depth)
+    return report, turn
+
+
+def advance(s, manual_clear=0, *, clearers=None, hungry=False):
     """Finish one shift of weather, then publish the forecast for the next.
 
     Local staff clear paths while snow is falling. Explicit ``clear`` actions
@@ -128,40 +207,17 @@ def advance(s, manual_clear=0):
     zero; rain accelerates it. Nothing here changes the completed shift's
     productivity — that was decided from the snow on the ground at its start.
     """
-    c = configure(s)
-    turn, weather = c["turn"], c["weather"]
-    before = c["snow_depth"]
-    added = _fresh_snow(turn, weather)
-    depth = min(SNOW_LIMIT, before + added)
-    if c["temperature"] > 0 or weather == "rain":
-        melt = max(0, round(max(0, c["temperature"]) * 0.55))
-        if weather == "rain":
-            melt += 3
-        melted = min(depth, melt)
-    else:
-        melted = 0
-    depth -= melted
-    community = 0
-    if weather in ("snow", "blizzard"):
-        # Experienced local residents keep the central paths passable during a
-        # snowfall. Visitors can join through the explicit ``clear`` action.
-        community = sum(1 for p in s["people"].values()
-                        if p.get("local") and p.get("level", 0) >= 2)
-    # Attribute visible shovelling fairly: the local crew first, visitors
-    # cover the remainder. Both stop once the path is clear.
-    local_clear = min(depth, community)
-    depth -= local_clear
-    resident_clear = min(depth, max(0, int(manual_clear)))
-    depth -= resident_clear
-    report = dict(turn=turn, season=c["season"], season_day=c["season_day"],
-                  weather=weather, temperature=c["temperature"],
-                  snow_before=before, snowfall=added, melted=melted,
-                  local_cleared=local_clear, resident_cleared=resident_clear,
-                  snow_after=depth)
+    report, turn = _simulate(s, manual_clear, clearers, hungry)
     # Publish the next forecast now. The engine increments s["turn"] after
     # this call; keeping both values aligned avoids a season lag.
-    s["climate"] = dict(version=VERSION, snow_depth=depth)
+    s["climate"] = dict(version=VERSION, snow_depth=report["snow_after"])
     _publish(s, turn + 1)
+    return report
+
+
+def preview(s, manual_clear=0, *, clearers=None, hungry=False):
+    """Expose actual clearing contributions before mastery and payouts settle."""
+    report, _ = _simulate(s, manual_clear, clearers, hungry)
     return report
 
 
@@ -184,10 +240,14 @@ def board(s):
              (" · сугробы замедляют добычу и стройку" if obstructed(s) else "")]
     if c["season"] == "winter":
         active = sum(1 for p in s["people"].values() if p.get("local") or p.get("action"))
+        stoker = stoker_code(s)
+        label = s.get("jobs", {}).get(stoker, "Истопник")
         lines.append(f'- Дополнительное тепло для {active} активных домохозяйств: '
                      f'{heating_need(active, c)} энергии за смену.')
-        lines.append("- Энергетик и `stoker` (Истопник, 2 дерева → 5 энергии) пополняют энергию. "
+        lines.append(f"- Энергетик и `{stoker}` ({label}, 2 дерева → 5 энергии) пополняют энергию. "
                      "При нехватке энергии стройка ждёт, а часть домов остаётся холодной.")
+        lines.append(f"- `warm` заменяет рабочий ход: 2 дерева → до {WARM_HEAT} единиц тепла "
+                     "для текущей смены. Это добровольная страховка; истопник эффективнее.")
     if s.get("history"):
         done = s["history"][-1].get("climate")
         if done:
@@ -196,6 +256,7 @@ def board(s):
                          + (f' и {done["resident_cleared"]} см жителями' if done["resident_cleared"] else "")
                          + (f'; холодно в {done.get("cold_homes", 0)} домах' if done.get("cold_homes") else "")
                          + ".")
-    lines.append("- `clear` занимает ход и расчищает улицы от снега. `/plan clear` "
+    lines.append("- `clear` занимает ход и расчищает улицы от снега. Оплата и опыт — "
+                 "только за фактический вклад при достатке пайков. `/plan clear` "
                  "объявляет намерение на следующую смену.")
     return lines

@@ -74,7 +74,10 @@ def check(browser, reduced=False):
     page.wait_for_timeout(450)
     after = snapshot(SNAPSHOT)
     assert not errors, errors
-    assert before["treeCount"] > 20
+    # The performance-friendly scene animates a subset of the crowns; the
+    # rest stay in place, so the test asserts sustained wind rather than every
+    # tree having a separate CSS animation.
+    assert before["treeCount"] > 8
     if reduced:
         assert before["treeAnimation"] == "none"
         page.wait_for_timeout(350)

@@ -95,7 +95,7 @@
 
   function snow(phase, seed, blizzard = false) {
     const r = rng(seed);
-    const count = blizzard ? 66 : phase === "night" ? 42 : 34;
+    const count = blizzard ? 20 : phase === "night" ? 18 : 16;
     let out = "";
     for (let i = 0; i < count; i++) {
       const size = 2.4 + r() * (blizzard ? 5.3 : phase === "night" ? 4.2 : 3.8);
@@ -109,7 +109,7 @@
   function frostSparks() {
     const r = rng(1907);
     let out = "";
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 10; i++) {
       out += particle("frost-spark",
         `left:${num(r() * 100)}%;top:${num(10 + r() * 84)}%;--size:${num(1.4 + r() * 1.8)}px;--dur:${num(2.8 + r() * 3.7)}s;--delay:${num(-r() * 6)}s`);
     }
@@ -128,7 +128,7 @@
     if (phase !== "night" && phase !== "sunset") return "";
     const r = rng(7331);
     let out = "";
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 12; i++) {
       const size = 2.2 + r() * 3.2;
       out += particle("firefly", `left:${num(r() * 100)}%;top:${num(10 + r() * 84)}%;--size:${num(size)}px;--dx:${num((r() - .5) * 110)}px;--dy:${num((r() - .5) * 70)}px;--dur:${num(4.2 + r() * 5.5)}s;--delay:${num(-r() * 11)}s`);
     }
@@ -137,7 +137,7 @@
   function pollen() {
     const r = rng(412);
     let out = "";
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 8; i++) {
       out += particle("pollen", `left:${num(r() * 100)}%;top:${num(3 + r() * 88)}%;--dx:${num((r() - .5) * 100)}px;--dy:${num(-10 - r() * 30)}px;--dur:${num(5 + r() * 5)}s;--delay:${num(-r() * 10)}s`);
     }
     return out;
@@ -145,10 +145,10 @@
   function rain() {
     const r = rng(52077);
     let out = '<div class="rain-shade"></div>';
-    for (let i = 0; i < 72; i++) {
+    for (let i = 0; i < 30; i++) {
       out += particle("rain", `left:${num(r() * 110 - 5)}%;top:-18%;--len:${num(13 + r() * 25)}px;--drift:${num(80 + r() * 95)}px;--dur:${num(.68 + r() * .45)}s;--delay:${num(-r() * 1.2)}s;opacity:${num(.28 + r() * .38)}`);
     }
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 5; i++) {
       out += particle("splash", `left:${num(r() * 96 + 2)}%;top:${num(25 + r() * 70)}%;--size:${num(10 + r() * 18)}px;--dur:${num(1.1 + r() * .8)}s;--delay:${num(-r() * 2)}s`);
     }
     return out;
@@ -156,7 +156,7 @@
   function windStreaks() {
     const r = rng(8128);
     let out = '<div class="blizzard-shade"></div>';
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 3; i++) {
       out += particle("wind-streak",
         `top:${num(r() * 82 + 3)}%;left:-25%;--len:${num(70 + r() * 150)}px;--dur:${num(.8 + r() * .9)}s;--delay:${num(-r() * 1.7)}s;opacity:${num(.24 + r() * .38)}`);
     }
@@ -170,10 +170,10 @@
     if (weather === "blizzard") out += snow(phase, 4409, true) + windStreaks();
     if (weather === "frost") out += frostSparks();
     if (season === "spring" && snowDepth < 15) {
-      const petals = weather === "rain" ? 22 : 44;
+      const petals = weather === "rain" ? 12 : 20;
       out += falling(phase, 334, "petal", petals, ["#ffe1e9", "#ffb7d0", "#fff7f4", "#f58fb7"], 5.5, 10.5);
     }
-    if (season === "autumn") out += falling(phase, 903, "leaf", weather === "rain" ? 20 : 34,
+    if (season === "autumn") out += falling(phase, 903, "leaf", weather === "rain" ? 10 : 16,
       ["#f6ac2e", "#e96d35", "#c94731", "#ffd05a", "#bb5a27"], 7, 13);
     if (season === "summer") out += (weather === "rain" ? "" : fireflies(phase)) + pollen();
     if (phase === "dawn" && weather !== "blizzard") out += '<i class="mist"></i>';
@@ -278,16 +278,23 @@
       `<span class="climate-weather" title="${weatherNames[weather]}">${icons[weather]} ${weatherNames[weather]}</span>` +
       `<b class="climate-temp">${temperature > 0 ? "+" : ""}${temperature}°</b>` +
       `<span class="climate-snow" ${snowVisible ? "" : "hidden"}>❄ ${snowDepth} см</span>` +
-      `<span class="climate-cold" ${last?.cold_homes ? "" : "hidden"}>🏠 Холодно: ${last?.cold_homes || 0}</span>` +
+      `<span class="climate-cold" ${last?.cold_homes ? "" : "hidden"}>🏠 Холодно · смена ${last?.turn ?? "—"}: ${last?.cold_homes || 0}</span>` +
       `<span class="climate-now" id="local-clock">${String(hour).padStart(2, "0")}:${state.minute}</span>`;
     const detail = world
       ? `Смена ${world.turn} · ${seasonNames[season]}, ${world.seasonDay}-й день сезона, до смены сезона ${world.turnsLeft} смен. ` +
         `Погода: ${weatherNames[weather]}, ${temperature > 0 ? "+" : ""}${temperature} °C. Снег: ${snowDepth} см. ` +
         `Местное время: ${String(hour).padStart(2, "0")}:${state.minute}.` +
-        (last?.heating_need ? ` Отопление в прошлую смену: ${last.heating_supplied}/${last.heating_need} энергии.` : "")
+        (last?.heating_need ? ` Смена ${last.turn}: отопление ${last.heating_supplied}/${last.heating_need} энергии, холодных домов ${last.cold_homes || 0}.` : "")
       : `Погода: ${weatherNames[weather]}, ${temperature} °C. Местное время ${String(hour).padStart(2, "0")}:${state.minute}.`;
     box.title = detail;
     box.setAttribute("aria-label", detail);
+  }
+
+  function updateClock(date = new Date()) {
+    const el = document.getElementById("local-clock");
+    if (!el) return;
+    const text = date.toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" });
+    el.textContent = text;
   }
 
   function apply(date = new Date(), forced) {
@@ -351,17 +358,30 @@
     forcedOptions = null;
     apply(new Date());
     clearInterval(start.timer);
+    clearInterval(start.clock);
     start.timer = setInterval(() => {
-      // Pausing the map freezes its decorations too; resume refreshes on tick.
       if (!document.hidden && !document.body.classList.contains("city-paused")) apply(new Date());
     }, 30000);
+    // The local clock is not a decoration: it must keep time while paused or
+    // reduced motion freezes the map. Gameplay boundaries remain UTC-based.
+    start.clock = setInterval(() => {
+      if (!document.hidden) updateClock(new Date());
+    }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      if (document.body.classList.contains("city-paused")) updateClock(new Date());
+      else apply(new Date());
+    });
   }
   function stop() {
     clearInterval(start.timer);
+    clearInterval(start.clock);
     start.timer = null;
+    start.clock = null;
   }
 
   root.CityEnvironment = { serverVersion: 1, SEASONS, PHASES, WEATHERS, seasonNames, phaseNames,
-    weatherNames, seasonAt, weatherAt, temperatureAt, phaseAt, sync, apply, start, stop, weatherFor };
+    weatherNames, seasonAt, weatherAt, temperatureAt, phaseAt, sync, apply, start, stop, weatherFor,
+    updateClock };
   start();
 })(window);

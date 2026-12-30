@@ -116,7 +116,7 @@ function renderLand() {
   $("parcels").innerHTML = parcels.join("");
   const camps = [...document.querySelectorAll("#buildings .temporary-site[data-site]")]
     .map(item => s.workplaces?.temporary?.[item.dataset.site]).filter(Boolean);
-  roadPlanner = CityRoads.create(s.land, camps);
+  roadPlanner = CityRoads.create(s.land, camps, s.future?.regions || {});
   $("roads").innerHTML = roads(s.land);
 }
 

@@ -1,6 +1,7 @@
 """Seasons, winter heat, snowdrifts and the stoker profession."""
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
 import city
 import climate
@@ -148,31 +149,61 @@ class SnowTests(unittest.TestCase):
         self.assertEqual(frozen["melted"], 0)
         self.assertEqual(frozen["snow_after"], 12)
 
+    def test_clear_weather_with_old_snow_is_reported_as_drifts_not_snowfall(self):
+        s = city.new_city()
+        at(s, 121)
+        s["climate"]["snow_depth"] = 30
+        s["stock"].update(food=100, energy=100)
+        city.resolve(s, NOW)
+        rows = [row["text"] for row in s["news"] if row["turn"] == 121]
+        self.assertTrue(any("Сугробы" in text for text in rows), rows)
+        self.assertFalse(any("Снегопад" in text for text in rows), rows)
+
+    def test_blizzard_cap_is_explained_and_never_hidden_in_the_message(self):
+        s = city.new_city()
+        at(s, 94)
+        s["climate"]["snow_depth"] = climate.SNOW_LIMIT - 1
+        s["stock"].update(food=100, energy=100)
+        city.resolve(s, NOW)
+        report = s["history"][-1]["climate"]
+        self.assertEqual((report["snowfall"], report["snow_added"], report["snow_capped"]),
+                         (17, 1, 16))
+        rows = [row["text"] for row in s["news"] if row["turn"] == 94]
+        self.assertTrue(any("Метель" in text and "не поместилось" in text for text in rows), rows)
+        self.assertTrue(all("Снегопад" not in text for text in rows), rows)
+
 
 class HeatingTests(unittest.TestCase):
     def test_extra_heating_formula(self):
         active = 9
         c = dict(season="winter", weather="frost")
-        self.assertEqual(climate.heating_need(active, c), 5)
+        self.assertEqual(climate.heating_need(active, c), 2)
         c["weather"] = "snow"
-        self.assertEqual(climate.heating_need(active, c), 9)
+        self.assertEqual(climate.heating_need(active, c), 3)
         c["weather"] = "blizzard"
-        self.assertEqual(climate.heating_need(active, c), 14)
+        self.assertEqual(climate.heating_need(active, c), 6)
         self.assertEqual(climate.heating_need(0, c), 0)
         self.assertEqual(climate.heating_need(active, dict(season="summer", weather="clear")), 0)
 
     def test_winter_cold_is_recorded_when_energy_runs_out(self):
         s = city.new_city()
-        at(s, 92)
-        s["stock"].update(energy=0, food=100)
+        at(s, 94)
+        s["people"] = {
+            str(i): city.person(f"Teacher-{i}", "teacher", local=False, level=2, staff=True)
+            for i in (1, 2, 3)
+        }
+        for person in s["people"].values():
+            person.update(action="work", last=94)
+        s["stock"].update(energy=2, wood=0, food=100)
         city.resolve(s, NOW)
         report = s["history"][-1]["climate"]
-        # Eight local households in snow need 8 extra units; engineer makes 8,
-        # of which 2 go to the ordinary household demand.
-        self.assertEqual((report["heating_need"], report["heating_supplied"], report["cold_homes"]), (8, 6, 2))
+        # Three households in a blizzard need 2 extra units; one unit remains
+        # after the ordinary allocation, so 1/2 of the homes are short.
+        self.assertEqual((report["heating_need"], report["heating_supplied"],
+                          report["heating_shortfall"], report["cold_homes"]), (2, 1, 1, 2))
         self.assertEqual(report["heating_supplied"] + report["cold_homes"] > 0, True)
         self.assertTrue(any("Отопление" in row["text"] for row in s["news"]))
-        self.assertEqual(s["climate"]["turn"], 93)
+        self.assertEqual(s["climate"]["turn"], 95)
         self.assertEqual(s["climate"]["season"], "winter")
 
     def test_summer_spends_no_heating_energy(self):
@@ -186,12 +217,20 @@ class HeatingTests(unittest.TestCase):
 
     def test_forecast_counts_heating_energy_and_warns_about_shortage(self):
         s = city.new_city()
-        at(s, 92)
-        s["stock"].update(energy=0, food=100)
+        at(s, 94)
+        s["people"] = {
+            str(i): city.person(f"Teacher-{i}", "teacher", local=False, level=2, staff=True)
+            for i in (1, 2, 3)
+        }
+        for person in s["people"].values():
+            person.update(action="work", last=94)
+        s["stock"].update(energy=2, wood=0, food=100)
         view = city.forecast(s)["current"]
         self.assertIn("energy", view["risks"])
-        self.assertEqual(view["demand"]["energy"], 13)
-        self.assertEqual(view["climate"]["heating_need"], 8)
+        self.assertEqual(view["demand"]["energy"], 3)
+        self.assertEqual(view["climate"]["heating_need"], 2)
+        self.assertEqual(view["climate"]["heating_available"], 1)
+        self.assertEqual(view["climate"]["heating_shortfall"], 1)
         self.assertEqual(view["climate"]["cold_homes"], 2)
 
     def test_resident_learns_stoker_and_heats_houses_with_wood(self):
@@ -275,6 +314,174 @@ class HeatingTests(unittest.TestCase):
         self.assertNotIn("1", s["claimed"])
         self.assertEqual(s["people"]["1"]["action"], "")
         self.assertIn("отклонена", s["news"][0]["text"])
+
+
+class ClearContributionTests(unittest.TestCase):
+    builder = dict(role="builder", staff=True, level=2)
+    farmer = dict(role="farmer", staff=True, level=2)
+
+    def empty(self, turn, depth=0, people=None):
+        s = dict(turn=turn, people=people or {}, climate=dict(version=1, snow_depth=depth))
+        climate.configure(s)
+        return s
+
+    def test_cap_reports_both_fresh_snow_and_the_lost_overflow(self):
+        s = self.empty(94, climate.SNOW_LIMIT - 1)
+        report = climate.advance(s)
+        self.assertEqual(report["snowfall"], 17)
+        self.assertEqual(report["snow_added"], 1)
+        self.assertEqual(report["snow_capped"], 16)
+        self.assertEqual(report["snow_after"], 120)
+
+    def test_clearing_power_is_distributed_by_actual_contribution(self):
+        s = self.empty(94, 10)
+        report = climate.advance(s, clearers=[("b", self.builder), ("f", self.farmer)])
+        self.assertEqual(report["snow_before"] + report["snow_added"]
+                         - report["melted"] - report["local_cleared"]
+                         - report["resident_cleared"], report["snow_after"])
+        self.assertEqual(report["resident_cleared"], 27)
+        self.assertEqual(sum(row["cleared"] for row in report["clearers"].values()), 27)
+        self.assertLessEqual(report["clearers"]["b"]["cleared"], climate.clear_power(self.builder))
+        self.assertLessEqual(report["clearers"]["f"]["cleared"], climate.clear_power(self.farmer))
+        self.assertEqual(report["snow_after"], 0)
+
+    def test_equal_clearers_alternate_the_remainder_deterministically(self):
+        with patch("climate._fresh_snow", return_value=7):
+            first = self.empty(94, 20)
+            one = climate.advance(first, clearers=[("a", self.builder), ("b", self.builder)])
+            second = self.empty(95, 20)
+            two = climate.advance(second, clearers=[("a", self.builder), ("b", self.builder)])
+        self.assertEqual(one["clearers"]["a"]["cleared"], 14)
+        self.assertEqual(one["clearers"]["b"]["cleared"], 13)
+        self.assertEqual(two["clearers"]["a"]["cleared"], 13)
+        self.assertEqual(two["clearers"]["b"]["cleared"], 14)
+
+    def test_no_snow_after_melt_and_community_work_means_no_contribution(self):
+        s = self.empty(92, 0, {f"l{i}": dict(local=True, level=2) for i in range(6)})
+        report = climate.advance(s, clearers=[("1", self.builder)])
+        self.assertEqual(report["snowfall"], 6)
+        self.assertEqual(report["local_cleared"], 6)
+        self.assertEqual(report["resident_cleared"], 0)
+        self.assertEqual(report["clearers"]["1"]["cleared"], 0)
+
+        melted = self.empty(121, 1)
+        report = climate.advance(melted, clearers=[("1", self.builder)])
+        self.assertEqual(report["melted"], 1)
+        self.assertEqual(report["resident_cleared"], 0)
+        self.assertEqual(report["clearers"]["1"]["cleared"], 0)
+
+    def test_city_pays_only_for_shovelled_snow(self):
+        for turn, depth in ((92, 0), (121, 1)):
+            with self.subTest(turn=turn, depth=depth):
+                s = city.new_city()
+                at(s, turn)
+                s["climate"]["snow_depth"] = depth
+                s["people"]["1"] = city.person("Tester", "builder", local=False, level=2, staff=True)
+                s["stock"].update(food=100, energy=100)
+                s["people"]["1"]["coins"] = 5
+                before = s["people"]["1"].get("xp", 0)
+                city.accept(s, [post(1, "clear", turn)])
+                self.assertEqual(s["people"]["1"]["action"], "clear")
+                city.resolve(s, NOW)
+                report = s["history"][-1]["climate"]
+                self.assertEqual(report["clearers"]["1"]["cleared"], 0)
+                self.assertEqual(report["resident_cleared"], 0)
+                self.assertEqual(s["people"]["1"]["coins"], 5)
+                self.assertEqual(s["people"]["1"].get("xp", 0), before)
+                self.assertIn("вклада не осталось", s["people"]["1"]["detail"])
+
+    def test_clear_contribution_and_pay_are_visible_in_the_forecast(self):
+        s = city.new_city()
+        at(s, 92)
+        s["climate"]["snow_depth"] = 30
+        s["people"]["1"] = city.person("Tester", "builder", local=False, level=2, staff=True)
+        s["stock"].update(food=100, energy=100)
+        city.accept(s, [post(1, "clear", 92)])
+        view = city.forecast(s)["current"]
+        city.resolve(s, NOW)
+        actual = s["history"][-1]["climate"]
+        self.assertEqual(view["climate"]["clearers"], actual["clearers"])
+        self.assertEqual(view["climate"]["resident_cleared"], actual["resident_cleared"])
+        self.assertEqual(view["climate"]["snow_after"], actual["snow_after"])
+        self.assertEqual(s["people"]["1"]["coins"], 1)
+
+    def test_hungry_clearers_have_half_power_and_no_pay(self):
+        s = city.new_city()
+        at(s, 92)
+        s["people"] = {"1": city.person("Tester", "builder", local=False, level=2, staff=True)}
+        s["climate"]["snow_depth"] = 30
+        s["stock"].update(food=0, energy=100)
+        s["people"]["1"]["coins"] = 5
+        city.accept(s, [post(1, "clear", 92)])
+        city.resolve(s, NOW)
+        report = s["history"][-1]["climate"]
+        self.assertEqual(report["clearers"]["1"]["power"], 8)
+        self.assertEqual(report["clearers"]["1"]["cleared"], 8)
+        self.assertEqual(s["people"]["1"]["coins"], 5)
+        self.assertIn("без оплаты", s["people"]["1"]["detail"])
+
+
+class WarmTests(unittest.TestCase):
+    def test_warm_spends_wood_for_heat_without_pay_or_extra_xp(self):
+        s = city.new_city()
+        at(s, 92)
+        s["people"]["1"] = city.person("Warm", "producer", local=False, level=2, staff=True)
+        s["stock"].update(wood=20, food=100, energy=100)
+        s["people"]["1"]["coins"] = 5
+        before = s["people"]["1"].get("xp", 0)
+        city.accept(s, [post(1, "warm", 92)])
+        city.resolve(s, NOW)
+        report = s["history"][-1]["climate"]
+        self.assertEqual((report["warming_wood"], report["heating_from_wood"]), (2, 3))
+        self.assertEqual(report["heating_supplied"], report["heating_need"])
+        self.assertEqual(s["people"]["1"]["coins"], 5)
+        self.assertEqual(s["people"]["1"].get("xp", 0), before)
+        self.assertIn("Обогрев домов", s["people"]["1"]["detail"])
+
+    def test_warm_is_rejected_in_summer(self):
+        s = city.new_city()
+        at(s, 31)
+        s["people"]["1"] = city.person("Warm", "producer", local=False, level=2, staff=True)
+        city.accept(s, [post(1, "warm", 31)])
+        self.assertNotIn("1", s["claimed"])
+
+    def test_firm_owner_can_warm_without_closing_the_firm(self):
+        s = city.new_city()
+        at(s, 92)
+        owner = city.person("Owner", "builder", local=False, level=2, staff=True)
+        owner.update(coins=100, skills=["builder"])
+        s["people"]["1"] = owner
+        self.assertTrue(city.process(s, "1", "Owner", "open ownerfirm C4"))
+        self.assertEqual(s["people"]["1"]["firm"], "ownerfirm")
+        city.accept(s, [post(1, "warm", 92)])
+        self.assertEqual(s["claimed"], {"1": 1})
+        self.assertEqual(s["people"]["1"]["action"], "warm")
+        self.assertEqual(s["people"]["1"]["firm"], "ownerfirm")
+
+    def test_warm_is_capped_by_current_need(self):
+        s = city.new_city()
+        at(s, 92)
+        s["people"] = {
+            "1": city.person("Warm-1", "producer", local=False, level=2, staff=True),
+            "2": city.person("Warm-2", "producer", local=False, level=2, staff=True),
+        }
+        s["stock"].update(wood=20, food=100, energy=100)
+        city.accept(s, [post(1, "warm", 92), post(2, "warm", 92)])
+        city.resolve(s, NOW)
+        report = s["history"][-1]["climate"]
+        self.assertEqual((report["warming_wood"], report["heating_from_wood"]), (2, 1))
+        self.assertIn("Дома уже обеспечены теплом", s["people"]["2"]["detail"])
+
+    def test_warm_without_wood_fails_cleanly(self):
+        s = city.new_city()
+        at(s, 92)
+        s["people"] = {"1": city.person("Warm", "producer", local=False, level=2, staff=True)}
+        s["stock"].update(wood=0, food=100, energy=0)
+        city.accept(s, [post(1, "warm", 92)])
+        city.resolve(s, NOW)
+        report = s["history"][-1]["climate"]
+        self.assertEqual(report["warming_wood"], 0)
+        self.assertIn("нужно 2 древесины", s["people"]["1"]["detail"].lower())
 
 
 if __name__ == "__main__":
