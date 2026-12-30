@@ -138,3 +138,13 @@ test("scheduled handler marks failures without exposing untrusted response text"
   assert.equal(JSON.parse(logs[0]).reason, "state_network");
   assert.ok(!logs[0].includes(TOKEN));
 });
+
+test("the operator can pause just the backup timer without API calls", async t => {
+  const request = t.mock.method(globalThis, "fetch", async () => { throw Error("offline"); });
+  const log = t.mock.method(console, "log", () => {});
+  const noRetry = t.mock.fn();
+  await worker.scheduled({scheduledTime: DUE, noRetry}, {CITY_CLOCK_PAUSED: "1"});
+  assert.equal(noRetry.mock.callCount(), 1);
+  assert.equal(request.mock.callCount(), 0);
+  assert.equal(JSON.parse(log.mock.calls[0].arguments[0]).result, "paused");
+});
