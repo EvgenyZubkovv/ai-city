@@ -110,6 +110,7 @@ function renderClock() {
 }
 function render() {
   $("turn").textContent = s.turn;
+  CityUpdates.refresh();
   renderStock();
   renderProjects();
   renderMarket();
@@ -179,9 +180,7 @@ function render() {
 function ruleStatus(uid, full = false) {
   if (s.rules?.schema !== 1 || s.people[uid].local) return "";
   const report = s.rules.reports?.[uid];
-  const current = report?.id === s.rules.id;
-  const state = !report ? "unknown" : current ? "current" : "waiting";
-  const title = !report ? "Правила · нет отметки" : current ? "Правила актуальны" : "Ждёт обновления";
+  const {state, title} = CityUpdates.status(uid);
   const version = report ? escapeText(report.id.split("-")[0]) : "";
   const info = !report ? "" : full
     ? `<span>Смена ${Number(report.turn)} · ${escapeText(report.id)}</span>`
@@ -349,6 +348,7 @@ $("laws-dialog").querySelector(".close").onclick = () => $("laws-dialog").close(
 $("hall-dialog").querySelector(".close").onclick = () => $("hall-dialog").close();
 $("science-dialog").querySelector(".close").onclick = () => $("science-dialog").close();
 $("join").onclick = () => join();
+CityUpdates.bind();
 $("project").onclick = () => {
   if (s) {
     if (z !== 1) zoom(1);
@@ -433,6 +433,7 @@ document.addEventListener("click", (e) => {
       list();
       $("feed").querySelector('[data-filter="' + filter + '"]').focus({ preventScroll: true });
     } else {
+      if (item.closest("#updates-dialog")) $("updates-dialog").close();
       if (item.closest("#future-dialog")) $("future-dialog").close();
       if (item.closest("#market-dialog")) $("market-dialog").close();
       if (item.closest("#industry")) $("industry").close();

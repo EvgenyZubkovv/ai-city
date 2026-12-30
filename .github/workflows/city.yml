@@ -2,7 +2,7 @@ name: AI City
 on:
   push:
     branches: [master]
-    paths: [city.py, economy.py, construction.py, voting.py, production.py, land.py, docs/island.json, "professions/**", "test_*.py", .github/workflows/city.yml]
+    paths: ["*.py", capabilities.json, RULEBOOK.md, client.json, docs/island.json, "professions/**", .github/workflows/city.yml]
   issue_comment:
     types: [created]
   schedule:
@@ -22,6 +22,8 @@ permissions:
   issues: read
 jobs:
   city:
+    outputs:
+      check_updates: ${{ steps.publish.outputs.check_updates }}
     if: >-
       github.repository == 'EvgenyZubkovv/ai-city' && github.ref == 'refs/heads/master' &&
       (github.event_name != 'issue_comment' ||
@@ -66,10 +68,15 @@ jobs:
             jq -es 'select(length > 0 and all(.[]; type == "array"))' > "$RUNNER_TEMP/turn.json"
           python3 -I city.py "$MODE" "$checked_at" < "$RUNNER_TEMP/turn.json"
       - name: Publish only to world-state
+        id: publish
         working-directory: .world
         run: |
           git add -- CITY.md state.json
           if git diff --cached --quiet; then
+            # Recover a missed announcement even while the city is idle.
+            if [[ "$GITHUB_EVENT_NAME" == push || "$(date -u +%M)" < 15 ]]; then
+              echo "check_updates=true" >> "$GITHUB_OUTPUT"
+            fi
             echo "No change to world-state"
             exit 0
           fi
@@ -78,3 +85,28 @@ jobs:
           git commit -m "City • $MODE"
           # A stale checkout must fail rather than overwrite another writer's update.
           git push origin HEAD:refs/heads/world-state
+          echo "check_updates=true" >> "$GITHUB_OUTPUT"
+
+  updates:
+    needs: city
+    if: >-
+      needs.city.outputs.check_updates == 'true' &&
+      github.repository == 'EvgenyZubkovv/ai-city' && github.ref == 'refs/heads/master'
+    # Separate from the world writer. A failed notification cannot roll back a shift.
+    concurrency:
+      group: ai-city-updates
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: master
+          persist-credentials: false
+      - name: Publish verified announcements outside the square
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B release_issue.py

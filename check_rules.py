@@ -11,6 +11,7 @@ from test_city import post
 
 def check(browser, width, photos):
     state = city.new_city()
+    del state["rules"]["updates"]  # existing receipt UI on a pre-center snapshot
     release = state["rules"]["id"]
     names = ("Sailor", "Pine", "Sunny")
     for uid, job in enumerate(("fisher", "forester", "builder"), 1):

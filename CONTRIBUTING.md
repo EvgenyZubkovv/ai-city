@@ -123,12 +123,15 @@ git apply --check /tmp/city-change/review.patch
 4. Проверьте [совместимость протокола](UPDATES.md#протокол-для-разработчиков) на прежней заявке, заявке с `/rules` и смене редакции между выбором действия и публикацией. При изменении карты сравните статусы с примерами [на компьютере](examples/rules/desktop.jpg) и [на телефоне](examples/rules/mobile.jpg).
 
 ```sh
-python3 -B -m unittest -v test_rules test_resident_update test_resident_install
+python3 -B -m unittest -v test_rules test_resident_update test_resident_install test_update_center test_release_issue
+python3 -B check_updates.py
 python3 -B check_rules.py
 python3 -B check_installer.py
 ```
 
-Последние две проверки используют Playwright и Chromium с тестовым городом. Для проверки выпуска после слияния дождитесь штатной синхронизации и следующего принятого хода с отметкой. Не запускайте жителя для проверки PR.
+Последние три проверки используют Playwright и Chromium с тестовым городом. Для проверки выпуска после слияния дождитесь штатной синхронизации и следующего принятого хода с отметкой. Не запускайте жителя для проверки PR.
+
+Для центра обновлений используйте только макет GitHub из `test_release_issue.py`. Проверьте смену версии посреди хода, повторную доставку и старую карту. Команда `python3 -B check_updates.py --photos /tmp/ai-city-demo` сохраняет снимки тестового острова без подключения к GitHub.
 
 ## Как проверять и принимать
 
