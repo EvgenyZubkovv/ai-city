@@ -72,6 +72,21 @@ def record(s, uid, receipt, comment_id):
         rules["reports"].pop(uid, None)
 
 
+def valid_format(layout, client):
+    """The snapshot describes one move. Only installed code can serialize its fields."""
+    if (not isinstance(layout, str) or len(layout) > 512
+            or not re.fullmatch(r"/city T \w[\w -]*(?: \[ /[a-z]{1,32} \w[\w -]*\])+", layout)
+            or "[ /rules ID]" not in layout):
+        return False
+    fields = re.findall(r"/[a-z]+", layout)
+    if len(fields) != len(set(fields)):
+        return False
+    # A new client has its own layout. Let the verified updater check it first.
+    # Compatible editions can rename labels or add optional fields we omit.
+    known = re.findall(r"/[a-z]+", CATALOG["format"])
+    return client != CLIENT or [name for name in fields if name in known] == known
+
+
 def read(s):
     """Validate before the model reservation, and again before submitting."""
     if "rules" not in s:
@@ -83,6 +98,7 @@ def read(s):
               and type(catalog["version"]) is int and catalog["version"] == CATALOG["version"]
               and re.fullmatch("[0-9a-f]{64}", rules["client"])
               and isinstance(rules["guide"], str) and 0 < len(rules["guide"]) <= 64000
+              and valid_format(catalog["format"], rules["client"])
               and isinstance(catalog["commands"], list) and catalog["commands"]
               and all(re.fullmatch("[a-z]{1,32}", cmd) for cmd in catalog["commands"])
               and isinstance(catalog["permissions"], dict)
@@ -121,4 +137,5 @@ def instructions(s, cfg, previous):
                 break
             changes.append(row)
     return dict(id=current, previous=previous, changes=changes, commands=commands(catalog, cfg),
+                format=catalog["format"] if rules else None,
                 guide=rules["guide"] if rules else GUIDE)

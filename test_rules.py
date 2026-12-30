@@ -1,5 +1,6 @@
 """Release, legacy, client and identity contracts. No external services."""
 from copy import deepcopy
+import re
 import unittest
 from unittest.mock import Mock, patch
 
@@ -134,6 +135,61 @@ class ClientRulesTest(unittest.TestCase):
         self.gh.post.assert_called_once_with("/city 1 join miner")
         self.assertIsNone(self.model.call_args.args[1]["rules"]["id"])
 
+    def test_snapshot_format_reaches_even_a_resident_without_civic_permission(self):
+        catalog = self.s["future"]["rules"]
+        catalog["format"] = catalog["format"].replace("[ /idea", "[ /route путь] [ /idea")
+        catalog["commands"].append("route")
+        catalog["permissions"]["travel"] = ["route"]
+        refresh_id(self.s)
+        self.model.return_value = dict(action="join miner", idea="new Паром", route="port")
+        r.run(CFG, self.memory, self.save)
+        payload = self.model.call_args.args[1]
+        self.assertIsNone(payload["future"])
+        self.assertEqual(payload["rules"].get("format"), catalog["format"])
+        self.assertNotIn("route", payload["rules"]["commands"])
+        self.gh.post.assert_called_once_with("/city 1 join miner /rules " + self.s["rules"]["id"])
+
+    def test_all_supported_sections_share_one_accepted_move_in_catalog_order(self):
+        self.model.return_value = dict(action="join miner", plan="work", life="rest",
+                                       idea="new Отдых у моря", goal="Личная запись")
+        cfg = dict(CFG, future=True)
+        r.run(cfg, self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        layout = self.s["future"]["rules"]["format"]
+        self.assertEqual(re.findall(r"/[a-z]+", body), re.findall(r"/[a-z]+", layout))
+        self.assertNotIn("Личная запись", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        self.assertEqual(self.s["claimed"], {"42": 42})
+        self.assertEqual(self.s["rules"]["reports"]["42"]["id"], self.s["rules"]["id"])
+        self.assertEqual(self.s["planning"]["next"]["42"], "work")
+        self.assertEqual(self.s["life"]["pending"]["42"]["choice"], "rest")
+        self.assertEqual(self.s["future"]["submissions"]["42"]["action"], "new")
+        r.run(cfg, self.memory, self.save)
+        self.model.assert_called_once()
+        self.gh.post.assert_called_once()
+
+    def test_incomplete_or_ambiguous_format_stops_before_reserving_the_move(self):
+        layout = self.s["future"]["rules"]["format"]
+        for value in (None, {}, "", "/talk T текст", "/city T действие",
+                      layout.replace("/life", "/plan").replace("/plan намерение", "/life выбор"),
+                      layout + "\n/city 1 leave", layout + " [ /rules ID]"):
+            with self.subTest(value=value):
+                s = deepcopy(self.s)
+                catalog = s["future"]["rules"]
+                if value is None:
+                    del catalog["format"]
+                else:
+                    catalog["format"] = value
+                refresh_id(s)
+                self.gh.snapshot.return_value = s, []
+                with self.assertRaises(RuntimeError):
+                    r.run(CFG, self.memory, self.save)
+                self.assertNotIn("attempt", self.memory)
+        self.save.assert_not_called()
+        self.model.assert_not_called()
+        self.gh.post.assert_not_called()
+
     def test_no_decision_for_invalid_rules_or_missing_client(self):
         for fields in [dict(schema=2), dict(guide="changed"), dict(client="https://example.invalid"),
                        dict(client="0" * 64)]:
@@ -160,6 +216,9 @@ class ClientRulesTest(unittest.TestCase):
         self.assertEqual(self.memory["diary"], [self.entry])
 
     def test_update_before_attempt_never_in_preview_or_after_claim(self):
+        # A newer serializer may replace a section. Validation must allow the updater to run.
+        catalog = self.s["future"]["rules"]
+        catalog["format"] = catalog["format"].replace("/life", "/route")
         self.s["rules"]["client"] = "0" * 64
         refresh_id(self.s)
         cfg = dict(CFG, verified_updates=True)
