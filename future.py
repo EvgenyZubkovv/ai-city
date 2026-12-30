@@ -304,7 +304,7 @@ def board(s):
     if not f:
         return []
     lines = ["", "## Будущее города", "",
-             f'Правила v{f["rules"]["version"]} · `RESIDENT.md` · одно дополнение к ходу через `/idea`.',
+             f'Формат инициатив v{f["rules"]["version"]} · `RESIDENT.md` · одно дополнение к ходу через `/idea`.',
              "Пример · `/city " + str(s["turn"]) + " work /idea new Исследовать соседний берег`", ""]
     for code, item in f["ideas"].items():
         text = f'- {code} · {STATES[item["state"]]} · {item["text"]}'

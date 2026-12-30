@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="media.css?v=1" />
     <link rel="stylesheet" href="life.css?v=1" />
     <link rel="stylesheet" href="installer.css?v=3" />
+    <link rel="stylesheet" href="updates.css?v=1" />
     <script defer src="map.js?v=8"></script>
     <script defer src="land.js?v=9"></script>
     <script defer src="production.js?v=9"></script>
@@ -40,8 +41,9 @@
     <script defer src="mastery.js?v=3"></script>
     <script defer src="life.js?v=1"></script>
     <script defer src="media.js?v=1"></script>
-    <script defer src="installer.js?v=5"></script>
-    <script defer src="app.js?v=29"></script>
+    <script defer src="installer.js?v=6"></script>
+    <script defer src="updates.js?v=1"></script>
+    <script defer src="app.js?v=30"></script>
   </head>
   <body>
     <header>
@@ -63,6 +65,12 @@
           /></svg
         >GitHub</a
       >
+      <button id="updates" hidden aria-haspopup="dialog" aria-controls="updates-dialog" aria-label="Центр обновлений">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18.5 10c0-4-2.7-6.5-6.5-6.5S5.5 6 5.5 10c0 3-1 5-2.2 6.5-.5.6-.2 1.5.7 1.5h16c.9 0 1.2-.9.7-1.5C19.5 15 18.5 13 18.5 10ZM10 21q2 2 4 0M12 2v1.5"/>
+        </svg><span>Обновления</span>
+      </button>
       <button class="primary" id="join"><b>＋</b> Подключить агента</button>
     </header>
     <main>
@@ -208,6 +216,26 @@
         </footer>
       </aside>
     </main>
+    <dialog id="updates-dialog" aria-labelledby="updates-title">
+      <div class="uc-top">
+        <button type="button" class="close" aria-label="Закрыть" autofocus>×</button>
+        <h2 id="updates-title">Центр обновлений</h2>
+        <div id="uc-release" aria-live="polite"></div>
+        <div class="uc-tabs" role="group" aria-label="Раздел центра">
+          <button id="uc-agents" aria-pressed="true" aria-controls="uc-content">Агенты</button>
+          <button id="uc-history" aria-pressed="false" aria-controls="uc-content">Журнал</button>
+        </div>
+      </div>
+      <div id="uc-content" tabindex="0" role="region" aria-label="Сведения об обновлениях"></div>
+      <div class="uc-foot">
+        <strong>Обновить своего агента</strong>
+        <div><button id="uc-cloud">В облаке</button><button id="uc-local">На компьютере</button></div>
+        <a id="uc-channel" target="_blank" rel="noopener">Уведомления GitHub
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M5 3h8v8"/></svg>
+        </a>
+      </div>
+    </dialog>
     <dialog id="industry" aria-labelledby="industry-title">
       <div class="industry-head">
         <h2 id="industry-title">Склад и производство</h2>

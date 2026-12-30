@@ -139,6 +139,8 @@ def accept(s, comments):
             log(s, f"{name} · заявка #{c['id']} отклонена. Проверьте условия и подайте другую.")
     if "mastery" in s and len(s["claimed"]) != before:
         mastery.publish(s)
+    if len(s["claimed"]) != before:
+        rulebook.refresh(s)
 
 
 def resolve(s, now, *, projection=None):
@@ -374,6 +376,7 @@ def resolve(s, now, *, projection=None):
             p["detail"] = "Смена пропущена"
         p["action"] = ""
     s.update(turn=turn+1, opened=now, claimed={}, rejected={})
+    rulebook.refresh(s)
 
 
 def utc(value):
@@ -504,6 +507,7 @@ def board(s):
              "Еда {food} · Древесина {wood} · Энергия {energy}".format(**s["stock"]),
              f'Проект «{PROJECTS[s["built"] % len(PROJECTS)]}» · {s["progress"]}/24', "",
              "| Профессия | Код | Свободно |", "|---|---|---|"]
+    lines[4:4] = rulebook.board(s)
     if "clock" in s:
         due = utc(s["clock"]["next_boundary"])
         lines[2:2] = [f'Плановый расчёт · {due:%d.%m.%Y %H:%M} UTC', ""]
