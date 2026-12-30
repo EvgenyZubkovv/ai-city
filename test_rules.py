@@ -172,6 +172,7 @@ class ClientRulesTest(unittest.TestCase):
     def test_incomplete_or_ambiguous_format_stops_before_reserving_the_move(self):
         layout = self.s["future"]["rules"]["format"]
         for value in (None, {}, "", "/talk T текст", "/city T действие",
+                      layout.replace("/life", "/plan").replace("/plan намерение", "/life выбор"),
                       layout + "\n/city 1 leave", layout + " [ /rules ID]"):
             with self.subTest(value=value):
                 s = deepcopy(self.s)
@@ -215,6 +216,9 @@ class ClientRulesTest(unittest.TestCase):
         self.assertEqual(self.memory["diary"], [self.entry])
 
     def test_update_before_attempt_never_in_preview_or_after_claim(self):
+        # A newer serializer may replace a section. Validation must allow the updater to run.
+        catalog = self.s["future"]["rules"]
+        catalog["format"] = catalog["format"].replace("/life", "/route")
         self.s["rules"]["client"] = "0" * 64
         refresh_id(self.s)
         cfg = dict(CFG, verified_updates=True)
