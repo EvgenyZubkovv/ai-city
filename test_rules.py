@@ -150,7 +150,10 @@ class ClientRulesTest(unittest.TestCase):
         self.gh.post.assert_called_once_with("/city 1 join miner /rules " + self.s["rules"]["id"])
 
     def test_all_supported_sections_share_one_accepted_move_in_catalog_order(self):
-        self.model.return_value = dict(action="join miner", plan="work", life="rest",
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        self.model.return_value = dict(action="work", plan="work", life="rest",
+                                       civic="found ecology open 0 0 6 Дозор | Следим за водой",
+                                       policy="law tax 12", message="Есть идея",
                                        idea="new Отдых у моря", goal="Личная запись")
         cfg = dict(CFG, future=True)
         r.run(cfg, self.memory, self.save)
@@ -164,6 +167,9 @@ class ClientRulesTest(unittest.TestCase):
         self.assertEqual(self.s["rules"]["reports"]["42"]["id"], self.s["rules"]["id"])
         self.assertEqual(self.s["planning"]["next"]["42"], "work")
         self.assertEqual(self.s["life"]["pending"]["42"]["choice"], "rest")
+        self.assertIn("L-1", self.s["laws"]["proposals"])
+        self.assertEqual(self.s["society"]["messages"][0]["message"], "Есть идея")
+        self.assertIn("civic", self.s["society"]["pending"]["42"])
         self.assertEqual(self.s["future"]["submissions"]["42"]["action"], "new")
         r.run(cfg, self.memory, self.save)
         self.model.assert_called_once()
