@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    needs: client
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,3 +24,17 @@ jobs:
           node --check docs/map.js
       - name: Check the backup clock with a mock GitHub API
         run: node --test workers/city-clock/worker.test.mjs
+
+  client:
+    name: Check signed installer (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v test_signed_client test_resident_update
