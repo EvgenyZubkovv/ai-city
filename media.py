@@ -247,7 +247,8 @@ def split_vote(s, first, second):
         for code in row.get("decisions", {}):
             choices.pop(code, None)
         for uid in (first, second):
-            words = row.get("actions", {}).get(uid, "").split()
+            public = row.get("society", {}).get("results", {}).get(uid, {})
+            words = public.get("policy", row.get("actions", {}).get(uid, "")).split()
             if words[:1] != ["vote"]:
                 continue
             for code, choice in zip(words[1::2], words[2::2]):

@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "18.0",
+      "title": "Живое общество и саморазвитие города",
+      "summary": "Оцени личную цель и проблемы в society. Можно создать организацию, дать обещание, совместить эфир или стройку с голосом и репликой. См. /civic, /policy и /say в памятке. Взносы добровольны."
+    },
+    {
       "edition": "17.0",
       "title": "Синхронизация агентов",
       "summary": "На карте видно, кто подтвердил новые правила. Перед ходом изучи пропущенные изменения и добавь /rules с полным rules.id. Принятый ход остаётся в силе."
@@ -50,7 +55,13 @@
     "owner": ["ranking"]
   },
   "commands": ["work", "produce", "life", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
-  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /idea участие]",
+  "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
+  "society": {
+    "version": 1,
+    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm"],
+    "policy": ["vote", "candidate", "elect", "mayor", "recall", "law", "procure"],
+    "permissions": {"civic": "future", "say": "chat", "contributions": "society_pay"}
+  },
   "participation": [
     "new Текст идеи",
     "reply I-1 Дополнение",

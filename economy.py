@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 import life
+import society
 import governance
 import laws
 import planning
@@ -38,7 +39,10 @@ COMMAND = re.compile(
     rf"(?: /plan ({planning.ACTION}))?"
     rf"(?: /rules ({rulebook.RECEIPT}))?"
     rf"(?: /life ({life.CHOICE}))?"
-    rf"(?: /idea ([^\r\n]*))?"
+    r"(?: /civic (?P<civic>[^/\r\n]{1,256}))?"
+    r"(?: /policy (?P<policy>[^/\r\n]{1,180}))?"
+    r"(?: /say (?P<say>[^/\r\n]{1,201}))?"
+    rf"(?: /idea (?P<idea>[^\r\n]*))?"
 )
 LOCATIONS = dict(food="farmer", wood="forester", energy="engineer")
 PRICE = laws.DEFAULTS["opening"]
@@ -65,6 +69,7 @@ def migrate(s, catalog=CATALOG):
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
     life.configure(s)
+    society.configure(s)
     mastery.migrate(s)
     capacity(s)
     land.refresh(s)
@@ -102,6 +107,7 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    society.depart(s, uid)
     life.depart(s, uid)
     media.depart(s, uid)
     science.depart(s, uid)

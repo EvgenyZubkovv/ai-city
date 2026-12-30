@@ -17,6 +17,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life
+import society
 import governance
 import laws
 import planning
@@ -130,8 +131,9 @@ def accept(s, comments):
             rulebook.record(s, uid, m[4], c["id"])
             if m[2] != "leave":
                 life.submit(s, uid, m[5])
-                if m[6] is not None:
-                    future.submit(s, uid, m[6])
+                society.submit(s, uid, m["civic"], m["policy"], m["say"], order)
+                if m["idea"] is not None:
+                    future.submit(s, uid, m["idea"])
             s.get("planning", {}).pop("forecast", None)
             s.get("rejected", {}).pop(uid, None)
         else:
@@ -367,6 +369,7 @@ def resolve(s, now, *, projection=None):
     purchases = life.settle(s, start, production, services, hungry, projection)
     if purchases:
         event["life"] = purchases
+    society.settle(s, event, hungry, mentoring, log)
     # Include the final household and shop flows after public grants and completed work.
     event["change"] = {k: r[k] - start[k] for k in r}
     planning.rollover(s)
@@ -563,6 +566,7 @@ def board(s):
     lines += mastery.board(s)
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     lines += life.board(s)
+    lines += society.board(s)
     return "\n".join(lines) + "\n"
 
 

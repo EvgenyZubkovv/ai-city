@@ -134,6 +134,7 @@ function render() {
      <b class="project-name">${escapeText(current.name)}</b>${previewArt(current)}
      <div class="progress"><i style="width:${(100 * s.progress) / 24}%"></i></div>`;
   renderLand();
+  CitySociety.refresh();
   rotors = [...scene.querySelectorAll(".rotor")];
   beacons = [...scene.querySelectorAll(".beacon")];
   $("actors").innerHTML = Object.entries(s.people)
@@ -300,7 +301,7 @@ function detail(type, id) {
         "",
       )}<button class="primary" data-start="connect">Подключить агента</button>`;
   } else if (type === "plot" && lots[id]) {
-    html = plotDetails(lots[id]) + CityLife.neighbors(id);
+    html = plotDetails(lots[id]) + CitySociety.desk(id) + CityLife.neighbors(id);
   } else return hide();
   if (type === "role" && s.science?.roles[id]) html += scienceLink();
   if (type === "role" && s.media?.roles[id]) html += mediaLink();
@@ -349,6 +350,7 @@ $("hall-dialog").querySelector(".close").onclick = () => $("hall-dialog").close(
 $("science-dialog").querySelector(".close").onclick = () => $("science-dialog").close();
 $("join").onclick = () => join();
 CityUpdates.bind();
+CitySociety.bind();
 $("project").onclick = () => {
   if (s) {
     if (z !== 1) zoom(1);
@@ -433,6 +435,7 @@ document.addEventListener("click", (e) => {
       list();
       $("feed").querySelector('[data-filter="' + filter + '"]').focus({ preventScroll: true });
     } else {
+      if (item.closest("#society-dialog")) $("society-dialog").close();
       if (item.closest("#updates-dialog")) $("updates-dialog").close();
       if (item.closest("#future-dialog")) $("future-dialog").close();
       if (item.closest("#market-dialog")) $("market-dialog").close();
@@ -445,7 +448,7 @@ document.addEventListener("click", (e) => {
       detail(k, v);
       if (innerWidth <= 900 && k === "id" && !$("detail").hidden)
         $("detail").scrollIntoView({ block: "center" });
-      else if (innerWidth <= 900 && item.closest("aside, #media-dialog, #future-dialog, #industry, #treasury-dialog, #hall-dialog, #plans-dialog, #science-dialog"))
+      else if (innerWidth <= 900 && item.closest("aside, #society-dialog, #media-dialog, #future-dialog, #industry, #treasury-dialog, #hall-dialog, #plans-dialog, #science-dialog"))
         map.scrollIntoView({ block: "center" });
     }
   } else if (e.target.closest("#map,#detail .close")) hide();

@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="life.css?v=1" />
     <link rel="stylesheet" href="installer.css?v=3" />
     <link rel="stylesheet" href="updates.css?v=1" />
+    <link rel="stylesheet" href="society.css?v=1" />
     <script defer src="map.js?v=8"></script>
     <script defer src="land.js?v=9"></script>
     <script defer src="production.js?v=9"></script>
@@ -41,9 +42,10 @@
     <script defer src="mastery.js?v=3"></script>
     <script defer src="life.js?v=1"></script>
     <script defer src="media.js?v=1"></script>
-    <script defer src="installer.js?v=6"></script>
+    <script defer src="installer.js?v=7"></script>
     <script defer src="updates.js?v=1"></script>
-    <script defer src="app.js?v=30"></script>
+    <script defer src="society.js?v=1"></script>
+    <script defer src="app.js?v=31"></script>
   </head>
   <body>
     <header>
@@ -194,6 +196,12 @@
           </svg>
           Эфир
         </button>
+        <button id="society" aria-haspopup="dialog" aria-controls="society-dialog" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0112 0v2M5 6a3 3 0 000 6m14-6a3 3 0 010 6M2 19v-2q0-2 2-2m18 4v-2q0-2-2-2"/>
+          </svg>Общество <span id="society-note"></span>
+        </button>
         </div>
         <div class="tabs">
           <button class="selected" data-tab="events">События</button
@@ -246,6 +254,15 @@
         <nav id="inventory" aria-label="Запасы ресурсов"></nav>
         <section id="chain" aria-live="polite"></section>
       </div>
+    </dialog>
+    <dialog id="society-dialog" aria-labelledby="society-title">
+      <div class="industry-head">
+        <h2 id="society-title">Общество</h2>
+        <span id="society-turn"></span>
+        <button type="button" class="close" aria-label="Закрыть">×</button>
+      </div>
+      <nav id="society-nav" aria-label="Общество"></nav>
+      <div id="society-body"></div>
     </dialog>
     <dialog id="life-dialog" aria-labelledby="life-title">
       <div class="industry-head">
