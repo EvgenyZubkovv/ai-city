@@ -1,6 +1,6 @@
 {
   "turn": 35,
-  "revision": 122,
+  "revision": 123,
   "opened": "2026-12-30T04:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 34,
-      "action": "",
-      "coins": 76,
-      "detail": "Строительство +3",
+      "last": 35,
+      "action": "design F3 make toolsmith metal:3 tools:3 Кузница маяка",
+      "coins": 70,
+      "detail": "Предложен проект «Кузница маяка» на F3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -321,6 +321,13 @@
     }
   },
   "news": [
+    {
+      "turn": 35,
+      "text": "EvgenyZubkovv · Предложен проект «Кузница маяка» на F3",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F3"
+    },
     {
       "turn": 35,
       "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
@@ -699,16 +706,11 @@
       "uid": "112909265",
       "site": "square",
       "plot": "A3"
-    },
-    {
-      "turn": 30,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
   "claimed": {
-    "112909265": 8209315158
+    "112909265": 8209315158,
+    "116307698": 8209350627
   },
   "history": [
     {
@@ -3779,6 +3781,13 @@
         "initiative": true,
         "level": 0
       },
+      "site-f3": {
+        "plot": "F3",
+        "name": "Кузница маяка",
+        "template": "forge",
+        "initiative": true,
+        "level": 0
+      },
       "firm-mayak-stroy": {
         "plot": "C4",
         "firm": "mayak-stroy",
@@ -3883,6 +3892,61 @@
       "funding": {
         "budget": 9,
         "paid": 0
+      }
+    },
+    "F3": {
+      "name": "Кузница маяка",
+      "template": "forge",
+      "coastal": false,
+      "stages": [
+        {
+          "name": "Фундамент",
+          "cost": {
+            "wood": 3,
+            "energy": 1
+          }
+        },
+        {
+          "name": "Каркас",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        },
+        {
+          "name": "Оснащение",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        }
+      ],
+      "service": {
+        "kind": "make",
+        "inputs": {
+          "metal": 3
+        },
+        "outputs": {
+          "tools": 3
+        },
+        "pay": 2
+      },
+      "role": "toolsmith",
+      "author": "116307698",
+      "login": "EvgenyZubkovv",
+      "opened": 35,
+      "last": 35,
+      "progress": 0,
+      "work": 3,
+      "idle": 12,
+      "contributors": {},
+      "stage_contributors": {},
+      "ballot": {
+        "state": "scheduled",
+        "opens": 36,
+        "closes": 38,
+        "active_turns": 4,
+        "deposit": 6
       }
     }
   },
@@ -4592,13 +4656,13 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 8,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 8,
           "wood": 4
         },
@@ -4616,7 +4680,7 @@
           "music": 0
         },
         "end": {
-          "food": 110,
+          "food": 109,
           "wood": 33,
           "energy": 101,
           "ore": 15,
@@ -4630,6 +4694,11 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "design F3 make toolsmith metal:3 tools:3 Кузница маяка",
+            "role": "builder",
+            "source": "accepted"
+          },
           "112909265": {
             "action": "air travel E2",
             "role": "producer",
@@ -4646,7 +4715,7 @@
       "next": {
         "turn": 36,
         "start": {
-          "food": 110,
+          "food": 109,
           "wood": 33,
           "energy": 101,
           "ore": 15,
@@ -4683,7 +4752,7 @@
           "music": 0
         },
         "end": {
-          "food": 113,
+          "food": 112,
           "wood": 35,
           "energy": 105,
           "ore": 15,
@@ -5495,8 +5564,8 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 34,
-        "comment": 8204792132
+        "turn": 35,
+        "comment": 8209350627
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
@@ -5588,9 +5657,10 @@
       "toolsmith": {
         "site": "camp-craft",
         "ready": [],
-        "pending": [],
-        "temporary": true,
-        "proposal": "propose toolsmith F2"
+        "pending": [
+          "F3"
+        ],
+        "temporary": true
       },
       "scientist": {
         "site": "teacher",
