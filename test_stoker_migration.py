@@ -3,9 +3,11 @@ from copy import deepcopy
 import unittest
 
 import city
+import construction
 import economy
 import land
 import production
+import workplaces
 from test_city import post
 
 NOW = "2026-01-01T10:00:00Z"
@@ -78,6 +80,29 @@ class StokerMigrationTests(unittest.TestCase):
         self.assertNotEqual(s["builtins"]["stoker"], "stoker")
         self.assertEqual(s["recipes"]["stoker"], template)
         self.assertEqual(s["creators"]["stoker"], "1")
+
+    def test_builtin_stoker_moves_from_the_camp_to_a_completed_boiler(self):
+        s = city.new_city()
+        code = s["builtins"]["stoker"]
+        s["people"]["1"] = city.person("Stoker", code, local=False, level=2, staff=True)
+        workplaces.publish(s)
+        self.assertEqual(s["workplaces"]["roles"][code]["site"], "camp-industry")
+        self.assertEqual(s["workplaces"]["roles"][code]["proposal"], "propose stoker F2")
+        self.assertEqual(s["workplaces"]["assignments"]["1"], "camp-industry")
+        plan = construction.design(code, "Котельная")
+        plan.update(name="Котельная", role=code, author="2", login="Author",
+                    opened=1, last=1, progress=9, work=3, idle=12,
+                    contributors={}, stage_contributors={}, completed=1)
+        s["initiatives"]["F2"] = plan
+        land.refresh(s)
+        workplaces.publish(s)
+        info = s["workplaces"]["roles"][code]
+        self.assertEqual(info["site"], "site-f2")
+        self.assertEqual(info["ready"], ["F2"])
+        self.assertFalse(info["temporary"])
+        self.assertEqual(s["workplaces"]["assignments"]["1"], "site-f2")
+        self.assertEqual(workplaces.address(s, "site-f2"), "Котельная · F2")
+        self.assertTrue(any("Котельная · F2" in line for line in workplaces.board(s)))
 
     def test_plain_city_uses_the_normal_code_and_sync_is_stable(self):
         s = city.new_city()

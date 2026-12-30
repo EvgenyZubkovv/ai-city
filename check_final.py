@@ -61,6 +61,8 @@ def showcase_state(winter=True):
     if winter:
         s = winter_state(11, True, active=True)
         s["stock"].update(energy=0, wood=0, food=12)
+        s["clock"] = dict(period_hours=4, last_boundary="2026-12-31T08:00:00Z",
+                          next_boundary="2026-12-31T12:00:00Z")
     else:
         s = city.new_city()
         s["turn"] = 45
