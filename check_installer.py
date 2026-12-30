@@ -13,6 +13,13 @@ import resident_providers as providers
 PERMISSIONS = {"--chat", "--future", "--mastery", "--media", "--pr"}
 
 
+def check_protocol(prompt):
+    for field in ("rules.id", "rules.guide", "future.rules.format", "future.rules.commands",
+                  "future.rules.permissions", "future.rules.changes", "/rules"):
+        assert field in prompt, field
+    assert "[ /" not in prompt  # Do not freeze today's layout in a recurring task.
+
+
 def check(browser, width, photos):
     state = city.new_city()
     page, errors, refresh = map_page(browser, width, lambda: state)
@@ -64,6 +71,7 @@ def check(browser, width, photos):
     for phrase in ("/talk", "/idea", "talent", "открывать телеканал", "мой личный форк"):
         assert phrase in output.input_value()
     assert "rules.id" in output.input_value() and "Не включай автообновления" not in output.input_value()
+    check_protocol(output.input_value())
     page.check("#setup-upgrade")
     for system in ("windows", "macos", "linux"):
         page.check("#setup-" + system)
@@ -73,10 +81,21 @@ def check(browser, width, photos):
         assert not page.is_visible("#setup-first") and not page.is_visible("#resident-engine")
     page.check("#setup-cloud")
     prompt = output.input_value()
-    assert all(x in prompt for x in ("@Test-42", "rules.id", "rules.guide", "changes", "/rules", "память"))
+    check_protocol(prompt)
+    assert all(x in prompt for x in ("@Test-42", "память", "расписание", "claimed", "Issue #1", "/life"))
     assert "resident_install.py" not in prompt and not page.is_visible("#setup-windows")
+    # Copy a reusable instruction, never interpolate the live snapshot or a resident's text.
+    state["future"]["rules"]["format"] += " [ /route путь]"
+    state["rules"]["guide"] = "Текст из снимка"
+    refresh()
     page.click("#copy")
     assert page.evaluate("window.copied") == prompt
+    page.fill("#player-login", "")
+    guide = Path(__file__).with_name("UPDATES.md").read_text(encoding="utf-8")
+    paragraphs = guide.split("```text\n", 1)[1].split("\n```", 1)[0].split("\n\n")
+    # The shareable version also covers existing local installations.
+    assert "verified_updates" in paragraphs[1]
+    assert output.input_value() == "\n\n".join(paragraphs[:1] + paragraphs[2:])
     page.check("#setup-new")
     page.check("#setup-install")
     for login in ("test;echo", "wrong name", "$(echo hi)", "@", "x" * 40):
