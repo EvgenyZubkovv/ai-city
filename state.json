@@ -1,6 +1,6 @@
 {
   "turn": 39,
-  "revision": 140,
+  "revision": 141,
   "opened": "2026-12-30T20:00:50Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 38,
-      "action": "",
+      "last": 39,
+      "action": "build F3",
       "coins": 78,
-      "detail": "F4 · Оснащение +3 · открыт объект «Горная плавильня», +1 место · Металлург",
+      "detail": "Заявка на стройку F3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -323,6 +323,13 @@
     }
   },
   "news": [
+    {
+      "turn": 39,
+      "text": "EvgenyZubkovv · Заявка на стройку F3",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F3"
+    },
     {
       "turn": 39,
       "text": "Igaresha · Заявка на эфир · Новости · Продюсер",
@@ -700,16 +707,11 @@
       "text": "Тим · строительство +3",
       "uid": "n4",
       "site": "builder"
-    },
-    {
-      "turn": 34,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
     }
   ],
   "claimed": {
-    "112909265": 8233030747
+    "112909265": 8233030747,
+    "116307698": 8233808655
   },
   "history": [
     {
@@ -4966,7 +4968,8 @@
       "112909265": "air news"
     },
     "next": {
-      "112909265": "air travel F4"
+      "112909265": "air travel F4",
+      "116307698": "build F3"
     },
     "forecast": {
       "current": {
@@ -4985,15 +4988,23 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 7,
-          "wood": 4
+          "food": 10,
+          "energy": 8,
+          "wood": 7
         },
-        "projects": {},
+        "projects": {
+          "F3": {
+            "work": 3,
+            "spent": {
+              "wood": 3,
+              "energy": 1
+            }
+          }
+        },
         "used": {
-          "food": 9,
-          "energy": 7,
-          "wood": 4
+          "food": 10,
+          "energy": 8,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -5009,9 +5020,9 @@
           "music": 0
         },
         "end": {
-          "food": 117,
-          "wood": 35,
-          "energy": 111,
+          "food": 116,
+          "wood": 32,
+          "energy": 110,
           "ore": 18,
           "quartz": 12,
           "silicon": 0,
@@ -5023,6 +5034,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "build F3",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
           "112909265": {
             "action": "air news",
             "role": "producer",
@@ -5037,15 +5057,19 @@
           "112909265": {
             "paid": 0,
             "choice": "rest"
+          },
+          "116307698": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
       "next": {
         "turn": 40,
         "start": {
-          "food": 117,
-          "wood": 35,
-          "energy": 111,
+          "food": 116,
+          "wood": 32,
+          "energy": 110,
           "ore": 18,
           "quartz": 12,
           "silicon": 0,
@@ -5056,15 +5080,23 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 8,
-          "wood": 4
+          "food": 10,
+          "energy": 10,
+          "wood": 6
         },
-        "projects": {},
+        "projects": {
+          "F3": {
+            "work": 3,
+            "spent": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        },
         "used": {
-          "food": 9,
-          "energy": 8,
-          "wood": 4
+          "food": 10,
+          "energy": 10,
+          "wood": 6
         },
         "made": {
           "food": 6,
@@ -5080,9 +5112,9 @@
           "music": 0
         },
         "end": {
-          "food": 114,
-          "wood": 37,
-          "energy": 115,
+          "food": 112,
+          "wood": 32,
+          "energy": 112,
           "ore": 18,
           "quartz": 12,
           "silicon": 0,
@@ -5100,6 +5132,15 @@
             "source": "plan",
             "inputs": {
               "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "build F3",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 2,
+              "energy": 2
             }
           }
         }
@@ -6092,8 +6133,8 @@
     "reports": {
       "116307698": {
         "id": "18.1-2e0fa08b016f8632",
-        "turn": 38,
-        "comment": 8226653547
+        "turn": 39,
+        "comment": 8233808655
       },
       "112909265": {
         "id": "18.1-2e0fa08b016f8632",
@@ -6776,6 +6817,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 68
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 78
       }
     },
     "next_id": 1,
