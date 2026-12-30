@@ -1,6 +1,6 @@
 {
   "turn": 37,
-  "revision": 131,
+  "revision": 132,
   "opened": "2026-12-30T12:00:49Z",
   "jobs": {
     "farmer": "Фермер",
@@ -266,10 +266,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 36,
-      "action": "",
+      "last": 37,
+      "action": "air travel A2",
       "coins": 63,
-      "detail": "Путешествия · C2 · Крытый рынок · рейтинг 75 · доход 3",
+      "detail": "Заявка на эфир · Путешествия",
       "firm": "budni",
       "skills": [
         "baker",
@@ -322,6 +322,13 @@
     }
   },
   "news": [
+    {
+      "turn": 37,
+      "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 36,
       "text": "Будни Ганзольки · Путешествия · C2 · Крытый рынок · рейтинг 75 · доход 3",
@@ -697,15 +704,11 @@
       "text": "Ася · практика и стипендии для учеников",
       "uid": "n5",
       "site": "teacher"
-    },
-    {
-      "turn": 32,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8220187232
+  },
   "history": [
     {
       "turn": 9,
@@ -4774,7 +4777,9 @@
       "112909265": "air travel A2",
       "116307698": "build F4"
     },
-    "next": {},
+    "next": {
+      "112909265": "air travel B4"
+    },
     "forecast": {
       "current": {
         "turn": 37,
@@ -4841,7 +4846,7 @@
           "112909265": {
             "action": "air travel A2",
             "role": "producer",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "energy": 1
             }
@@ -4854,6 +4859,12 @@
               "wood": 2,
               "energy": 2
             }
+          }
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
@@ -4873,14 +4884,14 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 8,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 8,
           "wood": 4
         },
         "made": {
@@ -4897,9 +4908,9 @@
           "music": 0
         },
         "end": {
-          "food": 117,
+          "food": 116,
           "wood": 34,
-          "energy": 112,
+          "energy": 110,
           "ore": 15,
           "quartz": 10,
           "silicon": 0,
@@ -4910,7 +4921,16 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "air travel B4",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -5807,7 +5827,15 @@
     },
     "ads": {},
     "invitations": {},
-    "bookings": {},
+    "bookings": {
+      "budni": {
+        "uid": "112909265",
+        "kind": "travel",
+        "args": [
+          "A2"
+        ]
+      }
+    },
     "approval": {}
   },
   "rules": {
@@ -5822,9 +5850,9 @@
         "comment": 8214381296
       },
       "112909265": {
-        "id": "16.0-6d569fd7b5e3eafa",
-        "turn": 36,
-        "comment": 8214360359
+        "id": "18.0-8c1458f91efd3beb",
+        "turn": 37,
+        "comment": 8220187232
       },
       "36154190": {
         "id": "14.0-727a5c2b97a14cf5",
@@ -5842,7 +5870,7 @@
           "misses": 0
         },
         "112909265": {
-          "status": "waiting",
+          "status": "current",
           "misses": 0
         },
         "36154190": {
@@ -6491,7 +6519,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 63
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 0,
