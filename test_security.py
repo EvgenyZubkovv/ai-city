@@ -84,6 +84,25 @@ class WorldTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 guard.authorize("close", tip, self.s, [[comment]], flag, NOW)
 
+    def test_reject_bad_orders_contracts_votes_and_progress(self):
+        for corruption in ("order", "contract", "ballot", "site", "xp"):
+            s = deepcopy(self.s)
+            if corruption == "order":
+                s["market"]["orders"]["1"] = dict(remaining=3, price=1, quantity=2, opens=2, closes=3,
+                                                     resource="food")
+            elif corruption == "contract":
+                s["media"]["channels"]["demo"] = {}
+                s["firms"]["firm"] = dict(owner="1")
+                s["media"]["ads"]["demo"] = dict(price=2, paid=3, opens=2, expires=3, firm="firm")
+            elif corruption == "ballot":
+                s["future"]["ideas"]["I-1"] = dict(ballot=dict(state="open", electorate=["1"], votes={"2":"yes"}))
+            elif corruption == "site":
+                s["initiatives"]["F1"] = dict(progress=5, work=2, stages=[{}, {}])
+            else:
+                s["people"]["1"]["xp"] = -1
+            with self.subTest(case=corruption), self.assertRaises(ValueError):
+                guard.validate(s)
+
     def test_offline_archive_missing_intermediate_recovery_and_corruption(self):
         repo, folder = self.home/"fixture", self.home/"vault"
         repo.mkdir()

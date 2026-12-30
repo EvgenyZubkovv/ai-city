@@ -60,7 +60,7 @@ def validate(s):
                     and comment not in seen, "Invalid or duplicate move receipt")
             seen.add(comment)
     for uid, person in s["people"].items():
-        natural(person["coins"], person["level"], person["last"])
+        natural(person["coins"], person["level"], person["last"], person.get("xp", 0))
         require(person["last"] <= turn and (person["local"] or
                 (re.fullmatch(r"[1-9][0-9]{0,19}", uid) and bool(person["action"]) == (uid in s["claimed"]))),
                 "Inconsistent resident or action")
@@ -68,7 +68,21 @@ def validate(s):
         require(pending.keys() <= s["claimed"].keys(), "Orphan pending action")
     t, laws, orders = s["treasury"], s["laws"], s["market"]["orders"]
     for row in orders.values():
-        natural(row["remaining"], row["price"])
+        natural(row["remaining"], row["price"], row["quantity"], row["opens"], row["closes"])
+        require(0 < row["remaining"] <= row["quantity"] and row["price"]
+                and row["opens"] <= row["closes"] and row["resource"] in s["resources"], "Invalid order")
+    for site in s["initiatives"].values():
+        natural(site["progress"], site["work"])
+        require(site["work"] and site["progress"] <= site["work"] * len(site["stages"]), "Invalid building progress")
+        if "funding" in site:
+            funding = site["funding"]
+            natural(funding["budget"], funding["paid"])
+            require(funding["paid"] <= funding["budget"], "Building over budget")
+    for channel, ad in s["media"]["ads"].items():
+        natural(ad["opens"], ad["expires"], ad["price"], ad.get("paid", 0))
+        require(channel in s["media"]["channels"] and ad["firm"] in s["firms"]
+                and ad["opens"] <= ad["expires"] and ad.get("paid", ad["price"]) == ad["price"]
+                and 0 < ad["price"] <= 3, "Invalid media contract")
     for firm in s["firms"].values():
         require(firm["owner"] in s["people"], "Orphan firm")
     holds = [p["funding"]["budget"] - p["funding"]["paid"] for p in s["initiatives"].values()
@@ -80,10 +94,13 @@ def validate(s):
     natural(*holds, *(t[k] for k in ("taxes", "fees", "spent", "available", "reserved")))
     require(t["reserved"] == sum(holds) and t["taxes"]+t["fees"] == t["spent"]+sum(holds)+t["available"],
             "Treasury reconciliation failed")
-    for obj in [*s["initiatives"].values(), *laws["proposals"].values(), *s["science"]["projects"].values()]:
+    for obj in [*s["initiatives"].values(), *laws["proposals"].values(), *s["science"]["projects"].values(),
+                *s["future"]["ideas"].values()]:
         if obj.get("ballot", {}).get("state") == "open":
             vote = obj["ballot"]
-            require(vote["votes"].keys() <= set(vote["electorate"]), "Invalid electorate")
+            require(vote["votes"].keys() <= set(vote["electorate"])
+                    and len(vote["electorate"]) == len(set(vote["electorate"]))
+                    and set(vote["votes"].values()) <= {"yes", "no"}, "Invalid electorate")
     for group in s.get("society", {}).get("groups", {}).values():
         natural(*(group[k] for k in ("balance", "income", "costs", "payroll", "grants")))
         require(group["balance"] == group["income"]-group["costs"]-group["payroll"]-group["grants"]

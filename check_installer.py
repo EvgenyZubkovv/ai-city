@@ -28,7 +28,12 @@ def check(browser, width, photos):
     page.click("#join")
     page.check("#setup-windows")
     output = page.locator("#setup-text")
-    assert page.locator("#modal input[type=checkbox]").count() == 1
+    page.wait_for_function("() => !document.getElementById('copy').disabled")
+    assert page.locator("#modal input[type=checkbox]").count() == 2
+    assert "--auto-update" not in output.input_value() and not page.is_checked("#setup-auto")
+    page.check("#setup-auto")
+    assert "--auto-update" in output.input_value()
+    page.uncheck("#setup-auto")
     assert page.is_checked("#setup-first")
     assert page.locator(".setup-actions li").count() == 5
     assert "Дополнительные разрешения" not in page.inner_text("#modal")
@@ -46,10 +51,10 @@ def check(browser, width, photos):
             assert "\n" not in line and "--engine " + engine + " --login Test-42" in line
             assert PERMISSIONS.issubset(line.split()) and "--check" not in line
             assert ("ai-city-api" in line) == (engine in providers.CLOUD)
+            assert "--pin " + "a"*40 in line and "master" not in line.split() and "clone" not in line
             if system != "windows":
                 tokens = shlex.split(line)
-                assert tokens[1:4] == ["-I", "-B", "-c"]
-                compile(tokens[4], "<launcher>", "exec")
+                assert tokens[1:4] == ["-I", "-B", "$HOME/.ai-city-trust/client_trust.py"]
             assert ("PowerShell" in page.inner_text("#setup-terminal")) == (system == "windows")
     page.select_option("#resident-engine", "codex")
     page.uncheck("#setup-first")
@@ -67,7 +72,7 @@ def check(browser, width, photos):
     page.check("#setup-prompt")
     assert "--engine codex" in output.input_value() and PERMISSIONS.issubset(output.input_value().split())
     assert "--no-first" in output.input_value()
-    assert "resident_install.py" in output.input_value()
+    assert "client_trust.py" in output.input_value() and "resident_install.py" not in output.input_value()
     for phrase in ("/talk", "/idea", "talent", "открывать телеканал", "мой личный форк"):
         assert phrase in output.input_value()
     assert "rules.id" in output.input_value() and "Не включай автообновления" not in output.input_value()
@@ -107,6 +112,12 @@ def check(browser, width, photos):
     page.click("#copy")
     assert output.evaluate("el => el.selectionEnd - el.selectionStart === el.value.length")
     page.keyboard.press("Escape")
+    page.route("**/releases/tags/city-client", lambda route: route.fulfill(status=404, body=""))
+    page.click("#join")
+    page.wait_for_function("() => document.getElementById('setup-sha').textContent.includes('недоступен')")
+    assert page.is_disabled("#copy") and not output.input_value()
+    page.check("#setup-cloud")
+    assert "rules.id" in output.input_value() and not page.is_disabled("#copy")
     assert not errors, errors
     page.close()
 

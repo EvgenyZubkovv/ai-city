@@ -5,9 +5,13 @@ permissions:
 jobs:
   verify:
     needs: client
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Require all installer platforms
+        if: needs.client.result != 'success'
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -19,6 +23,7 @@ jobs:
         run: python3 -m unittest -v
       - name: Check client scripts
         run: |
+          node --check docs/installer.js
           node --check docs/app.js
           node --check docs/updates.js
           node --check docs/map.js
@@ -37,4 +42,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - run: python3 -B -m unittest -v test_signed_client test_resident_update
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest -v test_signed_client test_resident_update
