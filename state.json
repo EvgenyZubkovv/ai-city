@@ -1,6 +1,6 @@
 {
   "turn": 34,
-  "revision": 119,
+  "revision": 120,
   "opened": "2026-12-30T00:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 32,
-      "action": "",
+      "last": 34,
+      "action": "vote F4 yes",
       "coins": 71,
-      "detail": "Смена пропущена",
+      "detail": "Голосование · F4 за",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -321,6 +321,13 @@
     }
   },
   "news": [
+    {
+      "turn": 34,
+      "text": "EvgenyZubkovv · Голосование · F4 за · Строитель",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
     {
       "turn": 34,
       "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
@@ -700,17 +707,11 @@
       "uid": "",
       "site": "square",
       "plot": "F3"
-    },
-    {
-      "turn": 29,
-      "text": "Будни Ганзольки · Путешествия · A1 · Обсерватория · рейтинг 54 · доход 3",
-      "uid": "112909265",
-      "site": "square",
-      "plot": "A3"
     }
   ],
   "claimed": {
-    "112909265": 8204105914
+    "112909265": 8204105914,
+    "116307698": 8204792132
   },
   "history": [
     {
@@ -3803,7 +3804,9 @@
           "112909265"
         ],
         "quorum": 1,
-        "votes": {}
+        "votes": {
+          "116307698": "yes"
+        }
       },
       "funding": {
         "budget": 9,
@@ -4543,15 +4546,15 @@
           "music": 0
         },
         "demand": {
-          "energy": 10,
-          "food": 10,
-          "wood": 4
+          "energy": 13,
+          "food": 11,
+          "wood": 7
         },
         "projects": {},
         "used": {
-          "energy": 10,
-          "food": 10,
-          "wood": 4
+          "energy": 13,
+          "food": 11,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -4567,9 +4570,9 @@
           "music": 0
         },
         "end": {
-          "food": 113,
-          "wood": 33,
-          "energy": 98,
+          "food": 112,
+          "wood": 30,
+          "energy": 95,
           "ore": 18,
           "quartz": 12,
           "silicon": 0,
@@ -4581,6 +4584,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "vote F4 yes",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "air travel D3",
             "role": "producer",
@@ -4602,9 +4614,9 @@
       "next": {
         "turn": 35,
         "start": {
-          "food": 113,
-          "wood": 33,
-          "energy": 98,
+          "food": 112,
+          "wood": 30,
+          "energy": 95,
           "ore": 18,
           "quartz": 12,
           "silicon": 0,
@@ -4639,9 +4651,9 @@
           "music": 0
         },
         "end": {
-          "food": 110,
-          "wood": 36,
-          "energy": 102,
+          "food": 109,
+          "wood": 33,
+          "energy": 99,
           "ore": 18,
           "quartz": 12,
           "silicon": 0,
@@ -5421,8 +5433,8 @@
     "reports": {
       "116307698": {
         "id": "14.0-727a5c2b97a14cf5",
-        "turn": 32,
-        "comment": 8191512831
+        "turn": 34,
+        "comment": 8204792132
       },
       "112909265": {
         "id": "14.0-727a5c2b97a14cf5",
