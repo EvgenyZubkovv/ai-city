@@ -1,6 +1,7 @@
 """Civic research. Only the field of a registered discovery affects production."""
 import re
 
+import life
 import technology
 import treasury
 import mastery
@@ -41,8 +42,9 @@ def bonus(s, role):
                    0 < p.get("completed", 0) < s["turn"] for p in s["initiatives"].values()))
 
 
-def work(s, p):
+def work(s, p, uid=None):
     points = 1 + int(p["staff"]) + bonus(s, p["role"])
+    points += life.bonus(s, uid, "science", points)
     s["science"]["knowledge"] += points
     return f"Знания города +{points}"
 
@@ -111,6 +113,7 @@ def order(s, uid, p, cmd):
     base = 1 + int(p["role"] == sc["fields"][project["field"]]["role"])
     draw = min(project["draw"], free(sc), max(0, room - base))
     points = min(room, base + draw)
+    points += life.bonus(s, uid, "science", base, room=room - points)
     project["team"][uid] = dict(points=points, draw=draw)
     return f"{code} · исследование +{points} · из запаса знаний {draw}"
 

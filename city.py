@@ -16,6 +16,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
             engineer="Энергетик", builder="Строитель", teacher="Преподаватель")
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import life
 import governance
 import laws
 import planning
@@ -127,8 +128,10 @@ def accept(s, comments):
         if process(s, uid, name, m[2], m[3]):
             s["claimed"][uid] = c["id"]
             rulebook.record(s, uid, m[4], c["id"])
-            if m[5] is not None and m[2] != "leave":
-                future.submit(s, uid, m[5])
+            if m[2] != "leave":
+                life.submit(s, uid, m[5])
+                if m[6] is not None:
+                    future.submit(s, uid, m[6])
             s.get("planning", {}).pop("forecast", None)
             s.get("rejected", {}).pop(uid, None)
         else:
@@ -151,6 +154,8 @@ def resolve(s, now, *, projection=None):
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     def on_duty(p):
+        if p["action"].startswith("produce "):
+            return False
         return p["action"] != "close" and not p["action"].startswith(
             PROJECT_ACTIONS + ("talent ", "air ", "ad ", "guest ", "statement "))
 
@@ -174,7 +179,8 @@ def resolve(s, now, *, projection=None):
             p["coins"] += int(mentoring)
             site = "teacher"
             if not p["local"]:
-                mastery.note(s, uid, "lesson", 1, active=True)
+                library = "shelf" in (life.profile(s, uid) or {}).get("furniture", [])
+                mastery.note(s, uid, "lesson", 1 + int(library), active=True)
             mentor = mentors.get(uid)
             if graduated:
                 mastery.award_diploma(s, uid, role, (mentor,) if mentor else ())
@@ -192,7 +198,7 @@ def resolve(s, now, *, projection=None):
             p["coins"] += 1
             mastery.note(s, uid, "work", 1)
         elif role in s["science"]["roles"]:
-            text = science.work(s, p)
+            text = science.work(s, p, uid)
             worked[uid] = True
             site = location(s, role, uid)
             pay(s, p, uid)
@@ -208,6 +214,7 @@ def resolve(s, now, *, projection=None):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
+                amount += life.bonus(s, uid, "output", amount)
                 amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
                 record_delivery(s, p, {key: amount})
@@ -226,8 +233,14 @@ def resolve(s, now, *, projection=None):
     available = r.copy()
     production = {}
     for uid, p in makers:
-        success, text = make(s, p, available, production, mastery.output_bonus(p))
+        outputs = flows(s["recipes"][p["role"]])[1]
+        first = next(iter(outputs))
+        units = outputs[first] if p["staff"] else max(1, outputs[first] // 2)
+        effect = "ore" if first == "ore" else "output"
+        extra = life.bonus(s, uid, effect, units, apply=False)
+        success, text = make(s, p, available, production, mastery.output_bonus(p) + extra)
         if success:
+            life.bonus(s, uid, effect, units)
             mastery.bonus(p, "hands", apply=True)
             pay(s, p, uid)
             inputs, outputs = flows(s["recipes"][p["role"]])
@@ -272,6 +285,7 @@ def resolve(s, now, *, projection=None):
                 r[key] -= 1
                 spent[key] = spent.get(key, 0) + 1
             bonus = mastery.bonus(p, "back", apply=True)
+            bonus += life.bonus(s, uid, "build", cost)
             s["progress"] += cost + bonus
             pay(s, p, uid)
             mastery.note(s, uid, "construction", cost + bonus, active=True)
@@ -316,8 +330,7 @@ def resolve(s, now, *, projection=None):
     capacity(s)
     refresh(s)
     event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
-                 production=production, equipment=spent,
-                 change={k: r[k] - start[k] for k in r})
+                 production=production, equipment=spent)
     s["history"].append(event)
     if broadcast:
         event["media"] = broadcast
@@ -349,6 +362,11 @@ def resolve(s, now, *, projection=None):
     experience = mastery.finish(s, turn, actions)
     if experience:
         event["mastery"] = experience
+    purchases = life.settle(s, start, production, services, hungry, projection)
+    if purchases:
+        event["life"] = purchases
+    # Include the final household and shop flows after public grants and completed work.
+    event["change"] = {k: r[k] - start[k] for k in r}
     planning.rollover(s)
     del s["history"][:-28]
     for p in people.values():
@@ -540,6 +558,7 @@ def board(s):
                      f'{p["firm"] or "—"} | {place} | {p["action"] or "—"} |')
     lines += mastery.board(s)
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
+    lines += life.board(s)
     return "\n".join(lines) + "\n"
 
 

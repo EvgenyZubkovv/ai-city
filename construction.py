@@ -2,6 +2,7 @@
 from copy import deepcopy
 import re
 
+import life
 import facilities
 import treasury
 import land
@@ -177,6 +178,7 @@ def resolve(s, crews, hungry, production, log, *, projection=None):
             base_points = min(contribution(p), work - partial)
             room = work - partial - base_points
             bonus = min(mastery.bonus(p, "back", apply=True), room) if room else 0
+            bonus += life.bonus(s, uid, "build", base_points, room=room - bonus)
             points = base_points + bonus
             p["coins"] += base_points
             project["progress"] += points

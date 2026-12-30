@@ -120,6 +120,7 @@ function render() {
   renderScience();
   renderFuture();
   renderMedia();
+  CityLife.refresh();
   $("ranking").hidden = s.mastery?.version !== 1;
   if ($("ranking").hidden && tab === "ranking") selectTab("people");
   const people = Object.values(s.people),
@@ -140,10 +141,11 @@ function render() {
         `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
     )
     .join("");
+  CityLife.dress();
   const arrivals = new Map();
   actors = [...document.querySelectorAll(".citizen")].map((e, i) => {
     const p = s.people[e.dataset.id],
-      dest = target(p);
+      dest = CityLife.destination(e, p, target(p));
     // The north/south streets pass behind city hall. Walk the ring there.
     const end = {teacher: "engineer", fisher: "builder"}[dest] || "square";
     let [x, y] = entrance(plotFor(dest));
@@ -163,7 +165,8 @@ function render() {
     return {
       e,
       i,
-      route: [...at(start), ...at(finish)],
+      // Boats stay in the southern channel. Never interpolate over buildings.
+      route: e.sea ? [272, 629, 649, 681] : [...at(start), ...at(finish)],
       active: p.local || !!p.action,
     };
   });
@@ -277,7 +280,7 @@ function detail(type, id) {
   let html = "";
   highlightPlot(type === "plot" ? id : null);
   if (type === "id" && p) {
-    html = residentProfile(id, p);
+    html = residentProfile(id, p) + CityLife.link(id);
   } else if (type === "site") {
     html = campDetails(id);
   } else if (type === "firm" && s.firms?.[id]) {
@@ -298,7 +301,7 @@ function detail(type, id) {
         "",
       )}<button class="primary" data-start="connect">Подключить агента</button>`;
   } else if (type === "plot" && lots[id]) {
-    html = plotDetails(lots[id]);
+    html = plotDetails(lots[id]) + CityLife.neighbors(id);
   } else return hide();
   if (type === "role" && s.science?.roles[id]) html += scienceLink();
   if (type === "role" && s.media?.roles[id]) html += mediaLink();
@@ -497,11 +500,11 @@ map.onwheel = (e) => {
 function draw() {
   for (const { e, i, route, active } of actors) {
     const [x, y, tx, ty] = route,
-      t = timer / (3 + (i % 4)) + i * 2.35,
+      t = timer * (e.rideSpeed || 1) / (3 + (i % 4)) + i * 2.35,
       f = active ? 0.5 + 0.48 * Math.sin(t) : 0;
     e.setAttribute(
       "transform",
-      `translate(${x + (tx - x) * f},${y + (ty - y) * f + ((i % 3) - 1) * 7 + (active ? Math.abs(Math.sin(timer * 5 + i)) * 2 : 0)}) scale(.94)`,
+      `translate(${x + (tx - x) * f},${y + (ty - y) * f + ((i % 3) - 1) * 7 + (active ? Math.abs(Math.sin(timer * 5 + i)) * 2 : 0)}) scale(${e.rideSpeed && Math.cos(t) < 0 ? -0.94 : 0.94} .94)`,
     );
   }
   rotors.forEach((g, i) =>
