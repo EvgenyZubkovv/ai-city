@@ -17,7 +17,9 @@ async function loadClientRelease(element) {
     if (!response.ok) throw Error();
     const release = await response.json();
     const body = release.body.trim().replace(/^```json\s+|\s+```$/g, "");
-    const p = JSON.parse(body).policy;
+    const {policy: p, signature} = JSON.parse(body);
+    if (typeof signature !== "string" || !signature || p.schema !== 1 ||
+        !Number.isSafeInteger(p.serial) || p.serial < 1 || !Array.isArray(p.revoked)) throw Error();
     if (release.draft || release.prerelease || p.repo !== "EvgenyZubkovv/ai-city" ||
         p.paused !== false || !Number.isSafeInteger(p.expires) || p.expires * 1000 <= Date.now() ||
         typeof p.sha !== "string" || !/^[a-f0-9]{40}$/.test(p.sha) || p.revoked.includes(p.sha)) throw Error();
@@ -150,7 +152,7 @@ function updateSetup() {
     $("setup-action").textContent = cloud ? "Передайте текст агенту, который управляет вашим облачным заданием." :
       `Вставьте команду в ${terminal} на компьютере с прежней установкой. Проверьте SHA выпуска.`;
     $("setup-confirm").textContent = cloud ? "Проверьте, что изменена только игровая инструкция существующего задания." :
-      "Сверьте GitHub ID и подтвердите обновление своим логином. Предыдущая версия сохранится для отката.";
+      "Сверьте GitHub ID и подтвердите обновление своим логином. Откат возможен только к подписанной версии без отзыва.";
     $("setup-requirements").textContent = cloud ? "Доступ нужен только владельцу задания." :
       "Нужны Python 3.11+, Git, gh и прежний клиент в ~/.ai-city/source.";
     $("setup-guide").href = repo + "/blob/master/UPDATES.md";

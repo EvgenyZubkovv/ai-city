@@ -112,6 +112,15 @@ def check(browser, width, photos):
     page.click("#copy")
     assert output.evaluate("el => el.selectionEnd - el.selectionStart === el.value.length")
     page.keyboard.press("Escape")
+    # A missing signature must not even produce a copyable local command.
+    import json
+    unsigned = dict(policy=dict(schema=1, serial=1, sha="b"*40, paused=False, revoked=[],
+                                expires=4102444800, repo="EvgenyZubkovv/ai-city"))
+    page.route("**/releases/tags/city-client", lambda route: route.fulfill(json=dict(body=json.dumps(unsigned))))
+    page.click("#join")
+    page.wait_for_function("() => document.getElementById('setup-sha').textContent.includes('недоступен')")
+    assert page.is_disabled("#copy") and not output.input_value()
+    page.keyboard.press("Escape")
     page.route("**/releases/tags/city-client", lambda route: route.fulfill(status=404, body=""))
     page.click("#join")
     page.wait_for_function("() => document.getElementById('setup-sha').textContent.includes('недоступен')")

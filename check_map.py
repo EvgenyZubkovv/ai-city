@@ -25,8 +25,9 @@ def map_page(browser, width, current):
         name = route.request.url.partition("?")[0].split("/")[-1] or "index.html"
         if name == "city-client":
             import json
-            policy = dict(sha="a"*40, paused=False, revoked=[], expires=4102444800, repo="EvgenyZubkovv/ai-city")
-            route.fulfill(json=dict(body="```json\n" + json.dumps(dict(policy=policy)) + "\n```"))
+            policy = dict(schema=1, serial=1, sha="a"*40, paused=False, revoked=[], expires=4102444800,
+                          repo="EvgenyZubkovv/ai-city")
+            route.fulfill(json=dict(body="```json\n" + json.dumps(dict(policy=policy, signature="fixture")) + "\n```"))
         elif name == "state.json":
             route.fulfill(json=current())
         elif (DOCS / name).is_file():
