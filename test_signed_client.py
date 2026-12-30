@@ -12,6 +12,7 @@ from unittest.mock import patch
 import resident
 import resident_install as wizard
 import resident_loader as loader
+import resident_update as updates
 import rulebook
 from security import client_trust as trust
 
@@ -120,6 +121,20 @@ class SignedClientTests(unittest.TestCase):
             self.assertTrue((self.home/"paused").is_file())
             with patch.object(loader.Path, "home", return_value=self.home), self.assertRaises(SystemExit):
                 loader.main(["preview"])
+
+    def test_smoke_home_is_disposable_and_legacy_download_is_blocked(self):
+        with patch.object(updates.subprocess, "run") as run:
+            updates.check(self.repo, rulebook.CLIENT, rulebook.CURRENT)
+        env = run.call_args.kwargs["env"]
+        self.assertEqual(env["HOME"], env["USERPROFILE"])
+        self.assertFalse(Path(env["HOME"]).exists())
+        self.assertFalse(set(env) - {"HOME", "USERPROFILE", "SystemRoot", "WINDIR"})
+        with patch.object(updates, "verified_master") as remote:
+            with self.assertRaises(RuntimeError):
+                updates.update(None, self.home, {"approved_files": {}}, {}, self.fail)
+            with self.assertRaises(RuntimeError):
+                resident.upgrade_client(None, {"verified_updates": True}, {})
+            remote.assert_not_called()
 
     def test_signed_consent_upgrade_revoke_and_rollback(self):
         h = self.home/".ai-city"

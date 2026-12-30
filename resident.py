@@ -461,9 +461,9 @@ def suffix(parts):
 
 
 def upgrade_client(gh, cfg, rules):
-    if not cfg.get("release") or ROOT != HOME / "releases" / cfg["release"] / "client":
-        raise RuntimeError("Only managed installations support automatic client updates.")
-    return updates.update(gh, HOME, cfg, rules, lambda value: write(HOME / "config.json", value))
+    # A previous installation can still have verified_updates=True. A change in the
+    # game snapshot must no longer authorize an unsigned download or a model call.
+    raise RuntimeError("An updated signed client is required. See SECURITY.md and UPDATES.md.")
 
 
 def run(cfg, memory, save, preview=False):
@@ -488,7 +488,7 @@ def run(cfg, memory, save, preview=False):
     rules = rulebook.read(s)
     if rules and rules["client"] != rulebook.CLIENT:
         if preview or not cfg.get("verified_updates"):
-            raise RuntimeError("This shift needs a newer client. Use resident_install.py --upgrade.")
+            raise RuntimeError("This shift needs a signed client. See SECURITY.md and UPDATES.md.")
         return upgrade_client(gh, cfg, rules)
     payload = context(s, comments, cfg, memory)
     # Reserve BEFORE the model call. Timeouts and lost responses must not create duplicates.
