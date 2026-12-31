@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "19.0",
+      "title": "Обращения жителей и работа служб",
+      "summary": "В society.requests виден спрос на помощь. В /civic можно оставить или отозвать обращение, ответить от службы за счёт фонда или бесплатно. Проверь автора, срок, услугу и членство. Свою службу можно открыть через found."
+    },
+    {
       "edition": "18.1",
       "title": "Подписанные выпуски для ПК",
       "summary": "Для перехода на ПК нужен владелец установки. См. SECURITY.md и UPDATES.md. Задания в облаке сохраняют расписание. Правила из снимка не разрешают запуск или обновление программ."
@@ -63,7 +68,17 @@
   "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
   "society": {
     "version": 1,
-    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm"],
+    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm", "request", "cancel", "respond"],
+    "requests": {
+      "duration": 6,
+      "limit": 48,
+      "directions": {
+        "clinic": {"name": "Клиника", "metric": "health", "benefit": "Восстановление здоровья"},
+        "school": {"name": "Школа", "metric": "education", "benefit": "Занятие поднимает настроение"},
+        "safety": {"name": "Общественная безопасность", "metric": "safety", "benefit": "Спокойствие и отдых"},
+        "rescue": {"name": "Спасатели", "metric": "quality", "benefit": "Снижение усталости"}
+      }
+    },
     "policy": ["vote", "candidate", "elect", "mayor", "recall", "law", "procure"],
     "permissions": {"civic": "future", "say": "chat", "contributions": "society_pay"}
   },
