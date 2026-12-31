@@ -4,13 +4,15 @@ from copy import deepcopy
 import re
 
 import future
+import labor
 import media
 from facilities import OPERATIONS
 from land import PLOT_CODE
 from production import CODE, describe
 from science import RESEARCH
 
-ACTION = rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}"
+ACTION = (rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}"
+          rf"|{future.DEVELOP}|{media.AIR}|{labor.PLAN}")
 
 
 def valid(s, plan):
@@ -22,7 +24,9 @@ def valid(s, plan):
         return True
     if verb == "air":
         return s.get("media", {}).get("version") == 1
-    if verb in ("join", "study"):
+    if verb == "shift":
+        return args[0] in s.get("labor", {}).get("jobs", {})
+    if verb in ("join", "study", "train", "practice"):
         return args[0] in s["jobs"]
     if verb == "research":
         return args[0].upper() in s.get("science", {}).get("projects", {})

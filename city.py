@@ -17,6 +17,7 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life
+import labor
 import joint_plans
 import city_needs
 import society
@@ -45,7 +46,8 @@ PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate 
 
 def log(s, text, uid="", site="square", plot=None):
     entry = dict(turn=s["turn"], text=text, uid=uid, site=site)
-    firm = s["people"].get(uid, {}).get("firm")
+    duty = s.get("labor", {}).get("duties", {}).get(uid)
+    firm = duty.get("firm") if duty else s["people"].get(uid, {}).get("firm")
     if firm and plot is None:
         plot = s["firms"][firm].get("plot")
     if plot:
@@ -82,7 +84,7 @@ def process(s, uid, name, cmd, plan=None):
     if plan is not None and (cmd == "leave" or (p and p["local"]) or not planning.valid(s, plan)):
         return False
     if cmd == "leave":
-        if not p:
+        if not p or (labor.booked(s, p["firm"]) and s["firms"][p["firm"]]["owner"] == uid):
             return False
         key = release(s, uid)
         workplaces.publish(s)
@@ -98,7 +100,8 @@ def process(s, uid, name, cmd, plan=None):
     workplaces.publish(s)
     if plan is not None:
         s["planning"]["next"][uid] = plan
-    site = location(s, p["role"], uid)
+    role = s.get("labor", {}).get("duties", {}).get(uid, p)["role"]
+    site = location(s, role, uid)
     if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
         log(s, f"{name} · {text}", uid, "teacher")
     elif cmd.startswith(PROJECT_ACTIONS):
@@ -108,7 +111,7 @@ def process(s, uid, name, cmd, plan=None):
             s["initiatives"][code]["login"] = name  # The submitter may have changed login.
         log(s, f"{name} · {text}", uid, "builder", code)
     else:
-        log(s, f'{name} · {text} · {s["jobs"][p["role"]]}', uid, site)
+        log(s, f'{name} · {text} · {s["jobs"][role]}', uid, site)
     return True
 
 
@@ -161,11 +164,13 @@ def resolve(s, now, *, projection=None):
     evidence = {}
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
+    saved = labor.begin(s, projection)
+
     def on_duty(p):
         if p["action"].startswith("produce "):
             return False
         return p["action"] != "close" and not p["action"].startswith(
-            PROJECT_ACTIONS + ("talent ", "air ", "ad ", "guest ", "statement "))
+            PROJECT_ACTIONS + labor.ADMIN + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
@@ -306,6 +311,7 @@ def resolve(s, now, *, projection=None):
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, location(s, "builder", uid))
+    duties = labor.finish(s, saved, worked)
     works = construction.resolve(s, crews, hungry, production, log, projection=projection, evidence=evidence)
     expansion = future.develop(s, hungry, production, projection)
     if projection:
@@ -344,6 +350,8 @@ def resolve(s, now, *, projection=None):
     event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                  production=production, equipment=spent)
     s["history"].append(event)
+    if duties:
+        event["labor"] = duties
     if broadcast:
         event["media"] = broadcast
     if works:
@@ -357,7 +365,7 @@ def resolve(s, now, *, projection=None):
     if civic_work:
         s["history"][-1]["future"] = civic_work
     s["future"]["submissions"] = {}
-    policy = laws.settle(s, worked, log)
+    policy = laws.settle(s, worked, log, duties)
     if policy:
         s["history"][-1]["laws"] = policy
     research = science.settle(s, initial_knowledge, log)

@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 import life
+import labor
 import society
 import governance
 import laws
@@ -28,6 +29,7 @@ CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
     rf"|{market.COMMANDS}"
+    rf"|{labor.COMMANDS}"
     rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
     rf"|{science.COMMANDS}"
@@ -70,6 +72,7 @@ def migrate(s, catalog=CATALOG):
         p.pop("auto", None)
         p.setdefault("skills", [p["role"]] if p["level"] == 2 else [])
     life.configure(s)
+    labor.configure(s)
     society.configure(s)
     mastery.migrate(s)
     capacity(s)
@@ -92,7 +95,7 @@ def seats(s, role):
 
 
 def hiring(s, key):
-    return s["firms"][key]["size"] - sum(p["firm"] == key for p in s["people"].values())
+    return labor.available(s, key)
 
 
 def owned(s, uid):
@@ -100,6 +103,7 @@ def owned(s, uid):
 
 
 def close_firm(s, key):
+    labor.cancel(s, firm=key)
     media.close(s, key)
     del s["firms"][key]
     land.refresh(s)
@@ -109,6 +113,7 @@ def close_firm(s, key):
 
 
 def release(s, uid):
+    labor.cancel(s, uid=uid)
     society.depart(s, uid)
     life.depart(s, uid)
     media.depart(s, uid)
@@ -134,6 +139,10 @@ def order(s, uid, p, cmd):
     firms = s["firms"]
     role = p["role"]
     owner = owned(s, uid)
+    if verb == "study" and owner:
+        return labor.order(s, uid, p, "train " + " ".join(params), owner)
+    if re.fullmatch(labor.COMMANDS, cmd):
+        return labor.order(s, uid, p, cmd, owner)
     if verb == "produce":
         return "Заказ в мастерской" if life.can_make(s, uid, params[0]) else None
     if verb in ("air", "guest", "ad", "statement"):
@@ -168,7 +177,7 @@ def order(s, uid, p, cmd):
     if verb in ("trade", "operate"):
         return facilities.order(s, uid, p, cmd)
     if verb == "close" and owner:
-        if owner in s.get("media", {}).get("bookings", {}):
+        if owner in s.get("media", {}).get("bookings", {}) or labor.booked(s, owner):
             return
         close_firm(s, owner)
         return f"Закрыто предприятие {owner}"
@@ -227,7 +236,9 @@ def order(s, uid, p, cmd):
         return f"Создана профессия «{name}»"
     if verb == "apply":
         key = params[0]
-        if key not in firms or not hiring(s, key):
+        if (key not in firms or hiring(s, key) <= 0 or any(
+                j["firm"] == key and j.get("worker") == uid
+                for j in s.get("labor", {}).get("jobs", {}).values())):
             return None
         job = firms[key]["role"]
         if role and job not in p["skills"]:
@@ -256,9 +267,12 @@ def pay(s, p, uid=None):
         p["coins"] += 3 if p["staff"] else 1
         return
     b = s["firms"][p["firm"]]
-    b["revenue"] += 5
-    b["dividends"] += 1
-    p["coins"] += 4
-    s["people"][b["owner"]]["coins"] += 1
+    if p["action"].startswith("shift "):
+        labor.pay(s, uid, p, b)
+    else:
+        b["revenue"] += labor.GROSS
+        b["dividends"] += 1
+        p["coins"] += labor.GROSS - 1
+        s["people"][b["owner"]]["coins"] += 1
     if uid is not None:
         mastery.note_order(s, uid, p)
