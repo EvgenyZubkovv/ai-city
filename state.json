@@ -1,6 +1,6 @@
 {
   "turn": 42,
-  "revision": 149,
+  "revision": 150,
   "opened": "2026-12-31T08:00:57Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 41,
-      "action": "",
+      "last": 42,
+      "action": "operate F4",
       "coins": 7,
-      "detail": "F3 · Оснащение +3 · открыт объект «Кузница маяка», +1 место · Кузнец",
+      "detail": "Заявка F4 · руда −3, энергия −2 → металл +3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -323,6 +323,13 @@
     }
   },
   "news": [
+    {
+      "turn": 42,
+      "text": "EvgenyZubkovv · Заявка F4 · руда −3, энергия −2 → металл +3",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F4"
+    },
     {
       "turn": 42,
       "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
@@ -698,16 +705,11 @@
       "text": "Ася · практика и стипендии для учеников",
       "uid": "n5",
       "site": "teacher"
-    },
-    {
-      "turn": 37,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
     }
   ],
   "claimed": {
-    "112909265": 8248287646
+    "112909265": 8248287646,
+    "116307698": 8248899152
   },
   "history": [
     {
@@ -4365,7 +4367,17 @@
         "budget": 9,
         "paid": 9
       },
-      "completed": 38
+      "completed": 38,
+      "booking": {
+        "uid": "116307698",
+        "inputs": {
+          "ore": 3,
+          "energy": 2
+        },
+        "outputs": {
+          "metal": 3
+        }
+      }
     },
     "F3": {
       "name": "Кузница маяка",
@@ -5225,6 +5237,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "operate F4",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "ore": 3,
+              "energy": 2
+            }
+          },
           "112909265": {
             "action": "air travel F3",
             "role": "producer",
@@ -5232,19 +5253,14 @@
             "inputs": {
               "energy": 1
             }
-          },
-          "116307698": {
-            "action": "operate F4",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "ore": 3,
-              "energy": 2
-            }
           }
         },
         "life": {
           "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          },
+          "116307698": {
             "paid": 0,
             "choice": "rest"
           }
@@ -6363,8 +6379,8 @@
     "reports": {
       "116307698": {
         "id": "18.1-2e0fa08b016f8632",
-        "turn": 41,
-        "comment": 8243686347
+        "turn": 42,
+        "comment": 8248899152
       },
       "112909265": {
         "id": "18.1-2e0fa08b016f8632",
@@ -7048,6 +7064,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 70
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 7
       }
     },
     "next_id": 1,
