@@ -2,9 +2,12 @@
 from collections import Counter
 import re
 
+import civic_programs as programs
+import civic_requests as requests
 import future
 import governance
 import institutions as org
+import joint_plans
 import laws
 import life
 import voting
@@ -24,12 +27,18 @@ def configure(s):
         s["society"] = dict(version=1, names=org.METRICS.copy(), scores=scores, delta={},
                             problems={}, events=[], groups={}, next_id=1, pending={}, promises={},
                             links={}, messages=[], retired=0, activity={}, last_event={})
+    requests.configure(s["society"])
+    programs.configure(s["society"])
+    joint_plans.configure(s["society"])
 
 
 def depart(s, uid):
     data = s.get("society")
     if not data:
         return
+    requests.depart(s, uid)
+    programs.depart(s, uid)
+    joint_plans.depart(s, uid)
     for g in data["groups"].values():
         org.remove_member(g, uid)
     for author, row in list(data["promises"].items()):
@@ -42,7 +51,7 @@ def depart(s, uid):
 
 
 def valid_civic(value):
-    if org.accepts(value):
+    if org.accepts(value) or requests.accepts(value) or programs.accepts(value) or joint_plans.accepts(value):
         return True
     return (isinstance(value, str) and PROMISE.fullmatch(value) and
             (value.startswith("confirm ") or future.valid_text(value.split(" ", 3)[3])))
@@ -68,10 +77,14 @@ def submit(s, uid, civic, policy, say, order):
         else:
             row["policy_error"] = "Решение недоступно или уже входит в основной ход"
     if civic:
-        if valid_civic(civic):
-            row.update(civic=civic, budget=p["coins"])
-        else:
+        if not valid_civic(civic):
             row["error"] = "Неверное общественное действие"
+        elif not requests.available(data, civic) or not programs.published(data, civic):
+            row["error"] = "Такой услуги пока нет"
+        elif not joint_plans.published(s, civic):
+            row["error"] = "Для общего плана нужна уже опубликованная инициатива или организация"
+        else:
+            row.update(civic=civic, budget=p["coins"])
     if valid_message(s, uid, say):
         to, body = say.split(" ", 1)
         data["messages"].append(dict(turn=s["turn"], sender=uid, to=to, message=body))
@@ -130,7 +143,7 @@ def activity(s, event, hungry, mentoring, outcomes):
                 missed=sum(r.get("state") == "no_quorum" for r in event.get("decisions", {}).values()))
 
 
-def measure(s, facts, efforts, kept, overdue, events):
+def measure(s, facts, efforts, kept, overdue, events, volunteers):
     """Smooth toward observed conditions, limiting the gain from the same service each shift."""
     data, turn = s["society"], s["turn"]
     old = data["scores"]
@@ -148,13 +161,17 @@ def measure(s, facts, efforts, kept, overdue, events):
         trust=69 + min(9, facts["turnout"]*3) + min(8, kept*4)
               - min(28, overdue*10 + facts["missed"]*7) - 15*hunger,
         tension=14 + gap + strain//2 + 23*hunger + 12*power + max(0, 65-old["trust"])//2)
-    scores, problems = {}, {}
+    scores, problems, changes = {}, {}, {}
     for axis, goal in targets.items():
         direction = -1 if axis == "tension" else 1
         gap_to_goal = goal - old[axis]
         step = min(6, (abs(gap_to_goal) + 4)//5) * (1 if gap_to_goal >= 0 else -1)
         benefit = min(6, (efforts[axis] * 4 + n - 1) // n)
-        score = scores[axis] = max(0, min(100, old[axis] + step + direction*benefit))
+        # Ordinary services have priority. Compare with the same settlement without volunteers.
+        normal = max(0, min(100, old[axis] + step + direction*benefit))
+        extra = min(6 - benefit, volunteers[axis])
+        score = scores[axis] = max(0, min(100, normal + direction*extra))
+        changes[axis] = score - normal
         if (score >= 60 if axis == "tension" else score <= 45):
             problems[axis] = data["problems"].get(axis, turn)
             if axis not in data["problems"]:
@@ -180,35 +197,55 @@ def measure(s, facts, efforts, kept, overdue, events):
                 "усталость +3" if axis in ("safety", "education") else "настроение −3")
         data["last_event"] = dict(turn=turn, metric=axis, effect=cost)
         events.append(f"{ALERTS[axis]} · у активных жителей {cost}")
+    return changes
 
 
-def settle(s, event, hungry, mentoring, log):
+def settle(s, event, hungry, mentoring, log, evidence=None):
     data = s.get("society")
     if not data:
         return
     turn, events, shift = s["turn"], [], org.Shift()
+    # Local clients can also simulate an older snapshot without a migration step.
+    requests.configure(data)
+    programs.configure(data)
+    joint_plans.configure(data)
+    volunteers = Counter()
     outcomes = data["pending"]
     for uid, receipt in outcomes.items():
         value = receipt.get("civic")
         if not value:
             continue
+        if joint_plans.accepts(value):
+            receipt.pop("budget", None)
+            continue  # First settle normal services, gifts and indicators.
         if PROMISE.fullmatch(value):
             error = commitment(s, uid, value, receipt)
+        elif programs.accepts(value):
+            error = programs.apply(s, uid, value, receipt, volunteers)
+            if not error and receipt["status"] != "worked":
+                status = "открыта" if receipt["status"] == "open" else "отозвана"
+                events.append(f'{receipt["program"]} · программа {status}')
+        elif requests.accepts(value):
+            error = requests.apply(s, uid, value, receipt, shift)
+            if not error:
+                status = {"open": "принято", "served": "выполнено", "cancelled": "отозвано"}[receipt["status"]]
+                events.append(f'{receipt["request"]} · обращение {status}')
         else:
             paid = event.get("life", {}).get(uid, {}).get("paid", 0)
             error = shift.apply(s, uid, value, receipt.pop("budget") - paid, receipt)
-            if not error:
-                key = receipt["group"]
-                group = data["groups"][key]
-                group["last"] = turn
-                if "name" in receipt:
-                    events.append(f'{key} · открыта организация «{group["name"]}»')
-                if "recipient" in receipt:
-                    link(data, turn, uid, receipt["recipient"], "services")
+        if not error and "group" in receipt:
+            key = receipt["group"]
+            group = data["groups"][key]
+            group["last"] = turn
+            if "name" in receipt:
+                events.append(f'{key} · открыта организация «{group["name"]}»')
+            if "recipient" in receipt:
+                link(data, turn, uid, receipt["recipient"], "services")
         receipt.pop("budget", None)
         if error:
             receipt["error"] = error
     org.finish(s, events)
+    requests.finish(s, events)
     overdue = []
     for uid, promise in list(data["promises"].items()):
         if turn >= promise["due"]:
@@ -219,9 +256,15 @@ def settle(s, event, hungry, mentoring, log):
     if kept or overdue:
         events.append(f"Обещания · подтверждено {kept}, без подтверждения {len(overdue)}")
     facts = activity(s, event, hungry, mentoring, outcomes)
-    measure(s, facts, shift.effects, kept, len(overdue), events)
+    changes = measure(s, facts, shift.effects, kept, len(overdue), events, volunteers)
+    work = programs.finish(s, volunteers, changes, facts["active"], events)
+    progress = joint_plans.finish(s, event, evidence or {}, outcomes, events)
     event["society"] = dict(scores=data["scores"].copy(), results=outcomes, overdue=overdue,
                             activity=facts, events=events)
+    if progress:
+        event["society"]["progress"] = progress
+    if work:
+        event["society"]["programs"] = work
     for text in events:
         data["events"].append(dict(turn=turn, text=text))
         log(s, text)
@@ -240,5 +283,14 @@ def board(s):
     for k, g in data["groups"].items():
         rows.append(f'- {k} · {g["name"]} · участников {len(g["members"])} · фонд {g["balance"]} мон. '
                     f'· оказано услуг {g["served"]} · {g.get("plot", "без офиса")}')
+    for key, case in data.get("requests", {}).items():
+        target = f' · {case["group"]} №{case["slot"]}' if "group" in case else ""
+        rows.append(f'- {key} · {case["name"]}{target} · {s["people"][case["author"]]["name"]} '
+                    f'· до смены {case["due"]} включительно · {case["text"]}')
+    for key, p in data.get("programs", {}).items():
+        axis = p["metric"]
+        rows.append(f'- {key} · {p["text"]} · {org.METRICS[axis]} {data["scores"][axis]} '
+                    f'→ {p["target"]} · до смены {p["due"]} · смен с эффектом {p["useful"]} '
+                    f'· на цели подряд {p["streak"]} · /civic volunteer {key}')
     rows += [f'- Смена {e["turn"]} · {e["text"]}' for e in data["events"][-4:]]
     return rows + ["", "К основному действию можно добавить /civic, /policy и /say. См. SOCIETY.md.", ""]

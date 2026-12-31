@@ -103,7 +103,7 @@ def enact(s, code, proposal):
     return {}
 
 
-def settle(s, worked, log):
+def settle(s, worked, log, duties=None):
     laws, turn = s["laws"], s["turn"]
     events = {}
     for topic, rule in list(laws["active"].items()):
@@ -112,7 +112,8 @@ def settle(s, worked, log):
         row = dict(name=rule["name"], paid=0)
         # One successful worker per shift, in acceptance order, never the sponsor.
         for uid in s["claimed"]:
-            if worked.get(uid) and uid != rule["author"] and s["people"][uid]["role"] == rule["role"]:
+            role = (duties or {}).get(uid, s["people"].get(uid, {})).get("role")
+            if worked.get(uid) and uid != rule["author"] and role == rule["role"]:
                 p = s["people"][uid]
                 p["coins"] += 1
                 p["detail"] += " · доплата +1 мон."

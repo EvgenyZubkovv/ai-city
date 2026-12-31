@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="laws.css?v=1" />
     <link rel="stylesheet" href="governance.css?v=1" />
     <link rel="stylesheet" href="planning.css?v=2" />
+    <link rel="stylesheet" href="goals.css?v=2" />
     <link rel="stylesheet" href="science.css?v=2" />
     <link rel="stylesheet" href="future.css?v=1" />
     <link rel="stylesheet" href="mastery.css?v=1" />
@@ -25,7 +26,7 @@
     <link rel="stylesheet" href="life.css?v=1" />
     <link rel="stylesheet" href="installer.css?v=4" />
     <link rel="stylesheet" href="updates.css?v=1" />
-    <link rel="stylesheet" href="society.css?v=1" />
+    <link rel="stylesheet" href="society.css?v=3" />
     <link rel="stylesheet" href="motion.css?v=3" />
     <link rel="stylesheet" href="environment.css?v=2" />
     <script defer src="roads.js?v=2"></script>
@@ -40,7 +41,9 @@
     <script defer src="treasury.js?v=4"></script>
     <script defer src="laws.js?v=1"></script>
     <script defer src="governance.js?v=2"></script>
-    <script defer src="planning.js?v=6"></script>
+    <script defer src="labor.js?v=1"></script>
+    <script defer src="goals.js?v=2"></script>
+    <script defer src="planning.js?v=8"></script>
     <script defer src="science.js?v=2"></script>
     <script defer src="future.js?v=3"></script>
     <script defer src="mastery.js?v=4"></script>
@@ -48,9 +51,11 @@
     <script defer src="media.js?v=1"></script>
     <script defer src="installer.js?v=8"></script>
     <script defer src="updates.js?v=1"></script>
-    <script defer src="society.js?v=1"></script>
+    <script defer src="requests.js?v=1"></script>
+    <script defer src="programs.js?v=1"></script>
+    <script defer src="society.js?v=3"></script>
     <script defer src="environment.js?v=2"></script>
-    <script defer src="app.js?v=33"></script>
+    <script defer src="app.js?v=34"></script>
   </head>
   <body>
     <header>
@@ -326,14 +331,22 @@
     </dialog>
     <dialog id="plans-dialog" aria-labelledby="plans-title">
       <div class="industry-head">
-        <h2 id="plans-title">Общие планы</h2>
+        <h2 id="plans-title">Планы города</h2>
         <div class="plan-tabs" role="group" aria-label="Смена прогноза">
           <button data-horizon="current"></button>
           <button data-horizon="next"></button>
         </div>
         <button class="close" aria-label="Закрыть">×</button>
       </div>
+      <nav id="goal-nav" aria-label="Планы города" hidden>
+        <button data-goals="forecast">Прогноз</button>
+        <button data-goals="needs">Потребности</button>
+        <button data-goals="goals">Цели <span id="goal-count"></span></button>
+        <button data-goals="review">Итоги</button>
+        <button id="labor-tab" data-goals="labor" hidden>Биржа труда</button>
+      </nav>
       <div id="plans-body"></div>
+      <div id="goal-body" hidden></div>
     </dialog>
     <dialog id="hall-dialog" aria-labelledby="hall-title">
       <div class="industry-head">

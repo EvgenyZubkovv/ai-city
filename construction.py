@@ -139,7 +139,7 @@ def order(s, uid, p, cmd):
     return f"Предложен проект «{title}» на {code}" + (f" · из казны до {budget} мон." if funded else "")
 
 
-def resolve(s, crews, hungry, production, log, *, projection=None, snow_slow=False):
+def resolve(s, crews, hungry, production, log, *, projection=None, snow_slow=False, evidence=None):
     """Existing city services have priority. Charge once, before the first work on a stage."""
     if not s.get("initiatives"):
         return {}
@@ -194,6 +194,8 @@ def resolve(s, crews, hungry, production, log, *, projection=None, snow_slow=Fal
                 report[code]["payroll"] = report[code].get("payroll", 0) + p["coins"] - wallet
             team = project["contributors"]
             team[uid] = team.get(uid, 0) + points
+            if evidence is not None:
+                evidence[uid] = dict(build={code: points})
             stage_team = project.setdefault("stage_contributors", {})
             if points:
                 stage_team[uid] = stage_team.get(uid, 0) + points

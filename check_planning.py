@@ -10,7 +10,24 @@ from test_city import post
 
 def snapshot(s):
     """Everything except the board and its bounded public record must match."""
+    # Stage 19 records different intentions in the two runs, including missed moves.
+    # Check every review against its own receipt. Compare the work and task evidence
+    # at settlement, even when the same action had a different plan in the other run.
+    plans = s["society"]["plans"]
+    history = {h["turn"]: h for h in s["history"]}
+    reviews = {}
+    for uid, review in plans["reviews"].items():
+        receipt = history[review["turn"]]
+        action = receipt["actions"].get(uid)
+        plan = receipt.get("plans", {}).get(uid)
+        assert review["plan"] == plan and review["action"] == action
+        expected = "missed" if not action else "unplanned" if not plan else (
+            "followed" if plan.lower() == action.lower() else "changed")
+        assert review["status"] == expected
+        if review["turn"] == s["turn"] - 1 and (action or "task" in review):
+            reviews[uid] = {k: v for k, v in review.items() if k not in ("plan", "status")}
     return dict({k: v for k, v in s.items() if k != "planning"},
+                society=dict(s["society"], plans=dict(plans, reviews=reviews)),
                 history=[{k: v for k, v in h.items() if k != "plans"} for h in s["history"]])
 
 
@@ -38,13 +55,14 @@ def check(initial):
             if i > 5 and i % 11 == 0 and n == 1:
                 absent += 1
                 continue
-            plan = "study miner" if n == 0 and i > 5 and i % 7 == 0 else "work"
+            lesson = "study miner" if i % 14 else "train miner"
+            plan = lesson if n == 0 and i > 5 and i % 7 == 0 else "work"
             c = post(int(uid), "work", turn, 10**12 + turn * 2 + n)
             c["user"]["login"] = s["people"][uid]["name"]
             c.update(created_at=at, updated_at=at)
             plain.append(c)
             planned.append(dict(c, body=c["body"] + " /plan " + plan))
-            if s["planning"]["current"].get(uid) == "study miner":
+            if s["planning"]["current"].get(uid) in ("study miner", "train miner"):
                 changed += 1
         city.advance(s, planned, "sync", at)
         city.advance(control, plain, "sync", at)

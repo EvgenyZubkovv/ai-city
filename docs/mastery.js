@@ -64,7 +64,7 @@ function residentProfile(id, p) {
   const talents = Object.entries(p.talents || {}).filter(([, n]) => n > 0);
   const titles = masteryTitles(id);
   const place = target(p);
-  const home = s.workplaces?.assignments[id] || place;
+  const home = s.workplaces?.home?.[id] || s.workplaces?.assignments[id] || place;
   const visiting = home !== place;
   const activity = currentJob(p);
   const progress = profile ? `<div class="bar-title"><b>${xp} XP</b>

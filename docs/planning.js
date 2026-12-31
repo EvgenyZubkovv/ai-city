@@ -36,6 +36,8 @@ function planEntry(uid, row) {
   if (verb === "join" || verb === "study") action = (verb === "join" ? "Переход" : "Учёба") + " · " + escapeText(s.jobs[arg]);
   if (verb === "clear") action = "Расчистка улиц";
   if (verb === "warm") action = "Обогрев домов";
+  if (verb === "train" || verb === "practice") action = (verb === "train" ? "Доп. обучение" : "Практика") + " · " + escapeText(s.jobs[arg]);
+  if (verb === "shift") action = `Договор ${escapeText(arg)} · ${role}`;
   if (verb === "build") action = `Строительство · ${site}`;
   if (verb === "research") action = `Исследование · ${escapeText(arg.toUpperCase())}`;
   if (verb === "develop") action = "Освоение территории · " + escapeText(arg);
@@ -87,8 +89,9 @@ function renderPlans() {
   $("plans-count").textContent = alert ? "Риск дефицита" :
     `Смена ${views.next.turn} · ${Object.keys(views.next.entries).length}`;
   $("plans").title = $("plans-count").textContent;
-  $("plans").setAttribute("aria-label", "Общие планы · " + $("plans").title);
+  $("plans").setAttribute("aria-label", "Планы города · " + $("plans").title);
   if (!dialog.open) return;
+  if (CityGoals.render()) return;
   // Follow the selected shift when a periodic refresh advances the city.
   const view = planTurn === s.turn ? views.current : views.next;
   planTurn = view.turn;
@@ -142,6 +145,7 @@ function renderPlans() {
 
 function bindPlans() {
   const panel = $("plans-dialog");
+  CityGoals.bind(panel);
   panel.querySelector(".close").onclick = () => panel.close();
   document.addEventListener("click", e => {
     const button = e.target.closest("[data-horizon]");
@@ -149,6 +153,7 @@ function bindPlans() {
     else if (e.target.closest("[data-plans]")) {
       if ($("industry").open) $("industry").close();
       const f = s.planning.forecast;
+      CityGoals.reset(e.target.closest("[data-labor]"));
       planTurn = f.current.risks.length && !f.next.risks.length ? s.turn : s.turn + 1;
       panel.showModal();
     } else return;

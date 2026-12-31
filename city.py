@@ -17,6 +17,9 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life
+import labor
+import joint_plans
+import city_needs
 import society
 import governance
 import climate
@@ -44,7 +47,8 @@ PROJECT_ACTIONS = ("propose ", "design ", "fund ", "build ", "trade ", "operate 
 
 def log(s, text, uid="", site="square", plot=None):
     entry = dict(turn=s["turn"], text=text, uid=uid, site=site)
-    firm = s["people"].get(uid, {}).get("firm")
+    duty = s.get("labor", {}).get("duties", {}).get(uid)
+    firm = duty.get("firm") if duty else s["people"].get(uid, {}).get("firm")
     if firm and plot is None:
         plot = s["firms"][firm].get("plot")
     if plot:
@@ -81,7 +85,7 @@ def process(s, uid, name, cmd, plan=None):
     if plan is not None and (cmd == "leave" or (p and p["local"]) or not planning.valid(s, plan)):
         return False
     if cmd == "leave":
-        if not p:
+        if not p or (labor.booked(s, p["firm"]) and s["firms"][p["firm"]]["owner"] == uid):
             return False
         key = release(s, uid)
         workplaces.publish(s)
@@ -97,8 +101,9 @@ def process(s, uid, name, cmd, plan=None):
     workplaces.publish(s)
     if plan is not None:
         s["planning"]["next"][uid] = plan
+    role = s.get("labor", {}).get("duties", {}).get(uid, p)["role"]
     site = ("square" if cmd == climate.COMMAND else
-            "engineer" if cmd == climate.WARM else location(s, p["role"], uid))
+            "engineer" if cmd == climate.WARM else location(s, role, uid))
     if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
         log(s, f"{name} · {text}", uid, "teacher")
     elif cmd.startswith(PROJECT_ACTIONS):
@@ -108,7 +113,7 @@ def process(s, uid, name, cmd, plan=None):
             s["initiatives"][code]["login"] = name  # The submitter may have changed login.
         log(s, f"{name} · {text}", uid, "builder", code)
     else:
-        log(s, f'{name} · {text} · {s["jobs"][p["role"]]}', uid, site)
+        log(s, f'{name} · {text} · {s["jobs"][role]}', uid, site)
     return True
 
 
@@ -145,6 +150,7 @@ def accept(s, comments):
         mastery.publish(s)
     if len(s["claimed"]) != before:
         rulebook.refresh(s)
+        city_needs.publish(s)
 
 
 def resolve(s, now, *, projection=None):
@@ -159,14 +165,17 @@ def resolve(s, now, *, projection=None):
     if "future" not in s:  # Older snapshots can also be simulated directly by resident clients.
         future.configure(s)
     gathered = set()
+    evidence = {}
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
+    saved = labor.begin(s, projection)
     clearers = [(uid, p) for uid, p in active if p["action"] == climate.COMMAND]
+
     def on_duty(p):
         if p["action"].startswith("produce "):
             return False
         return p["action"] not in ("close", climate.COMMAND, climate.WARM) and not p["action"].startswith(
-            PROJECT_ACTIONS + ("talent ", "air ", "ad ", "guest ", "statement "))
+            PROJECT_ACTIONS + labor.ADMIN + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
@@ -184,6 +193,7 @@ def resolve(s, now, *, projection=None):
             graduated = old_level < 2 and p["level"] == 2
             if graduated:
                 qualify(p, role)
+                evidence[uid] = dict(diploma=role)
             text = "Занятие 1 из 2" if p["level"] == 1 else "Диплом · " + s["jobs"][role].lower()
             p["coins"] += int(mentoring)
             site = "teacher"
@@ -228,6 +238,7 @@ def resolve(s, now, *, projection=None):
                 amount += life.bonus(s, uid, "output", amount)
                 amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
+                evidence[uid] = dict(made={key: amount})
                 record_delivery(s, p, {key: amount})
                 if amount:
                     gathered.add(key)
@@ -249,7 +260,9 @@ def resolve(s, now, *, projection=None):
         units = outputs[first] if p["staff"] else max(1, outputs[first] // 2)
         effect = "ore" if first == "ore" else "output"
         extra = life.bonus(s, uid, effect, units, apply=False)
+        before = {k: r[k] for k in outputs}
         success, text = make(s, p, available, production, mastery.output_bonus(p) + extra)
+        evidence[uid] = dict(made={k: r[k] - before[k] for k in outputs}) if success else dict(blocked=text)
         if success:
             life.bonus(s, uid, effect, units)
             mastery.bonus(p, "hands", apply=True)
@@ -359,8 +372,9 @@ def resolve(s, now, *, projection=None):
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, location(s, "builder", uid))
+    duties = labor.finish(s, saved, worked)
     works = construction.resolve(s, crews, hungry, production, log, projection=projection,
-                                  snow_slow=snow_slow)
+                                  snow_slow=snow_slow, evidence=evidence)
     expansion = future.develop(s, hungry, production, projection)
     if projection:
         loads = {k: b["booking"]["inputs"] for k, b in s["initiatives"].items() if "booking" in b}
@@ -427,6 +441,8 @@ def resolve(s, now, *, projection=None):
     event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
                  production=production, equipment=spent, climate=environment)
     s["history"].append(event)
+    if duties:
+        event["labor"] = duties
     if broadcast:
         event["media"] = broadcast
     if works:
@@ -440,7 +456,7 @@ def resolve(s, now, *, projection=None):
     if civic_work:
         s["history"][-1]["future"] = civic_work
     s["future"]["submissions"] = {}
-    policy = laws.settle(s, worked, log)
+    policy = laws.settle(s, worked, log, duties)
     if policy:
         s["history"][-1]["laws"] = policy
     research = science.settle(s, initial_knowledge, log)
@@ -460,7 +476,7 @@ def resolve(s, now, *, projection=None):
     purchases = life.settle(s, start, production, services, hungry, projection)
     if purchases:
         event["life"] = purchases
-    society.settle(s, event, hungry, mentoring, log)
+    society.settle(s, event, hungry, mentoring, log, evidence)
     # Include the final household and shop flows after public grants and completed work.
     event["change"] = {k: r[k] - start[k] for k in r}
     planning.rollover(s)
@@ -471,6 +487,8 @@ def resolve(s, now, *, projection=None):
         p["action"] = ""
     s.update(turn=turn+1, opened=now, claimed={}, rejected={})
     rulebook.refresh(s)
+    if projection is None:
+        city_needs.publish(s)
 
 
 def utc(value):
@@ -659,6 +677,8 @@ def board(s):
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     lines += life.board(s)
     lines += society.board(s)
+    lines += city_needs.board(s)
+    lines += joint_plans.board(s)
     return "\n".join(lines) + "\n"
 
 

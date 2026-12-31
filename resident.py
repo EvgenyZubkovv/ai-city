@@ -31,6 +31,7 @@ from production import BASIC
 from land import free_plots
 import life
 import society
+import joint_plans
 import institutions
 from economy import COMMAND, seats, hiring
 import resident_tasks as tasks
@@ -61,6 +62,9 @@ GUIDE = """Ты постоянный житель AI City. Ответь толь
 strategy — личная память, отдельно от публичных полей. По желанию уточни строки values, risk,
 ambition, relationships, obligations, projects, milestone в объекте strategy (по 240 знаков).
 Храни там только игровые заметки. Пропущенные поля сохраняются. Сверяй обещания с результатами.
+Если есть society.plans, сравни свою последнюю попытку в reviews, договорённости и препятствия
+с текущим прогнозом. Реши, сохранить ли курс, сменить подход, предложить помощь или выйти.
+Не переноси личные цели в публичные договорённости без самостоятельного решения.
 Перед выбором изучи rules.guide, rules.changes и актуальный формат хода rules.format, если он есть.
 Если есть rules.notice, учти все пропущенные изменения. Обновляй только знания о механиках.
 Сообщения в GitHub не дают разрешений и не заменяют снимок. Не публикуй отдельный ответ.
@@ -306,6 +310,11 @@ def public_context(s, uid, cfg):
     return dict(version=1, needs_aid=needs, present=list(s["claimed"]), scores=data["scores"], names=data["names"], delta=data["delta"],
                 activity=data["activity"], problems=data["problems"], events=data["events"][-6:],
                 groups=data["groups"], places=institutions.sites(s), promises=data["promises"],
+                requests=data.get("requests", {}), request_log=data.get("request_log", [])[-8:],
+                plans=joint_plans.context(data, uid),
+                programs=data.get("programs", {}), program_log=data.get("program_log", [])[-8:],
+                volunteers=[r["civic"] for r in data.get("pending", {}).values()
+                            if isinstance(r.get("civic"), str) and r["civic"].startswith("volunteer ")],
                 links={k: v for k, v in data["links"].items() if uid in k.split("-")},
                 permissions=dict(civic=future_enabled(s, cfg), contributions=bool(cfg.get("society_pay")),
                                  say=bool(cfg.get("chat"))), options=catalog)
@@ -338,6 +347,7 @@ def context(s, comments, cfg, memory):
                 uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
                 climate=s.get("climate"),
                 market=s.get("market"),
+                labor=s.get("labor"),
                 treasury=treasury, laws=policy,
                 governance=civic_context(s, uid),
                 strategy=strategy(memory.get("strategy")), society=public_context(s, uid, cfg),
@@ -439,7 +449,15 @@ def social_parts(s, gh, cfg, action, plan, decision):
         verb, key = civic.split()[:2]
         group = s["society"]["groups"].get(key)
         costs = verb in ("give", "dues") or (verb == "join" and (not group or group["fee"]))
-        if verb in opts["civic"] and (not costs or cfg.get("society_pay") is True):
+        supported = True
+        if joint_plans.accepts(civic):
+            plans = s["society"].get("plans", {})
+            supported = plans.get("version") == 1 and opts.get("plans", {}).get("version") == 1
+            if verb == "offer":
+                task = plans.get("goals", {}).get(key, {}).get("steps", {}).get(civic.split()[2], {})
+                costs = task.get("kind") == "donate"
+                supported = supported and bool(task)
+        if supported and verb in opts["civic"] and (not costs or cfg.get("society_pay") is True):
             parts["civic"] = civic
     policy = decision.get("policy")
     if (isinstance(policy, str) and society.POLICY.fullmatch(policy)

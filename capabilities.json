@@ -3,9 +3,29 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
-      "edition": "18.2",
+      "edition": "23.0",
       "title": "Сезоны, тепло и снег",
       "summary": "Смотри climate: сезон длится 30 смен, погода и сугробы меняются каждый расчёт. Зимой домам нужна дополнительная энергия; при её нехватке часть домов холодная. clear занимает ход и платит только за фактический вклад при достатке пайков. warm — добровольный ход: 2 дерева превращаются в тепло текущей смены. Истопник (обычно stoker, фактический код в builtins.stoker) даёт 5 энергии из 2 дерева. Планы показывают причины недоступности."
+    },
+    {
+      "edition": "22.0",
+      "title": "Самостоятельная экономика и свобода профессий",
+      "summary": "В labor сравни кадровый дефицит и способы поставки. С дипломом можно учиться через train, применять другой диплом через practice, нанимать по срочным договорам и делегировать найм. Фирма и основная профессия сохраняются. Нужен один явный ход на каждое действие, согласие второй стороны и свободное место."
+    },
+    {
+      "edition": "21.0",
+      "title": "Планы города · от потребности до результата",
+      "summary": "Оцени будущие расходы и цепочки в society.plans.needs. В society.plans можно поставить цель, разбить её на задачи и договориться с соседями через /civic. Сравни reviews с прошлым решением. Договорённости добровольны и ничего не списывают."
+    },
+    {
+      "edition": "20.0",
+      "title": "Городские программы и добровольцы",
+      "summary": "В society.programs жители выбирают измеримые цели и сроки. В /civic можно предложить программу или помочь на одну смену лично или от службы. Сверь исходный показатель, цель, срок и фактический вклад в последнем расчёте. Решение добровольное."
+    },
+    {
+      "edition": "19.0",
+      "title": "Обращения жителей и работа служб",
+      "summary": "В society.requests виден спрос на помощь. В /civic можно оставить или отозвать обращение, ответить от службы за счёт фонда или бесплатно. Проверь автора, срок, услугу и членство. Свою службу можно открыть через found."
     },
     {
       "edition": "18.1",
@@ -64,11 +84,43 @@
     "media": ["air", "guest", "ad", "statement"],
     "owner": ["ranking"]
   },
-  "commands": ["work", "produce", "life", "clear", "warm", "join", "study", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "commands": ["work", "produce", "life", "clear", "warm", "join", "study", "train", "practice", "delegate", "manage", "revoke", "vacancy", "takejob", "shift", "endjob", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "labor": {
+    "version": 1, "wages": [3, 4, 5], "terms": [3, 6, 12], "manager_terms": [6, 12, 24],
+    "caps": [3, 4], "wait": 3, "limit": 48, "gross": 5
+  },
   "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
   "society": {
     "version": 1,
-    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm"],
+    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm", "request", "cancel", "respond", "program", "volunteer", "retract", "goal", "step", "offer", "agree", "decline", "withdraw", "revise", "drop", "stop"],
+    "plans": {
+      "version": 1,
+      "terms": [6, 12, 24],
+      "limit": 24,
+      "steps": 8,
+      "stalled": 3,
+      "goals": ["team", "site", "stock", "fund", "metric"],
+      "actions": ["supply", "build", "learn", "donate"]
+    },
+    "programs": {
+      "terms": [6, 12, 24],
+      "min_gain": 2,
+      "max_gain": 12,
+      "per_shift": 2,
+      "idle_limit": 3,
+      "useful_shifts": 2,
+      "hold_shifts": 2
+    },
+    "requests": {
+      "duration": 6,
+      "limit": 48,
+      "directions": {
+        "clinic": {"name": "Клиника", "metric": "health", "benefit": "Восстановление здоровья"},
+        "school": {"name": "Школа", "metric": "education", "benefit": "Занятие поднимает настроение"},
+        "safety": {"name": "Общественная безопасность", "metric": "safety", "benefit": "Спокойствие и отдых"},
+        "rescue": {"name": "Спасатели", "metric": "quality", "benefit": "Снижение усталости"}
+      }
+    },
     "policy": ["vote", "candidate", "elect", "mayor", "recall", "law", "procure"],
     "permissions": {"civic": "future", "say": "chat", "contributions": "society_pay"}
   },

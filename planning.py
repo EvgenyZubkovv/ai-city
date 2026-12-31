@@ -5,6 +5,7 @@ import re
 
 import future
 import climate
+import labor
 import media
 from facilities import OPERATIONS
 from land import PLOT_CODE
@@ -12,7 +13,7 @@ from production import CODE, describe
 from science import RESEARCH
 
 ACTION = (rf"work|{climate.COMMAND}|{climate.WARM}|(?:join|study) {CODE}|build {PLOT_CODE}"
-          rf"|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}")
+          rf"|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}|{labor.PLAN}")
 
 
 def valid(s, plan):
@@ -28,7 +29,9 @@ def valid(s, plan):
         return climate.season(s["turn"] + 1) == "winter"
     if verb == "air":
         return s.get("media", {}).get("version") == 1
-    if verb in ("join", "study"):
+    if verb == "shift":
+        return args[0] in s.get("labor", {}).get("jobs", {})
+    if verb in ("join", "study", "train", "practice"):
         return args[0] in s["jobs"]
     if verb == "research":
         return args[0].upper() in s.get("science", {}).get("projects", {})

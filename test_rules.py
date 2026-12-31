@@ -278,3 +278,73 @@ class ClientRulesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.run(CFG, self.memory, self.save)
         self.gh.post.assert_not_called()
+
+    def test_labor_plan_and_supplements_share_one_receipt(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        self.model.return_value = dict(action="train refiner", plan="train refiner", life="rest",
+                                       civic="request school Нужен урок", message="Изучаю кремний",
+                                       idea="new Нужна мастерская")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        payload = self.model.call_args.args[1]
+        self.assertIn("roles", payload["labor"]["analysis"])
+        body = self.gh.post.call_args.args[0]
+        self.assertTrue(body.startswith("/city 1 train refiner /plan train refiner /rules " + rulebook.CURRENT))
+        self.assertIn(" /life rest /civic request school Нужен урок /say all Изучаю кремний /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.s["labor"]["lessons"], {"42": {"refiner": 1}})
+        self.assertEqual(self.s["people"]["42"]["role"], "miner")
+        self.assertEqual(self.s["history"][-1]["actions"], {"42": "train refiner"})
+        self.assertFalse(r.allowed(self.s, self.gh, "train refiner /policy vote L-1 yes"))
+
+    def test_request_with_other_sections_and_duplicate_delivery(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        choice = "request school Нужен урок навигации"
+        self.model.return_value = dict(action="work", plan="work", life="rest", civic=choice,
+                                       message="Кто знает берег", idea="new Учебный рейс")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertIn(" /life rest /civic " + choice + " /say all Кто знает берег /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.s["history"][-1]["actions"]["42"], "work")
+        self.assertEqual(self.s["history"][-1]["life"]["42"]["choice"], "rest")
+        self.assertEqual(list(self.s["society"]["requests"]), ["C-1"])
+        self.assertEqual(self.s["society"]["requests"]["C-1"]["metric"], "education")
+
+    def test_program_in_one_combined_move_and_duplicate_delivery(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        choice = "program safety 76 12 Освещение дорог"
+        self.model.return_value = dict(action="work", plan="work", life="rest", civic=choice,
+                                       message="Есть предложение", idea="new Свет у порта")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertIn(" /life rest /civic " + choice + " /say all Есть предложение /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        self.assertEqual(list(self.s["claimed"]), ["42"])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        event = self.s["history"][-1]
+        self.assertEqual(event["actions"]["42"], "work")
+        self.assertEqual(event["life"]["42"]["choice"], "rest")
+        self.assertEqual(event["society"]["results"]["42"]["program"], "P-1")
+        self.assertEqual(list(self.s["society"]["programs"]), ["P-1"])
+        self.assertEqual(self.s["society"]["programs"]["P-1"]["target"], 76)
+
+    def test_public_goal_never_replaces_private_notes_or_next_shift_plan(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        self.model.return_value = dict(action="work", plan="work", goal="Моя личная мечта",
+                                       civic="goal team 12 Общая мастерская", life="rest",
+                                       message="Нужен технолог", idea="new Производство кремния")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertIn(" /plan work /rules ", body)
+        self.assertIn(" /life rest /civic goal team 12 Общая мастерская /say all Нужен технолог /idea ", body)
+        self.assertNotIn("личная", body)
+        note = dict(post(42, ""), body=body)
+        city.accept(self.s, [note, note])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.s["planning"]["current"]["42"], "work")
+        self.assertEqual(list(self.s["society"]["plans"]["goals"]), ["G-1"])
