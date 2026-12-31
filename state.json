@@ -1,6 +1,6 @@
 {
   "turn": 41,
-  "revision": 146,
+  "revision": 147,
   "opened": "2026-12-31T04:00:48Z",
   "jobs": {
     "farmer": "Фермер",
@@ -267,10 +267,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 40,
-      "action": "",
-      "coins": 76,
-      "detail": "Путешествия · F4 · Горная плавильня · рейтинг 75 · доход 4",
+      "last": 41,
+      "action": "propose producer F2 Телецентр Ганзольки",
+      "coins": 70,
+      "detail": "Предложен проект «Телецентр Ганзольки» на F2",
       "firm": "budni",
       "skills": [
         "baker",
@@ -323,6 +323,13 @@
     }
   },
   "news": [
+    {
+      "turn": 41,
+      "text": "Igaresha · Предложен проект «Телецентр Ганзольки» на F2",
+      "uid": "112909265",
+      "site": "builder",
+      "plot": "F2"
+    },
     {
       "turn": 41,
       "text": "EvgenyZubkovv · Заявка на стройку F3",
@@ -699,16 +706,11 @@
       "text": "Марк · энергия +4",
       "uid": "n7",
       "site": "engineer"
-    },
-    {
-      "turn": 36,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
     }
   ],
   "claimed": {
-    "116307698": 8243686347
+    "116307698": 8243686347,
+    "112909265": 8243692943
   },
   "history": [
     {
@@ -4230,6 +4232,13 @@
         "initiative": true,
         "level": 0
       },
+      "site-f2": {
+        "plot": "F2",
+        "name": "Телецентр Ганзольки",
+        "template": "television",
+        "initiative": true,
+        "level": 0
+      },
       "firm-mayak-stroy": {
         "plot": "C4",
         "firm": "mayak-stroy",
@@ -4388,6 +4397,52 @@
         "no": 0,
         "eligible": 2,
         "quorum": 1
+      }
+    },
+    "F2": {
+      "name": "Телецентр Ганзольки",
+      "template": "television",
+      "coastal": false,
+      "stages": [
+        {
+          "name": "Фундамент",
+          "cost": {
+            "wood": 3,
+            "energy": 1
+          }
+        },
+        {
+          "name": "Каркас",
+          "cost": {
+            "wood": 2,
+            "energy": 2
+          }
+        },
+        {
+          "name": "Оснащение",
+          "cost": {
+            "metal": 2,
+            "chips": 1,
+            "energy": 2
+          }
+        }
+      ],
+      "role": "producer",
+      "author": "112909265",
+      "login": "Igaresha",
+      "opened": 41,
+      "last": 41,
+      "progress": 0,
+      "work": 3,
+      "idle": 12,
+      "contributors": {},
+      "stage_contributors": {},
+      "ballot": {
+        "state": "scheduled",
+        "opens": 42,
+        "closes": 44,
+        "active_turns": 4,
+        "deposit": 6
       }
     }
   },
@@ -5079,7 +5134,8 @@
       "116307698": "build F3"
     },
     "next": {
-      "116307698": "operate F4"
+      "116307698": "operate F4",
+      "112909265": "air news"
     },
     "forecast": {
       "current": {
@@ -5154,14 +5210,17 @@
             }
           },
           "112909265": {
-            "action": "air news",
+            "action": "propose producer F2 Телецентр Ганзольки",
             "role": "producer",
-            "source": "plan",
-            "inputs": {}
+            "source": "accepted"
           }
         },
         "life": {
           "116307698": {
+            "paid": 0,
+            "choice": "rest"
+          },
+          "112909265": {
             "paid": 0,
             "choice": "rest"
           }
@@ -5183,14 +5242,14 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
+          "food": 10,
           "energy": 9,
           "wood": 4,
           "ore": 3
         },
         "projects": {},
         "used": {
-          "food": 9,
+          "food": 10,
           "energy": 9,
           "wood": 4,
           "ore": 3
@@ -5209,7 +5268,7 @@
           "music": 0
         },
         "end": {
-          "food": 117,
+          "food": 116,
           "wood": 34,
           "energy": 118,
           "ore": 15,
@@ -5231,6 +5290,12 @@
               "ore": 3,
               "energy": 2
             }
+          },
+          "112909265": {
+            "action": "air news",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {}
           }
         }
       }
@@ -6279,8 +6344,8 @@
       },
       "112909265": {
         "id": "18.1-2e0fa08b016f8632",
-        "turn": 40,
-        "comment": 8238755134
+        "turn": 41,
+        "comment": 8243692943
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -6375,28 +6440,28 @@
         "ready": [],
         "pending": [],
         "temporary": true,
-        "proposal": "propose baker F2"
+        "proposal": "propose baker F1"
       },
       "chipmaker": {
         "site": "camp-industry",
         "ready": [],
         "pending": [],
         "temporary": true,
-        "proposal": "propose chipmaker F2"
+        "proposal": "propose chipmaker F1"
       },
       "miner": {
         "site": "camp-mine",
         "ready": [],
         "pending": [],
         "temporary": true,
-        "proposal": "propose miner F2"
+        "proposal": "propose miner F1"
       },
       "refiner": {
         "site": "camp-industry",
         "ready": [],
         "pending": [],
         "temporary": true,
-        "proposal": "propose refiner F2"
+        "proposal": "propose refiner F1"
       },
       "smelter": {
         "site": "site-f4",
@@ -6435,23 +6500,24 @@
       "producer": {
         "site": "camp-media",
         "ready": [],
-        "pending": [],
-        "temporary": true,
-        "proposal": "propose producer F2"
+        "pending": [
+          "F2"
+        ],
+        "temporary": true
       },
       "luthier": {
         "site": "camp-media",
         "ready": [],
         "pending": [],
         "temporary": true,
-        "proposal": "propose luthier F2"
+        "proposal": "propose luthier F1"
       },
       "soundproducer": {
         "site": "camp-media",
         "ready": [],
         "pending": [],
         "temporary": true,
-        "proposal": "propose soundproducer F2"
+        "proposal": "propose soundproducer F1"
       }
     },
     "assignments": {
@@ -6958,6 +7024,10 @@
       "116307698": {
         "choice": "rest",
         "budget": 4
+      },
+      "112909265": {
+        "choice": "rest",
+        "budget": 70
       }
     },
     "next_id": 1,
