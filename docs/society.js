@@ -1,6 +1,7 @@
 // A public view and local command builder. Nothing on this panel posts a move.
 const CitySociety = (() => {
-  const tabs = {pulse: "Показатели", requests: "Обращения", groups: "Организации", people: "Связи", log: "История", found: "Создать"};
+  const tabs = {pulse: "Показатели", requests: "Обращения", programs: "Программы", groups: "Организации",
+                people: "Связи", log: "История", found: "Создать"};
   const esc = x => escapeText(String(x));
   const options = obj => Object.entries(obj).map(([v, label]) =>
     `<option value="${esc(v)}">${esc(label)}</option>`).join("");
@@ -63,6 +64,7 @@ const CitySociety = (() => {
           ${trend(key, history.map(h => h.society))}</div>
         ${since ? `<strong>Требует внимания со смены ${Number(since)}</strong>` : ""}
         <p>${history.length ? esc(facts[key]) : "Начальная оценка. Динамика появится после расчёта."}</p>
+        ${CityPrograms.link(key)}
       </article>`;
     }).join("");
     return `<div class="sc-hero"><div><small>Остров Маячный · ${history.length ? "Итоги смены " + Number(history.at(-1).turn) : "Новая сводка"}</small>
@@ -127,9 +129,12 @@ const CitySociety = (() => {
       const r = h.society;
       return `<article><b>Смена ${Number(h.turn)}</b>
         ${r.events.map(e => `<p>${esc(e)}</p>`).join("")}
+        ${Object.entries(r.programs || {}).map(([id, p]) =>
+          `<p>${esc(id)} · ${esc(s.society.names[p.metric])} ${Number(p.score)} · вклад добровольцев ${p.change > 0 ? "+" : ""}${Number(p.change)}</p>`).join("")}
         ${Object.entries(r.results).map(([uid, result]) => {
           const note = [result.policy, result.policy_error, result.civic, result.error].filter(Boolean).map(esc);
           if (!note.length) return "";
+          if (result.status === "worked") note.push("принято единиц помощи " + Number(result.units));
           const money = Object.entries({paid: "Взнос", cost: "Расход", wage: "Оплата", aid: "Помощь"})
             .filter(([k]) => result[k]).map(([k, v]) => v + " " + Number(result[k])).join(" · ");
           return `<p>${user(uid)} · ${note.join(" · ")}${money ? " · " + money + " мон." : ""}</p>`;
@@ -168,10 +173,13 @@ const CitySociety = (() => {
 
   function fill() {
     $("society-turn").textContent = "Смена " + s.turn;
-    const tab = $("society-nav").querySelector("[data-section=requests]");
-    tab.hidden = !CityRequests.enabled();
-    if (tab.hidden && section === "requests") section = "pulse";
-    tab.textContent = tabs.requests + (CityRequests.count() ? " · " + CityRequests.count() : "");
+    for (const [name, enabled, count] of [["requests", CityRequests.enabled(), CityRequests.count()],
+                                         ["programs", CityPrograms.enabled(), CityPrograms.items().length]]) {
+      const tab = $("society-nav").querySelector(`[data-section=${name}]`);
+      tab.hidden = !enabled;
+      if (tab.hidden && section === name) section = "pulse";
+      tab.textContent = tabs[name] + (count ? " · " + count : "");
+    }
     for (const item of $("society-nav").children)
       item.setAttribute("aria-pressed", String(item.dataset.section === section));
     const body = $("society-body");
@@ -180,6 +188,7 @@ const CitySociety = (() => {
     const html = {
       pulse, log, people, found: builder,
       requests: () => CityRequests.panel(user, options),
+      programs: () => CityPrograms.panel(user, options),
       groups: () => `<h3>Объединения жителей · ${groups.length}</h3>
         <p>Смена руководителя определяется голосами участников. Фонды отделены от городской казны.</p>
         <div class="sc-grid">${groups.map(group).join("")}</div>
@@ -187,11 +196,13 @@ const CitySociety = (() => {
     }[section]();
     if (lastHTML !== html) {
       const open = [...body.querySelectorAll("article details[open]")].map(el => el.closest("article").id);
+      const programDraft = CityPrograms.draft();
       const draft = $("sc-intake") && {open: $("sc-intake").open, route: $("sc-route").value,
         text: $("sc-text").value, focus: document.activeElement?.id, caret: $("sc-text").selectionStart};
       lastHTML = html;
       body.innerHTML = html;
       for (const id of open) $(id)?.querySelector("details")?.setAttribute("open", "");
+      if (section === "programs") CityPrograms.restore(programDraft);
       if (section === "requests") {
         if (draft) {
           $("sc-intake").open = draft.open;
@@ -204,6 +215,7 @@ const CitySociety = (() => {
       }
     }
     if (section === "found") preview();
+    if (section === "programs") CityPrograms.preview(false);
   }
 
   function show(key, id) {
@@ -220,9 +232,10 @@ const CitySociety = (() => {
     $("society-nav").innerHTML = Object.entries(tabs).map(([key,name]) =>
       `<button data-section="${key}">${name}</button>`).join("");
     dialog().querySelector(".close").onclick = () => dialog().close();
-    dialog().oninput = () => {
+    dialog().oninput = e => {
       if (section === "found") preview();
       if (section === "requests") CityRequests.preview();
+      if (section === "programs") CityPrograms.preview(e.target.id === "cp-axis");
     };
     dialog().onclick = e => {
       const route = e.target.closest("[data-request]")?.dataset.request;
@@ -230,6 +243,7 @@ const CitySociety = (() => {
       const target = e.target.closest("[data-section]")?.dataset;
       if (target) {
         show(target.section);
+        if (target.programAxis) CityPrograms.select(target.programAxis);
         if (target.axis) {
           $("sc-axis").value = target.axis;
           preview();
