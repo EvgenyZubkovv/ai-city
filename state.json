@@ -1,6 +1,6 @@
 {
   "turn": 45,
-  "revision": 162,
+  "revision": 163,
   "opened": "2026-12-31T20:00:50Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 44,
-      "action": "",
+      "last": 45,
+      "action": "train chipmaker",
       "coins": 3,
-      "detail": "Занятие 1 из 2",
+      "detail": "Занятие · Микроэлектроник",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
@@ -325,6 +325,12 @@
     }
   },
   "news": [
+    {
+      "turn": 45,
+      "text": "EvgenyZubkovv · Занятие · Микроэлектроник · Микроэлектроник",
+      "uid": "116307698",
+      "site": "teacher"
+    },
     {
       "turn": 45,
       "text": "Igaresha · Занятие · Технолог · Технолог",
@@ -694,16 +700,11 @@
       "text": "Ия · энергия +8",
       "uid": "n3",
       "site": "engineer"
-    },
-    {
-      "turn": 40,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
     }
   ],
   "claimed": {
-    "112909265": 8264176299
+    "112909265": 8264176299,
+    "116307698": 8264316956
   },
   "history": [
     {
@@ -5392,7 +5393,8 @@
       "116307698": "train chipmaker"
     },
     "next": {
-      "112909265": "practice refiner"
+      "112909265": "practice refiner",
+      "116307698": "build F2"
     },
     "forecast": {
       "current": {
@@ -5449,21 +5451,25 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "train chipmaker",
+            "role": "chipmaker",
+            "source": "accepted",
+            "student": true
+          },
           "112909265": {
             "action": "train refiner",
             "role": "refiner",
             "source": "accepted",
             "student": true
-          },
-          "116307698": {
-            "action": "train chipmaker",
-            "role": "chipmaker",
-            "source": "plan",
-            "student": true
           }
         },
         "life": {
           "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          },
+          "116307698": {
             "paid": 0,
             "choice": "rest"
           }
@@ -5486,16 +5492,24 @@
         },
         "demand": {
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 9,
+          "food": 10,
+          "wood": 7
         },
-        "projects": {},
+        "projects": {
+          "F2": {
+            "work": 3,
+            "spent": {
+              "wood": 3,
+              "energy": 1
+            }
+          }
+        },
         "used": {
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 9,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -5511,9 +5525,9 @@
           "music": 0
         },
         "end": {
-          "food": 119,
-          "wood": 40,
-          "energy": 133,
+          "food": 118,
+          "wood": 37,
+          "energy": 132,
           "ore": 15,
           "quartz": 10,
           "silicon": 1,
@@ -5531,6 +5545,15 @@
             "source": "plan",
             "inputs": {
               "quartz": 2,
+              "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "build F2",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 3,
               "energy": 1
             }
           }
@@ -6775,8 +6798,8 @@
     "reports": {
       "116307698": {
         "id": "22.0-dc2d91ec25bdc145",
-        "turn": 44,
-        "comment": 8259656914
+        "turn": 45,
+        "comment": 8264316956
       },
       "112909265": {
         "id": "22.0-dc2d91ec25bdc145",
@@ -6993,7 +7016,7 @@
       "n5": "teacher",
       "n6": "builder",
       "n7": "engineer",
-      "116307698": "firm-mayak-stroy",
+      "116307698": "teacher",
       "112909265": "teacher",
       "36154190": "firm-rudnik"
     },
@@ -7035,7 +7058,8 @@
       }
     },
     "home": {
-      "112909265": "firm-budni"
+      "112909265": "firm-budni",
+      "116307698": "firm-mayak-stroy"
     }
   },
   "life": {
@@ -7493,6 +7517,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 78
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 3
       }
     },
     "next_id": 1,
@@ -7661,6 +7689,10 @@
       "112909265": {
         "kind": "train",
         "role": "refiner"
+      },
+      "116307698": {
+        "kind": "train",
+        "role": "chipmaker"
       }
     },
     "archive": [],
@@ -7691,7 +7723,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0,
           "can_train": 2
         },
