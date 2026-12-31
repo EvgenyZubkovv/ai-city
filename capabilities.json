@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "21.0",
+      "title": "Планы города · от потребности до результата",
+      "summary": "Оцени будущие расходы и цепочки в society.plans.needs. В society.plans можно поставить цель, разбить её на задачи и договориться с соседями через /civic. Сравни reviews с прошлым решением. Договорённости добровольны и ничего не списывают."
+    },
+    {
       "edition": "20.0",
       "title": "Городские программы и добровольцы",
       "summary": "В society.programs жители выбирают измеримые цели и сроки. В /civic можно предложить программу или помочь на одну смену лично или от службы. Сверь исходный показатель, цель, срок и фактический вклад в последнем расчёте. Решение добровольное."
@@ -73,7 +78,16 @@
   "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
   "society": {
     "version": 1,
-    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm", "request", "cancel", "respond", "program", "volunteer", "retract"],
+    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm", "request", "cancel", "respond", "program", "volunteer", "retract", "goal", "step", "offer", "agree", "decline", "withdraw", "revise", "drop", "stop"],
+    "plans": {
+      "version": 1,
+      "terms": [6, 12, 24],
+      "limit": 24,
+      "steps": 8,
+      "stalled": 3,
+      "goals": ["team", "site", "stock", "fund", "metric"],
+      "actions": ["supply", "build", "learn", "donate"]
+    },
     "programs": {
       "terms": [6, 12, 24],
       "min_gain": 2,

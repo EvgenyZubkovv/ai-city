@@ -7,6 +7,7 @@ import society
 import governance
 import laws
 import planning
+import city_needs
 import technology
 import future
 import rulebook
@@ -73,6 +74,7 @@ def migrate(s, catalog=CATALOG):
     mastery.migrate(s)
     capacity(s)
     land.refresh(s)
+    city_needs.publish(s)
 
 
 def capacity(s):

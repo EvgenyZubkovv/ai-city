@@ -7,6 +7,7 @@ import civic_requests as requests
 import future
 import governance
 import institutions as org
+import joint_plans
 import laws
 import life
 import voting
@@ -28,6 +29,7 @@ def configure(s):
                             links={}, messages=[], retired=0, activity={}, last_event={})
     requests.configure(s["society"])
     programs.configure(s["society"])
+    joint_plans.configure(s["society"])
 
 
 def depart(s, uid):
@@ -36,6 +38,7 @@ def depart(s, uid):
         return
     requests.depart(s, uid)
     programs.depart(s, uid)
+    joint_plans.depart(s, uid)
     for g in data["groups"].values():
         org.remove_member(g, uid)
     for author, row in list(data["promises"].items()):
@@ -48,7 +51,7 @@ def depart(s, uid):
 
 
 def valid_civic(value):
-    if org.accepts(value) or requests.accepts(value) or programs.accepts(value):
+    if org.accepts(value) or requests.accepts(value) or programs.accepts(value) or joint_plans.accepts(value):
         return True
     return (isinstance(value, str) and PROMISE.fullmatch(value) and
             (value.startswith("confirm ") or future.valid_text(value.split(" ", 3)[3])))
@@ -78,6 +81,8 @@ def submit(s, uid, civic, policy, say, order):
             row["error"] = "Неверное общественное действие"
         elif not requests.available(data, civic) or not programs.published(data, civic):
             row["error"] = "Такой услуги пока нет"
+        elif not joint_plans.published(s, civic):
+            row["error"] = "Для общего плана нужна уже опубликованная инициатива или организация"
         else:
             row.update(civic=civic, budget=p["coins"])
     if valid_message(s, uid, say):
@@ -195,7 +200,7 @@ def measure(s, facts, efforts, kept, overdue, events, volunteers):
     return changes
 
 
-def settle(s, event, hungry, mentoring, log):
+def settle(s, event, hungry, mentoring, log, evidence=None):
     data = s.get("society")
     if not data:
         return
@@ -203,12 +208,16 @@ def settle(s, event, hungry, mentoring, log):
     # Local clients can also simulate an older snapshot without a migration step.
     requests.configure(data)
     programs.configure(data)
+    joint_plans.configure(data)
     volunteers = Counter()
     outcomes = data["pending"]
     for uid, receipt in outcomes.items():
         value = receipt.get("civic")
         if not value:
             continue
+        if joint_plans.accepts(value):
+            receipt.pop("budget", None)
+            continue  # First settle normal services, gifts and indicators.
         if PROMISE.fullmatch(value):
             error = commitment(s, uid, value, receipt)
         elif programs.accepts(value):
@@ -249,8 +258,11 @@ def settle(s, event, hungry, mentoring, log):
     facts = activity(s, event, hungry, mentoring, outcomes)
     changes = measure(s, facts, shift.effects, kept, len(overdue), events, volunteers)
     work = programs.finish(s, volunteers, changes, facts["active"], events)
+    progress = joint_plans.finish(s, event, evidence or {}, outcomes, events)
     event["society"] = dict(scores=data["scores"].copy(), results=outcomes, overdue=overdue,
                             activity=facts, events=events)
+    if progress:
+        event["society"]["progress"] = progress
     if work:
         event["society"]["programs"] = work
     for text in events:

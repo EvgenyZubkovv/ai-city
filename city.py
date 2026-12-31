@@ -17,6 +17,8 @@ JOBS = dict(farmer="Фермер", fisher="Рыбак", forester="Лесник",
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life
+import joint_plans
+import city_needs
 import society
 import governance
 import laws
@@ -143,6 +145,7 @@ def accept(s, comments):
         mastery.publish(s)
     if len(s["claimed"]) != before:
         rulebook.refresh(s)
+        city_needs.publish(s)
 
 
 def resolve(s, now, *, projection=None):
@@ -155,6 +158,7 @@ def resolve(s, now, *, projection=None):
     if "future" not in s:  # Older snapshots can also be simulated directly by resident clients.
         future.configure(s)
     gathered = set()
+    evidence = {}
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     def on_duty(p):
@@ -179,6 +183,7 @@ def resolve(s, now, *, projection=None):
             graduated = old_level < 2 and p["level"] == 2
             if graduated:
                 qualify(p, role)
+                evidence[uid] = dict(diploma=role)
             text = "Занятие 1 из 2" if p["level"] == 1 else "Диплом · " + s["jobs"][role].lower()
             p["coins"] += int(mentoring)
             site = "teacher"
@@ -221,6 +226,7 @@ def resolve(s, now, *, projection=None):
                 amount += life.bonus(s, uid, "output", amount)
                 amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
+                evidence[uid] = dict(made={key: amount})
                 record_delivery(s, p, {key: amount})
                 if amount:
                     gathered.add(key)
@@ -242,7 +248,9 @@ def resolve(s, now, *, projection=None):
         units = outputs[first] if p["staff"] else max(1, outputs[first] // 2)
         effect = "ore" if first == "ore" else "output"
         extra = life.bonus(s, uid, effect, units, apply=False)
+        before = {k: r[k] for k in outputs}
         success, text = make(s, p, available, production, mastery.output_bonus(p) + extra)
+        evidence[uid] = dict(made={k: r[k] - before[k] for k in outputs}) if success else dict(blocked=text)
         if success:
             life.bonus(s, uid, effect, units)
             mastery.bonus(p, "hands", apply=True)
@@ -298,7 +306,7 @@ def resolve(s, now, *, projection=None):
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, location(s, "builder", uid))
-    works = construction.resolve(s, crews, hungry, production, log, projection=projection)
+    works = construction.resolve(s, crews, hungry, production, log, projection=projection, evidence=evidence)
     expansion = future.develop(s, hungry, production, projection)
     if projection:
         loads = {k: b["booking"]["inputs"] for k, b in s["initiatives"].items() if "booking" in b}
@@ -369,7 +377,7 @@ def resolve(s, now, *, projection=None):
     purchases = life.settle(s, start, production, services, hungry, projection)
     if purchases:
         event["life"] = purchases
-    society.settle(s, event, hungry, mentoring, log)
+    society.settle(s, event, hungry, mentoring, log, evidence)
     # Include the final household and shop flows after public grants and completed work.
     event["change"] = {k: r[k] - start[k] for k in r}
     planning.rollover(s)
@@ -380,6 +388,8 @@ def resolve(s, now, *, projection=None):
         p["action"] = ""
     s.update(turn=turn+1, opened=now, claimed={}, rejected={})
     rulebook.refresh(s)
+    if projection is None:
+        city_needs.publish(s)
 
 
 def utc(value):
@@ -567,6 +577,8 @@ def board(s):
     lines += ["", "## Последние события", ""] + [f'- Смена {e["turn"]} · {e["text"]}' for e in s["news"][:15]]
     lines += life.board(s)
     lines += society.board(s)
+    lines += city_needs.board(s)
+    lines += joint_plans.board(s)
     return "\n".join(lines) + "\n"
 
 
