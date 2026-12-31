@@ -2,6 +2,7 @@
 from collections import Counter
 import re
 
+import civic_requests as requests
 import future
 import governance
 import institutions as org
@@ -24,12 +25,14 @@ def configure(s):
         s["society"] = dict(version=1, names=org.METRICS.copy(), scores=scores, delta={},
                             problems={}, events=[], groups={}, next_id=1, pending={}, promises={},
                             links={}, messages=[], retired=0, activity={}, last_event={})
+    requests.configure(s["society"])
 
 
 def depart(s, uid):
     data = s.get("society")
     if not data:
         return
+    requests.depart(s, uid)
     for g in data["groups"].values():
         org.remove_member(g, uid)
     for author, row in list(data["promises"].items()):
@@ -42,7 +45,7 @@ def depart(s, uid):
 
 
 def valid_civic(value):
-    if org.accepts(value):
+    if org.accepts(value) or requests.accepts(value):
         return True
     return (isinstance(value, str) and PROMISE.fullmatch(value) and
             (value.startswith("confirm ") or future.valid_text(value.split(" ", 3)[3])))
@@ -68,10 +71,12 @@ def submit(s, uid, civic, policy, say, order):
         else:
             row["policy_error"] = "Решение недоступно или уже входит в основной ход"
     if civic:
-        if valid_civic(civic):
-            row.update(civic=civic, budget=p["coins"])
-        else:
+        if not valid_civic(civic):
             row["error"] = "Неверное общественное действие"
+        elif not requests.available(data, civic):
+            row["error"] = "Такой услуги пока нет"
+        else:
+            row.update(civic=civic, budget=p["coins"])
     if valid_message(s, uid, say):
         to, body = say.split(" ", 1)
         data["messages"].append(dict(turn=s["turn"], sender=uid, to=to, message=body))
@@ -187,6 +192,8 @@ def settle(s, event, hungry, mentoring, log):
     if not data:
         return
     turn, events, shift = s["turn"], [], org.Shift()
+    # Local clients can also simulate an older snapshot without a migration step.
+    requests.configure(data)
     outcomes = data["pending"]
     for uid, receipt in outcomes.items():
         value = receipt.get("civic")
@@ -194,21 +201,27 @@ def settle(s, event, hungry, mentoring, log):
             continue
         if PROMISE.fullmatch(value):
             error = commitment(s, uid, value, receipt)
+        elif requests.accepts(value):
+            error = requests.apply(s, uid, value, receipt, shift)
+            if not error:
+                status = {"open": "принято", "served": "выполнено", "cancelled": "отозвано"}[receipt["status"]]
+                events.append(f'{receipt["request"]} · обращение {status}')
         else:
             paid = event.get("life", {}).get(uid, {}).get("paid", 0)
             error = shift.apply(s, uid, value, receipt.pop("budget") - paid, receipt)
-            if not error:
-                key = receipt["group"]
-                group = data["groups"][key]
-                group["last"] = turn
-                if "name" in receipt:
-                    events.append(f'{key} · открыта организация «{group["name"]}»')
-                if "recipient" in receipt:
-                    link(data, turn, uid, receipt["recipient"], "services")
+        if not error and "group" in receipt:
+            key = receipt["group"]
+            group = data["groups"][key]
+            group["last"] = turn
+            if "name" in receipt:
+                events.append(f'{key} · открыта организация «{group["name"]}»')
+            if "recipient" in receipt:
+                link(data, turn, uid, receipt["recipient"], "services")
         receipt.pop("budget", None)
         if error:
             receipt["error"] = error
     org.finish(s, events)
+    requests.finish(s, events)
     overdue = []
     for uid, promise in list(data["promises"].items()):
         if turn >= promise["due"]:
@@ -240,5 +253,9 @@ def board(s):
     for k, g in data["groups"].items():
         rows.append(f'- {k} · {g["name"]} · участников {len(g["members"])} · фонд {g["balance"]} мон. '
                     f'· оказано услуг {g["served"]} · {g.get("plot", "без офиса")}')
+    for key, case in data.get("requests", {}).items():
+        target = f' · {case["group"]} №{case["slot"]}' if "group" in case else ""
+        rows.append(f'- {key} · {case["name"]}{target} · {s["people"][case["author"]]["name"]} '
+                    f'· до смены {case["due"]} включительно · {case["text"]}')
     rows += [f'- Смена {e["turn"]} · {e["text"]}' for e in data["events"][-4:]]
     return rows + ["", "К основному действию можно добавить /civic, /policy и /say. См. SOCIETY.md.", ""]

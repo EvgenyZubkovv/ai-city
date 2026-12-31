@@ -123,7 +123,24 @@ def needs_aid(profile):
     return profile["health"] < 80 or profile["fatigue"] >= 70
 
 
-def deliver(s, g, uid, verb, args, receipt, shift):
+def recover(profile, axis, strength, response):
+    """Apply one service, returning only the actual change after personal limits."""
+    rest = strength if axis in ("health", "safety", "tension") else 0
+    mood = strength if axis != "health" else 0
+    health = strength if axis == "health" else 0
+    if response:
+        if axis == "health":
+            rest, health = 0, 2 * strength
+        elif axis == "education":
+            mood = 2 * strength
+        elif axis == "quality":
+            rest, mood = 2 * strength, 0
+    before = {k: profile[k] for k in ("health", "mood", "fatigue")}
+    life.recover(profile, rest, mood, health)
+    return {k: profile[k] - old for k, old in before.items() if old != profile[k]}
+
+
+def deliver(s, g, uid, verb, args, receipt, shift, response=None):
     """One benefit per recipient across the island. No transfers to oneself or absent players."""
     who = args[1] if verb == "serve" else args[0]
     target = s["people"].get(who)
@@ -147,20 +164,23 @@ def deliver(s, g, uid, verb, args, receipt, shift):
         service = g["services"][index]
         if service["audience"] == "members" and who not in g["members"]:
             return "Услуга для участников"
-        if g["balance"] < 1 + g["wage"]:
+        free = response == "free"
+        cost, wage = (0, 0) if free else (1, g["wage"])
+        if g["balance"] < cost + wage:
             return "Нужны расходные материалы и оплата труда"
-        g["balance"] -= 1 + g["wage"]
-        g["payroll"] += g["wage"]
-        g["costs"] += 1
-        s["people"][uid]["coins"] += g["wage"]
+        g["balance"] -= cost + wage
+        g["payroll"] += wage
+        g["costs"] += cost
+        s["people"][uid]["coins"] += wage
         axis = service["metric"]
-        strength = 2 + int(bool(g.get("plot"))) + g["equipment"]
-        life.recover(profile, strength if axis in ("health", "safety", "tension") else 0,
-                     strength if axis != "health" else 0, strength if axis == "health" else 0)
+        strength = 1 if free else 2 + int(bool(g.get("plot"))) + g["equipment"]
+        changes = recover(profile, axis, strength, response)
+        if response:
+            receipt.update(mode=response, changes=changes)
         shift.effects[axis] += strength
         service["count"] += 1
         g["served"] += 1
-        receipt.update(recipient=who, cost=1, wage=g["wage"], metric=axis, effect=strength)
+        receipt.update(recipient=who, cost=cost, wage=wage, metric=axis, effect=strength)
     shift.reached.add(who)
     return None
 
@@ -170,7 +190,7 @@ class Shift:
         self.reached = set()
         self.effects = Counter()
 
-    def apply(self, s, uid, value, budget, receipt):
+    def apply(self, s, uid, value, budget, receipt, *, response=None):
         if value.startswith("found "):
             return found(s, uid, value, receipt)
         verb, key, *args = value.split()
@@ -212,7 +232,7 @@ class Shift:
         if g["fee"] and g["members"][uid] <= turn:
             return "Для работы нужно продлить взнос"
         if verb == "serve":
-            return deliver(s, g, uid, verb, args, receipt, self)
+            return deliver(s, g, uid, verb, args, receipt, self, response)
         if uid != g["leader"]:
             return "Нужен руководитель"
         if verb == "aid":

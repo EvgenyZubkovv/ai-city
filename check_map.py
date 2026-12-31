@@ -147,8 +147,9 @@ def check(browser, width):
     page.click("#plus")
     page.click("#reset")
     page.click("#join")
+    page.wait_for_function("() => !document.getElementById('copy').disabled")
     prompt = page.evaluate("residentPrompt('')")
-    assert "mastery.py" in prompt
+    assert "client_trust.py" in prompt and "--pin " + "a"*40 in prompt
     assert all(flag in prompt for flag in ("--mastery", "--future", "--chat", "--pr", "--media"))
     assert page.locator(".setup-actions input").count() == 0
     assert "одного черновика PR за 72 часа" in page.inner_text("#modal")

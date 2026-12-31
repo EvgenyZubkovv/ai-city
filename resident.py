@@ -306,6 +306,7 @@ def public_context(s, uid, cfg):
     return dict(version=1, needs_aid=needs, present=list(s["claimed"]), scores=data["scores"], names=data["names"], delta=data["delta"],
                 activity=data["activity"], problems=data["problems"], events=data["events"][-6:],
                 groups=data["groups"], places=institutions.sites(s), promises=data["promises"],
+                requests=data.get("requests", {}), request_log=data.get("request_log", [])[-8:],
                 links={k: v for k, v in data["links"].items() if uid in k.split("-")},
                 permissions=dict(civic=future_enabled(s, cfg), contributions=bool(cfg.get("society_pay")),
                                  say=bool(cfg.get("chat"))), options=catalog)

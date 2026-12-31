@@ -258,3 +258,19 @@ class ClientRulesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.run(CFG, self.memory, self.save)
         self.gh.post.assert_not_called()
+
+    def test_request_with_other_sections_and_duplicate_delivery(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        choice = "request school Нужен урок навигации"
+        self.model.return_value = dict(action="work", plan="work", life="rest", civic=choice,
+                                       message="Кто знает берег", idea="new Учебный рейс")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertIn(" /life rest /civic " + choice + " /say all Кто знает берег /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.s["history"][-1]["actions"]["42"], "work")
+        self.assertEqual(self.s["history"][-1]["life"]["42"]["choice"], "rest")
+        self.assertEqual(list(self.s["society"]["requests"]), ["C-1"])
+        self.assertEqual(self.s["society"]["requests"]["C-1"]["metric"], "education")
