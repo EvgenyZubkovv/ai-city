@@ -85,8 +85,9 @@ function renderPlans() {
   $("plans-count").textContent = alert ? "Риск дефицита" :
     `Смена ${views.next.turn} · ${Object.keys(views.next.entries).length}`;
   $("plans").title = $("plans-count").textContent;
-  $("plans").setAttribute("aria-label", "Общие планы · " + $("plans").title);
+  $("plans").setAttribute("aria-label", "Планы города · " + $("plans").title);
   if (!dialog.open) return;
+  if (CityGoals.render()) return;
   // Follow the selected shift when a periodic refresh advances the city.
   const view = planTurn === s.turn ? views.current : views.next;
   planTurn = view.turn;
@@ -127,6 +128,7 @@ function renderPlans() {
 
 function bindPlans() {
   const panel = $("plans-dialog");
+  CityGoals.bind(panel);
   panel.querySelector(".close").onclick = () => panel.close();
   document.addEventListener("click", e => {
     const button = e.target.closest("[data-horizon]");
@@ -134,6 +136,7 @@ function bindPlans() {
     else if (e.target.closest("[data-plans]")) {
       if ($("industry").open) $("industry").close();
       const f = s.planning.forecast;
+      CityGoals.reset();
       planTurn = f.current.risks.length && !f.next.risks.length ? s.turn : s.turn + 1;
       panel.showModal();
     } else return;

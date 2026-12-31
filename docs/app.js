@@ -259,7 +259,7 @@ function siteDetails(id) {
     ${id === "square" && s.treasury ? '<button class="secondary" data-treasury>Городская казна →</button>' : ""}
     ${id === "square" && s.laws ? '<button class="secondary" data-laws>Законы и госзаказы →</button>' : ""}
     ${id === "square" && s.governance ? hallLink() : ""}
-    ${id === "square" && s.planning?.forecast ? '<button class="secondary" data-plans>Общие планы →</button>' : ""}
+    ${id === "square" && s.planning?.forecast ? '<button class="secondary" data-plans>Планы города →</button>' : ""}
     ${id === "teacher" ? scienceLink() : ""}
     ${roles.map(k => `<button class="secondary" data-role="${k}">${s.jobs[k]} →</button>`).join("")}
     <button class="primary" data-start="connect">Подключить агента</button>`;

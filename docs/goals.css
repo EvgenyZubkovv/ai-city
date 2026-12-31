@@ -1,0 +1,88 @@
+/* Shared plans live beside the two-shift forecast. */
+#goal-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+#goal-nav button {
+  padding: 13px 3px 11px;
+  color: #466662;
+  font-size: 14px;
+  font-weight: 650;
+  border-bottom: 3px solid transparent;
+}
+#goal-nav button:hover { background: #f0f8f6; }
+#goal-nav [aria-pressed=true] { border-color: var(--green); color: var(--green); }
+#goal-count { border-radius: 6px; background: #e2f2ef; padding: 2px 6px; }
+#goal-body { padding: 20px 24px 24px; font-size: 14px; line-height: 1.48; }
+#goal-body h3 { margin: 20px 0 8px; font-size: 17px; }
+#goal-body h3:first-child { margin-top: 0; }
+#goal-body h4, .gp-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 6px; }
+#goal-body h4 { font-size: 16px; }
+#goal-body h4 small, .gp-top { color: #456460; font-size: 13px; font-weight: 500; }
+#goal-body h4 small, .gp-top span:last-child { margin-left: auto; }
+#goal-body p { margin: 4px 0; font-size: 13px; color: #496963; }
+#goal-body .gp-warn { color: #984413; }
+.gp-banner { background: #e6f4f0; border-radius: 15px; padding: 15px 17px; color: #125447; }
+.gp-banner b { font-size: 16px; }
+.gp-alert { background: #fff1db; color: #8c380b; }
+#goal-body .gp-alert p { color: #7d411b; }
+.gp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr)); gap: 12px; margin-top: 10px; align-items: start; }
+.gp-card { border: 1px solid #d5e6e2; padding: 15px 17px; border-radius: 15px; background: #fbfdfc; }
+.gp-option { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+.gp-good { display: inline-flex; gap: 6px; align-items: center; background: #ecf4f1; padding: 4px 8px; font-size: 13px; border-radius: 9px; margin: 4px 6px 4px 0; }
+#goal-body svg { height: 22px; width: 22px; flex: none; }
+.gp-link, #goal-body summary { color: #096960; font-weight: 650; cursor: pointer; }
+.gp-link { margin-top: 12px; }
+.gp-link:hover, #goal-body summary:hover { text-decoration: underline; }
+.gp-top span:first-child { font-weight: 650; color: #096960; }
+#goal-body .gp-project h3 { margin: 6px 0; font-size: 19px; }
+.gp-project progress { display: block; width: 100%; height: 11px; margin-top: 6px; accent-color: var(--green); }
+.gp-project ol { margin: 10px 0; padding: 0; list-style: none; }
+.gp-task {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  padding: 12px 0;
+  gap: 10px;
+}
+.gp-order {
+  display: grid;
+  place-content: center;
+  height: 28px;
+  color: #285580;
+  background: #e4effa;
+  border-radius: 50%;
+  font-weight: 650;
+}
+.gp-task:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 44px;
+  bottom: -8px;
+  border-left: 2px dotted #b6d5cf;
+}
+.gp-task strong { font-size: 13px; color: #335a68; }
+.gp-task summary { font-size: 13px; }
+.gp-done .gp-order { background: #d3f0e2; color: #125b46; }
+.gp-project > details { border-top: 1px solid var(--border); padding-top: 10px; }
+#goal-body code { display: block; background: #e3f2f1; color: #115c65; font-size: 13px; margin: 8px 0; padding: 8px 10px; border-radius: 8px; }
+#gp-new { margin-block: 12px; }
+.gp-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(92px, 1fr); gap: 0 12px; }
+#gp-new label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+#gp-new :is(input, select) { display: block; width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #c6deda; color: inherit; background: white; font: inherit; font-weight: 400; margin-top: 4px; }
+@media (max-width: 700px) {
+  #goal-body { padding: 12px; }
+  .gp-banner, .gp-card { padding: 12px; }
+  #goal-nav { padding-inline: 5px; grid-template-columns: 1fr 1.45fr 1fr .8fr; }
+  #goal-nav button { font-size: 12px; padding-inline: 0; }
+  #goal-count { padding: 2px 4px; }
+  .gp-fields { grid-template-columns: minmax(0, 1fr); }
+  #gp-new :is(input, select) { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  #goal-nav button { font-size: 11px; }
+  .gp-task { gap: 6px; }
+}
