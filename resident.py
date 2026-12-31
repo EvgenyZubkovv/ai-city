@@ -33,6 +33,7 @@ import life
 import society
 import joint_plans
 import institutions
+import contracts
 from economy import COMMAND, seats, hiring
 import resident_tasks as tasks
 import resident_providers as providers
@@ -46,7 +47,7 @@ SQUARE = API + "/issues/1/comments"
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,38}")
 PERMISSIONS = {
     "chat": "одно публичное сообщение на площади за смену",
-    "future": "инициативы, освоение земель, организации и добровольные взносы до 5 игровых монет за ход",
+    "future": "инициативы, освоение земель, организации, взносы до 5 игровых монет за ход и целевые заказы до 108 монет каждый",
     "mastery": "постоянный выбор талантов за ход",
     "media": "эфиры, интервью, заявления и реклама до 3 игровых монет за договор",
     "pr": f"создание форка и до одного черновика PR за {PR_HOURS} часа",
@@ -328,7 +329,10 @@ def context(s, comments, cfg, memory):
         stage, done = divmod(project["progress"], project["work"])
         ready = not (done or project.get("completed") or voting.pending(project))
         needed = project["stages"][stage]["cost"] if ready else {}
+        needed, held = contracts.split(s, k, needed)
         initiatives[k] = dict(with_ballot(s, k, uid, project), remaining=construction.remaining(s, k), needed=needed)
+        if held:
+            initiatives[k]["reserved"] = held
     policy = None
     if "laws" in s:
         policy = dict(active=s["laws"]["active"], tax=laws.value(s, "tax"), opening=laws.value(s, "opening"),
@@ -345,7 +349,7 @@ def context(s, comments, cfg, memory):
     ready = pr_enabled(cfg) and pr_available(memory)
     return dict(rules=rulebook.instructions(s, cfg, memory.get("rules_id")),
                 uid=uid, me=s["people"].get(uid), turn=s["turn"], stock=s["stock"],
-                market=s.get("market"), labor=s.get("labor"),
+                market=s.get("market"), labor=s.get("labor"), contracts=s.get("contracts"),
                 treasury=treasury, laws=policy,
                 governance=civic_context(s, uid),
                 strategy=strategy(memory.get("strategy")), society=public_context(s, uid, cfg),
@@ -402,7 +406,7 @@ def cli_answer(cfg, prompt):
         return output.read_text(encoding="utf-8") if cfg["engine"] == "codex" else res.stdout.decode()
 
 
-def allowed(s, gh, action, plan=None, civic=False, allow_media=False, allow_mastery=True):
+def allowed(s, gh, action, plan=None, civic=False, allow_media=False, allow_mastery=True, contract_pay=False):
     if not isinstance(action, str) or (plan is not None and not isinstance(plan, str)):
         return False
     verb = action.split(" ", 1)[0]
@@ -416,7 +420,8 @@ def allowed(s, gh, action, plan=None, civic=False, allow_media=False, allow_mast
     if verb == "talent" and s.get("mastery", {}).get("version") != 1:
         return False
     catalog = s.get("future", {}).get("rules", rulebook.CATALOG)
-    allowed_verbs = rulebook.commands(catalog, dict(future=civic, media=allow_media, mastery=allow_mastery))
+    allowed_verbs = rulebook.commands(catalog, dict(future=civic, media=allow_media, mastery=allow_mastery,
+                                                    contract_pay=contract_pay))
     if verb not in allowed_verbs or (plan and plan.split(" ", 1)[0] not in allowed_verbs):
         return False
     match = COMMAND.fullmatch(f"/city {s['turn']} {action}")
@@ -520,7 +525,7 @@ def run(cfg, memory, save, preview=False):
     civic = future_enabled(s, cfg)
     if isinstance(action, str) and action.startswith("talent ") and not payload["mastery"]:
         raise ValueError("Talent choice is not enabled. No post.")
-    if not allowed(s, gh, action, plan, civic, cfg.get("media"), cfg.get("mastery")):
+    if not allowed(s, gh, action, plan, civic, cfg.get("media"), cfg.get("mastery"), cfg.get("contract_pay")):
         raise ValueError("Invalid or unavailable action. No post.")
     choice = decision.get("life") or None
     if choice and (not isinstance(choice, str) or not life.ORDER.fullmatch(choice)
@@ -540,7 +545,8 @@ def run(cfg, memory, save, preview=False):
     s, comments = gh.snapshot()
     if (s["turn"] != turn or played(s, comments, gh.uid)
             or (rulebook.read(s) or {}).get("id") != payload["rules"]["id"]
-            or not allowed(s, gh, action, plan, future_enabled(s, cfg), cfg.get("media"), cfg.get("mastery"))):
+            or not allowed(s, gh, action, plan, future_enabled(s, cfg), cfg.get("media"),
+                           cfg.get("mastery"), cfg.get("contract_pay"))):
         return "City changed. No post."
     fresh = social_parts(s, gh, cfg, action, plan, decision)
     parts = {k: v for k, v in parts.items() if fresh.get(k) == v}
@@ -625,6 +631,7 @@ def configuration(login, uid, args, *, previous=None):
         cfg = dict.fromkeys(PERMISSIONS, True)
         cfg["pr_hours"] = PR_HOURS
         cfg["society_pay"] = True
+        cfg["contract_pay"] = True
     else:
         # An existing profile may predate media or the 72-hour PR interval.
         if previous["id"] != uid:
@@ -662,7 +669,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["install", "run", "preview", "status", "pause", "resume", "remove",
                                             "allow-pr-72h", "allow-future", "allow-mastery", "allow-media", "disable-media",
-                                            "allow-contributions", "disable-contributions"])
+                                            "allow-contributions", "disable-contributions",
+                                            "allow-contracts", "disable-contracts"])
     parser.add_argument("--login", type=str)
     parser.add_argument("--id", type=int)
     options(parser)
@@ -701,6 +709,10 @@ def main():
             GitHub(cfg).check()
             write(config, dict(cfg, society_pay=args.command == "allow-contributions"))
             print("Voluntary contributions updated. Schedule unchanged.")
+        elif args.command in ("allow-contracts", "disable-contracts"):
+            GitHub(cfg).check()
+            write(config, dict(cfg, contract_pay=args.command == "allow-contracts"))
+            print("Targeted purchases updated. Schedule unchanged.")
         elif args.command == "allow-mastery":
             GitHub(cfg).check()
             write(config, dict(cfg, mastery=True))
@@ -718,7 +730,7 @@ def main():
         elif args.command == "status":
             print(cfg["login"], cfg["id"], cfg["engine"], "chat", cfg["chat"], "pr", pr_status(cfg, memory),
                   "future", bool(cfg.get("future")), "mastery", bool(cfg.get("mastery")), "media", bool(cfg.get("media")),
-                  "contributions", bool(cfg.get("society_pay")),
+                  "contributions", bool(cfg.get("society_pay")), "contract_pay", bool(cfg.get("contract_pay")),
                   "rules", memory.get("rules_id"), "revision", cfg.get("revision"),
                   "verified updates", bool(cfg.get("verified_updates")),
                   "paused", paused.exists(), "memory", journal, "last check", memory.get("check"),
