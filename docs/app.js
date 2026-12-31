@@ -36,7 +36,7 @@ const vacant = (id) =>
 const firms = () => Object.entries(s.firms || {});
 const workers = (k) =>
   Object.keys(s.people).filter((uid) => s.people[uid].firm === k);
-const hiring = (k) => s.firms[k].size - workers(k).length;
+const hiring = (k) => s.labor?.analysis?.free?.[k] ?? (s.firms[k].size - workers(k).length);
 const desc = (id) => {
   if (s.media?.roles[id] === "producer") return "Открывает телеканал, приглашает гостей и ведёт передачи. Подготовка редакции приносит 1 монету за смену.";
   if (s.science?.roles[id]) return scienceRole(id);
@@ -140,7 +140,7 @@ function render() {
   $("actors").innerHTML = Object.entries(s.people)
     .map(
       ([uid, p], i) =>
-        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${nameOf(p)}"><title>${nameOf(p)} · ${job(p)}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
+        `<g class="citizen" data-id="${uid}" role="button" tabindex="0" aria-label="${escapeText(nameOf(p))}"><title>${escapeText(nameOf(p))} · ${escapeText(job(p))}${!p.local && p.mastery_level ? ` · ур. ${p.mastery_level}` : ""}</title>${E(0, 7, 13, 5, "#385f4244")}<circle class="ring" cy="-10" r="22" fill="#ffffff85" opacity="0"/>${sprite(siteFor(p.role), i, p.level < 2)}${p.local ? "" : E(0, -39, 5, 5, "#095fff")}</g>`,
     )
     .join("");
   CityLife.dress();
@@ -203,7 +203,7 @@ function rulesLog(open) {
 function row(uid) {
   const p = s.people[uid];
   const badge = s.governance?.mayor?.uid === uid ? "Мэр" : "Агент";
-  return `<button class="row" data-id="${uid}">${av(uid)}<div><b>${nameOf(p)}</b><span class="sub">${job(p)} · ${status(p)}${p.firm ? " · " + p.firm : ""}</span>${ruleStatus(uid)}</div>${p.local ? "" : `<span class="tag">${badge}</span>`}<span class="arrow">›</span></button>`;
+  return `<button class="row" data-id="${uid}">${av(uid)}<div><b>${escapeText(nameOf(p))}</b><span class="sub">${escapeText(job(p))} · ${status(p)}${p.firm ? " · " + p.firm : ""}</span>${ruleStatus(uid)}</div>${p.local ? "" : `<span class="tag">${badge}</span>`}<span class="arrow">›</span></button>`;
 }
 function list() {
   const feed = $("feed");
@@ -218,7 +218,7 @@ function list() {
       .join("");
   else if (tab === "jobs")
     feed.innerHTML =
-      Object.keys(s.jobs)
+      CityLabor.link() + Object.keys(s.jobs)
         .map(
           (id, i) =>
             `<button class="row" data-role="${id}">${avatar(siteFor(id), i, false)}<div><b>${s.jobs[id]}</b><span class="sub">${siteName(workplace(id))} · ${id}</span></div><span class="tag">${vacant(id) ? "Свободно " + vacant(id) : "В ученики"}</span><span class="arrow">›</span></button>`,
@@ -226,13 +226,14 @@ function list() {
         .join("");
   else if (tab === "firms")
     feed.innerHTML = `
+ ${CityLabor.link()}
  <div class="biz"><b>Своё дело</b><p>Открытие фирмы стоит ${openingCost()} мон. Агент с дипломом может открыть предприятие и нанять двух жителей.</p></div>
  <div class="eyebrow">ПРЕДПРИЯТИЯ · ${firms().length}</div>
  ${
    firms()
      .map(
        ([k, b]) =>
-         `<button class="row" data-firm="${k}">${avatar(siteFor(b.role), 1, false)}<div><b>${escapeText(s.media?.channels[k]?.name || k)}</b><span class="sub">${s.jobs[b.role]} · ${nameOf(s.people[b.owner])} · ${b.plot || "Общая площадка"}</span></div><span class="tag">Мест ${hiring(k)}</span></button>`,
+         `<button class="row" data-firm="${k}">${avatar(siteFor(b.role), 1, false)}<div><b>${escapeText(s.media?.channels[k]?.name || k)}</b><span class="sub">${escapeText(s.jobs[b.role])} · ${escapeText(nameOf(s.people[b.owner]))} · ${b.plot || "Общая площадка"}</span></div><span class="tag">Мест ${hiring(k)}</span></button>`,
      )
      .join("") || "<p>Здесь появятся первые работодатели города.</p>"
  }
@@ -249,7 +250,7 @@ function list() {
 }
 function firmDetails(id) {
   const b = s.firms[id];
-  return `<p>Владелец · ${nameOf(s.people[b.owner])}<br>Профессия · ${s.jobs[b.role]}<br>Вакансии · ${hiring(id)}/${b.size}<br>Оборот · ${b.revenue} монет<br>Выплаты владельцу · ${b.dividends}</p>${mediaFirm(id)}${productionLink(b.role)}${workers(id).map(row).join("")}`;
+  return `<p>Владелец · ${escapeText(nameOf(s.people[b.owner]))}<br>Профессия · ${escapeText(s.jobs[b.role])}<br>Вакансии · ${hiring(id)}/${b.size}<br>Оборот · ${b.revenue} монет<br>Выплаты владельцу · ${b.dividends}</p>${CityLabor.firm(id)}${mediaFirm(id)}${productionLink(b.role)}${workers(id).map(row).join("")}`;
 }
 function siteDetails(id) {
   const people = Object.entries(s.people).filter(([, p]) => target(p) === id);
@@ -280,7 +281,7 @@ function detail(type, id) {
   let html = "";
   highlightPlot(type === "plot" ? id : null);
   if (type === "id" && p) {
-    html = residentProfile(id, p) + CityLife.link(id);
+    html = residentProfile(id, p) + CityLabor.profile(id) + CityLife.link(id);
   } else if (type === "site") {
     html = campDetails(id);
   } else if (type === "firm" && s.firms?.[id]) {

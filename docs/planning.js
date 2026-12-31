@@ -34,6 +34,8 @@ function planEntry(uid, row) {
   let action = escapeText(row.action);
   if (verb === "work") action = (row.student ? "Учёба · " : "") + role;
   if (verb === "join" || verb === "study") action = (verb === "join" ? "Переход" : "Учёба") + " · " + escapeText(s.jobs[arg]);
+  if (verb === "train" || verb === "practice") action = (verb === "train" ? "Доп. обучение" : "Практика") + " · " + escapeText(s.jobs[arg]);
+  if (verb === "shift") action = `Договор ${escapeText(arg)} · ${role}`;
   if (verb === "build") action = `Строительство · ${site}`;
   if (verb === "research") action = `Исследование · ${escapeText(arg.toUpperCase())}`;
   if (verb === "develop") action = "Освоение территории · " + escapeText(arg);
@@ -136,7 +138,7 @@ function bindPlans() {
     else if (e.target.closest("[data-plans]")) {
       if ($("industry").open) $("industry").close();
       const f = s.planning.forecast;
-      CityGoals.reset();
+      CityGoals.reset(e.target.closest("[data-labor]"));
       planTurn = f.current.risks.length && !f.next.risks.length ? s.turn : s.turn + 1;
       panel.showModal();
     } else return;

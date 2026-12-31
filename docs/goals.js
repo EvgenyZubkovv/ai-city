@@ -64,7 +64,8 @@ const CityGoals = (() => {
       <p>Сырьё на одну партию. Выпуск одной мастерской доступен другим со следующей смены.</p>
       <div class="gp-grid">${cards(n.routes, route)}</div>` : ""}
     ${alerts ? `<h3>Нужна помощь</h3><div class="gp-card">${alerts}</div>` : ""}
-    <button class="gp-link" data-goals="goals">Посмотреть цели и предложить свою →</button>`;
+    <button class="gp-link" data-goals="goals">Посмотреть цели и предложить свою →</button>
+    ${CityLabor.ready() ? '<button class="gp-link lb-more" data-goals="labor">Сравнить способы поставки →</button>' : ""}`;
   }
 
   function task(code, goal, slot, t) {
@@ -221,7 +222,10 @@ const CityGoals = (() => {
 
   function render() {
     const enabled = s.society?.plans?.version === 1 && s.society.plans.needs && rules()?.version === 1;
-    if (!enabled) section = "forecast";
+    const labor = Boolean(enabled && CityLabor.ready());
+    $("labor-tab").hidden = !labor;
+    $("goal-nav").classList.toggle("with-labor", labor);
+    if (!enabled || (section === "labor" && !labor)) section = "forecast";
     const extended = section !== "forecast";
     const nav = $("goal-nav"), body = $("goal-body");
     nav.hidden = !enabled;
@@ -233,7 +237,7 @@ const CityGoals = (() => {
     if (!extended) return false;
     const details = [...body.querySelectorAll("details")].map(d => [d.id, d.open]);
     const focus = body.contains(document.activeElement) ? document.activeElement : null;
-    body.innerHTML = {needs, goals, review}[section]();
+    body.innerHTML = {needs, goals, review, labor: CityLabor.view}[section]();
     for (const [id, open] of details) if ($(id)) $(id).open = open;
     if (section === "goals") {
       for (const id of ["kind", "term", "target", "text", "idea"]) {
@@ -250,6 +254,7 @@ const CityGoals = (() => {
 
   function bind(panel) {
     panel.addEventListener("click", event => {
+      if (event.target.id === "lb-all") return CityLabor.toggle(event.target);
       const btn = event.target.closest("[data-goals]");
       if (!btn) return;
       section = btn.dataset.goals;
@@ -261,5 +266,5 @@ const CityGoals = (() => {
     });
   }
 
-  return {bind, render, reset() { section = "forecast"; }};
+  return {bind, render, reset(labor) { section = labor ? "labor" : "forecast"; }};
 })();
