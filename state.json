@@ -1,7 +1,7 @@
 {
-  "turn": 42,
-  "revision": 152,
-  "opened": "2026-12-31T08:00:57Z",
+  "turn": 43,
+  "revision": 153,
+  "opened": "2026-12-31T12:00:50Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -32,20 +32,20 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 114,
-    "wood": 32,
-    "energy": 115,
-    "ore": 18,
+    "food": 116,
+    "wood": 34,
+    "energy": 117,
+    "ore": 15,
     "quartz": 12,
     "silicon": 0,
-    "metal": 0,
+    "metal": 3,
     "chips": 0,
     "tools": 0,
     "instruments": 0,
     "music": 0
   },
   "built": 9,
-  "progress": 4,
+  "progress": 8,
   "people": {
     "n0": {
       "name": "Мира",
@@ -55,7 +55,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 117,
+      "coins": 120,
       "detail": "Урожай +7",
       "firm": "",
       "skills": [
@@ -78,7 +78,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 117,
+      "coins": 120,
       "detail": "Улов +5",
       "firm": "",
       "skills": [
@@ -101,7 +101,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 117,
+      "coins": 120,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -124,7 +124,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 117,
+      "coins": 120,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -147,7 +147,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 117,
+      "coins": 120,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -170,7 +170,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 117,
+      "coins": 120,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -193,7 +193,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 40,
+      "coins": 41,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -216,7 +216,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 40,
+      "coins": 41,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -238,24 +238,25 @@
       "staff": true,
       "local": false,
       "last": 42,
-      "action": "operate F4",
-      "coins": 7,
-      "detail": "Заявка F4 · руда −3, энергия −2 → металл +3",
+      "action": "",
+      "coins": 9,
+      "detail": "F4 · Выпуск · руда −3, энергия −2 → металл +3 · +2 мон.",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
       ],
-      "xp": 132,
+      "xp": 143,
       "mastery_level": 5,
       "talent_points": 2,
       "talents": {
         "back": 2
       },
-      "streak": 6,
+      "streak": 7,
       "xp_once": {
         "diploma:builder": 0,
         "goal:stock:wood": 18,
-        "approved:F3:35": 38
+        "approved:F3:35": 38,
+        "product:metal": 42
       },
       "talent_meter": {
         "back": 466
@@ -268,21 +269,21 @@
       "staff": true,
       "local": false,
       "last": 42,
-      "action": "air travel F3",
-      "coins": 70,
-      "detail": "Заявка на эфир · Путешествия",
+      "action": "",
+      "coins": 74,
+      "detail": "Путешествия · F3 · Кузница маяка · рейтинг 78 · доход 4",
       "firm": "budni",
       "skills": [
         "baker",
         "producer"
       ],
-      "xp": 82,
+      "xp": 83,
       "mastery_level": 3,
       "talent_points": 1,
       "talents": {
         "hands": 1
       },
-      "streak": 0,
+      "streak": 1,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8,
@@ -323,6 +324,68 @@
     }
   },
   "news": [
+    {
+      "turn": 42,
+      "text": "Будни Ганзольки · Путешествия · F3 · Кузница маяка · рейтинг 78 · доход 4",
+      "uid": "112909265",
+      "site": "square",
+      "plot": "A3"
+    },
+    {
+      "turn": 42,
+      "text": "EvgenyZubkovv · F4 · Выпуск · руда −3, энергия −2 → металл +3 · +2 мон.",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F4"
+    },
+    {
+      "turn": 42,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 42,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 42,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 42,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 42,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 42,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 42,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 42,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 42,
       "text": "EvgenyZubkovv · Заявка F4 · руда −3, энергия −2 → металл +3",
@@ -640,152 +703,10 @@
       "text": "Лев · улов +5",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 38,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
-    },
-    {
-      "turn": 38,
-      "text": "EvgenyZubkovv · Заявка на стройку F4",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "F4"
-    },
-    {
-      "turn": 38,
-      "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
-      "uid": "112909265",
-      "site": "firm-budni",
-      "plot": "A3"
-    },
-    {
-      "turn": 37,
-      "text": "Будни Ганзольки · Путешествия · A2 · Академия · рейтинг 76 · доход 3",
-      "uid": "112909265",
-      "site": "square",
-      "plot": "A3"
-    },
-    {
-      "turn": 37,
-      "text": "EvgenyZubkovv · F4 · Каркас +3",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "F4"
-    },
-    {
-      "turn": 37,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 37,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 37,
-      "text": "eugeneshayunov · энергия −2, руда +3, кварц +2",
-      "uid": "36154190",
-      "site": "firm-rudnik",
-      "plot": "C5"
-    },
-    {
-      "turn": 37,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 37,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
     }
   ],
-  "claimed": {
-    "112909265": 8248287646,
-    "116307698": 8248899152
-  },
+  "claimed": {},
   "history": [
-    {
-      "turn": 14,
-      "at": "2026-12-26T20:00:45Z",
-      "moves": {
-        "112909265": 8097243793,
-        "116307698": 8097255398
-      },
-      "actions": {
-        "116307698": "research S-1",
-        "112909265": "research S-1"
-      },
-      "production": {},
-      "equipment": {},
-      "change": {
-        "food": 2,
-        "wood": 2,
-        "energy": 5,
-        "ore": 0,
-        "quartz": 0,
-        "silicon": 0,
-        "metal": 0,
-        "chips": 0,
-        "tools": 0
-      },
-      "science": {
-        "gained": 0,
-        "knowledge": 0,
-        "projects": {
-          "S-1": {
-            "points": 2,
-            "draw": 0,
-            "name": "Точный раскрой",
-            "state": "research"
-          }
-        }
-      },
-      "treasury": {
-        "taxes": 0,
-        "payers": {},
-        "projects": {},
-        "collecting": true,
-        "target": 45,
-        "fees": 0,
-        "spent": 0,
-        "available": 9,
-        "reserved": 0
-      },
-      "mastery": {
-        "112909265": {
-          "xp": 1,
-          "total_xp": 24,
-          "level": 2,
-          "talent_points": 1,
-          "sources": {
-            "research": 1
-          }
-        },
-        "116307698": {
-          "xp": 1,
-          "total_xp": 25,
-          "level": 2,
-          "talent_points": 1,
-          "sources": {
-            "research": 1
-          }
-        }
-      },
-      "plans": {
-        "112909265": "research S-1",
-        "116307698": "research S-1"
-      },
-      "boundary": "2026-12-26T20:00:00Z",
-      "mode": "tick"
-    },
     {
       "turn": 15,
       "at": "2026-12-27T00:00:42Z",
@@ -3841,6 +3762,165 @@
       },
       "boundary": "2026-12-31T08:00:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 42,
+      "at": "2026-12-31T12:00:50Z",
+      "moves": {
+        "112909265": 8248287646,
+        "116307698": 8248899152
+      },
+      "actions": {
+        "116307698": "operate F4",
+        "112909265": "air travel F3"
+      },
+      "production": {},
+      "equipment": {},
+      "media": {
+        "shows": {
+          "budni": {
+            "title": "F3 · Кузница маяка",
+            "plot": "F3",
+            "premiere": true,
+            "channel": "budni",
+            "name": "Будни Ганзольки",
+            "turn": 42,
+            "uid": "112909265",
+            "host": "Igaresha",
+            "kind": "travel",
+            "used": {
+              "energy": 1
+            },
+            "repeat": 0,
+            "rating": 78,
+            "trust": 78,
+            "heat": 35,
+            "reach": 17,
+            "public": 4,
+            "wage": 0,
+            "advertising": 0,
+            "income": 4
+          }
+        },
+        "audience": 17,
+        "public": 4
+      },
+      "services": {
+        "F4": {
+          "kind": "make",
+          "uid": "116307698",
+          "used": {
+            "ore": 3,
+            "energy": 2
+          },
+          "made": {
+            "metal": 3
+          },
+          "pay": 2
+        }
+      },
+      "technology": {
+        "production": {
+          "materials": {
+            "level": 1,
+            "resource": "wood",
+            "progress": 3,
+            "bonus": 0
+          }
+        },
+        "unlocked": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {},
+        "collecting": false,
+        "target": 27,
+        "fees": 0,
+        "spent": 4,
+        "available": 34,
+        "reserved": 0,
+        "broadcasts": 4
+      },
+      "mastery": {
+        "112909265": {
+          "xp": 1,
+          "total_xp": 83,
+          "level": 3,
+          "talent_points": 1,
+          "sources": {
+            "broadcast": 1
+          }
+        },
+        "116307698": {
+          "xp": 11,
+          "total_xp": 143,
+          "level": 5,
+          "talent_points": 2,
+          "sources": {
+            "production": 3,
+            "first_achievement": 5,
+            "first_product": 3
+          }
+        }
+      },
+      "life": {
+        "112909265": {
+          "paid": 0,
+          "choice": "rest"
+        },
+        "116307698": {
+          "paid": 0,
+          "choice": "rest"
+        }
+      },
+      "society": {
+        "scores": {
+          "ecology": 72,
+          "health": 83,
+          "education": 80,
+          "quality": 70,
+          "safety": 68,
+          "trust": 69,
+          "tension": 26
+        },
+        "results": {},
+        "overdue": [],
+        "activity": {
+          "active": 2,
+          "residents": 10,
+          "industry": 1,
+          "hunger": false,
+          "power": false,
+          "graduates": 2,
+          "mentor": true,
+          "strain": 0,
+          "comfort": 55,
+          "gap": 65,
+          "turnout": 0,
+          "missed": 0
+        },
+        "events": []
+      },
+      "change": {
+        "food": 2,
+        "wood": 2,
+        "energy": 2,
+        "ore": -3,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 3,
+        "chips": 0,
+        "tools": 0,
+        "instruments": 0,
+        "music": 0
+      },
+      "plans": {
+        "116307698": "operate F4",
+        "112909265": "air news"
+      },
+      "boundary": "2026-12-31T12:00:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -3966,8 +4046,8 @@
       "owner": "112909265",
       "role": "producer",
       "size": 3,
-      "revenue": 39,
-      "dividends": 12,
+      "revenue": 43,
+      "dividends": 13,
       "plot": "A3"
     },
     "rudnik": {
@@ -4367,17 +4447,7 @@
         "budget": 9,
         "paid": 9
       },
-      "completed": 38,
-      "booking": {
-        "uid": "116307698",
-        "inputs": {
-          "ore": 3,
-          "energy": 2
-        },
-        "outputs": {
-          "metal": 3
-        }
-      }
+      "completed": 38
     },
     "F3": {
       "name": "Кузница маяка",
@@ -5115,8 +5185,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-31T08:00:00Z",
-    "next_boundary": "2026-12-31T12:00:00Z",
+    "last_boundary": "2026-12-31T12:00:00Z",
+    "next_boundary": "2026-12-31T16:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -5147,9 +5217,9 @@
     "allowance": 6,
     "taxes": 47,
     "fees": 8,
-    "spent": 17,
+    "spent": 21,
     "reserved": 0,
-    "available": 38,
+    "available": 34,
     "target": 27
   },
   "laws": {
@@ -5174,99 +5244,11 @@
   },
   "planning": {
     "current": {
-      "116307698": "operate F4",
       "112909265": "air news"
     },
-    "next": {
-      "112909265": "air news"
-    },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 42,
-        "start": {
-          "food": 114,
-          "wood": 32,
-          "energy": 115,
-          "ore": 18,
-          "quartz": 12,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "demand": {
-          "food": 10,
-          "energy": 10,
-          "wood": 4,
-          "ore": 3
-        },
-        "projects": {},
-        "used": {
-          "food": 10,
-          "energy": 10,
-          "wood": 4,
-          "ore": 3
-        },
-        "made": {
-          "food": 12,
-          "wood": 6,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 3,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "end": {
-          "food": 116,
-          "wood": 34,
-          "energy": 117,
-          "ore": 15,
-          "quartz": 12,
-          "silicon": 0,
-          "metal": 3,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "operate F4",
-            "role": "builder",
-            "source": "accepted",
-            "inputs": {
-              "ore": 3,
-              "energy": 2
-            }
-          },
-          "112909265": {
-            "action": "air travel F3",
-            "role": "producer",
-            "source": "accepted",
-            "inputs": {
-              "energy": 1
-            }
-          }
-        },
-        "life": {
-          "112909265": {
-            "paid": 0,
-            "choice": "rest"
-          },
-          "116307698": {
-            "paid": 0,
-            "choice": "rest"
-          }
-        }
-      },
-      "next": {
         "turn": 43,
         "start": {
           "food": 116,
@@ -5330,6 +5312,61 @@
         "technology": {
           "wood": 1
         }
+      },
+      "next": {
+        "turn": 44,
+        "start": {
+          "food": 119,
+          "wood": 37,
+          "energy": 122,
+          "ore": 15,
+          "quartz": 12,
+          "silicon": 0,
+          "metal": 3,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 6,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "end": {
+          "food": 123,
+          "wood": 39,
+          "energy": 128,
+          "ore": 15,
+          "quartz": 12,
+          "silicon": 0,
+          "metal": 3,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "risks": [],
+        "entries": {}
       }
     }
   },
@@ -5429,7 +5466,7 @@
         "level": 1,
         "max_level": 2,
         "missing": [],
-        "progress": 2
+        "progress": 3
       },
       "ecology": {
         "resource": "food",
@@ -5878,6 +5915,11 @@
       "uid": "116307698",
       "turn": 40,
       "title": "Покоритель уровня 5"
+    },
+    "product:metal": {
+      "uid": "116307698",
+      "turn": 42,
+      "title": "Первый выпуск · Металл"
     }
   },
   "mastery_crown": "116307698",
@@ -5959,18 +6001,18 @@
         "name": "Будни Ганзольки",
         "opened": 27,
         "reach": 17,
-        "rating": 75,
-        "trust": 76,
-        "heat": 32,
-        "income": 39,
-        "shows": 13,
+        "rating": 78,
+        "trust": 78,
+        "heat": 35,
+        "income": 43,
+        "shows": 14,
         "last": {
-          "title": "F4 · Горная плавильня",
-          "plot": "F4",
+          "title": "F3 · Кузница маяка",
+          "plot": "F3",
           "premiere": true,
           "channel": "budni",
           "name": "Будни Ганзольки",
-          "turn": 40,
+          "turn": 42,
           "uid": "112909265",
           "host": "Igaresha",
           "kind": "travel",
@@ -5978,9 +6020,9 @@
             "energy": 1
           },
           "repeat": 0,
-          "rating": 75,
-          "trust": 76,
-          "heat": 37,
+          "rating": 78,
+          "trust": 78,
+          "heat": 35,
           "reach": 17,
           "public": 4,
           "wage": 0,
@@ -6280,6 +6322,29 @@
         "wage": 0,
         "advertising": 0,
         "income": 4
+      },
+      {
+        "title": "F3 · Кузница маяка",
+        "plot": "F3",
+        "premiere": true,
+        "channel": "budni",
+        "name": "Будни Ганзольки",
+        "turn": 42,
+        "uid": "112909265",
+        "host": "Igaresha",
+        "kind": "travel",
+        "used": {
+          "energy": 1
+        },
+        "repeat": 0,
+        "rating": 78,
+        "trust": 78,
+        "heat": 35,
+        "reach": 17,
+        "public": 4,
+        "wage": 0,
+        "advertising": 0,
+        "income": 4
       }
     ],
     "firsts": {
@@ -6411,19 +6476,21 @@
         "channels": [
           "budni"
         ]
+      },
+      "F3": {
+        "building": {
+          "name": "Кузница маяка",
+          "key": "site-f3",
+          "level": 1
+        },
+        "channels": [
+          "budni"
+        ]
       }
     },
     "ads": {},
     "invitations": {},
-    "bookings": {
-      "budni": {
-        "uid": "112909265",
-        "kind": "travel",
-        "args": [
-          "F3"
-        ]
-      }
-    },
+    "bookings": {},
     "approval": {}
   },
   "rules": {
@@ -6462,7 +6529,7 @@
           "misses": 0
         },
         "36154190": {
-          "status": "waiting",
+          "status": "inactive",
           "misses": 0
         }
       },
@@ -7090,7 +7157,7 @@
         "bag": {},
         "equipped": {},
         "meters": {},
-        "mood": 75,
+        "mood": 77,
         "health": 100,
         "comfort": 60,
         "fatigue": 0,
@@ -7105,7 +7172,7 @@
         "bag": {},
         "equipped": {},
         "meters": {},
-        "mood": 81,
+        "mood": 83,
         "health": 100,
         "comfort": 50,
         "fatigue": 0,
@@ -7121,7 +7188,7 @@
         "equipped": {},
         "meters": {},
         "mood": 69,
-        "health": 97,
+        "health": 98,
         "comfort": 50,
         "fatigue": 0,
         "prestige": 0,
@@ -7129,16 +7196,7 @@
       }
     },
     "offers": {},
-    "pending": {
-      "112909265": {
-        "choice": "rest",
-        "budget": 70
-      },
-      "116307698": {
-        "choice": "rest",
-        "budget": 7
-      }
-    },
+    "pending": {},
     "next_id": 1,
     "next_address": 4,
     "spent": 80,
@@ -7156,20 +7214,20 @@
       "tension": "Напряжение"
     },
     "scores": {
-      "ecology": 78,
-      "health": 82,
-      "education": 79,
+      "ecology": 72,
+      "health": 83,
+      "education": 80,
       "quality": 70,
-      "safety": 70,
+      "safety": 68,
       "trust": 69,
-      "tension": 25
+      "tension": 26
     },
     "delta": {
-      "ecology": 1,
+      "ecology": -6,
       "health": 1,
       "education": 1,
-      "quality": -1,
-      "safety": -1,
+      "quality": 0,
+      "safety": -2,
       "trust": 0,
       "tension": 1
     },
@@ -7185,14 +7243,14 @@
     "activity": {
       "active": 2,
       "residents": 10,
-      "industry": 0,
+      "industry": 1,
       "hunger": false,
       "power": false,
       "graduates": 2,
       "mentor": true,
       "strain": 0,
       "comfort": 55,
-      "gap": 63,
+      "gap": 65,
       "turnout": 0,
       "missed": 0
     },
