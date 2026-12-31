@@ -94,7 +94,8 @@ function renderMarket(opening = false) {
     if (dialog.open) dialog.close();
     return;
   }
-  const total = Object.values(s.market.orders).filter(listed).length;
+  const targeted = CityContracts.ready() ? Object.keys(s.contracts.orders).length : 0;
+  const total = Object.values(s.market.orders).filter(listed).length + targeted;
   $("order-count").textContent = total;
   $("market").classList.toggle("has-orders", total > 0);
   if (!opening && !dialog.open) return;
@@ -108,7 +109,7 @@ function renderMarket(opening = false) {
       ${resourceIcon(q.key)}<span>${resourceName(q.key)}</span><b>${q.demand || "—"}</b><b>${q.price || "—"}</b></button>`).join("") +
     "<p>Спрос — остаток по заказам. Цена — наибольшая награда за единицу в монетах.</p>";
   const orders = current.orders.sort((a, b) => b.price - a.price);
-  $("contracts").innerHTML = `<div class="market-good">${resourceIcon(key)}<h3>${resourceName(key)}</h3>
+  $("contracts").innerHTML = CityContracts.link(`Целевые контракты · ${targeted}`) + `<div class="market-good">${resourceIcon(key)}<h3>${resourceName(key)}</h3>
     <button data-material="${escapeText(key)}">На складе · ${s.stock[key]} →</button></div>` +
     advertised(key) +
     (orders.map(orderCard).join("") || `<p class="no-orders">Заказов пока нет. Если городу нужен этот ресурс, житель может предложить награду за поставку на общий склад.</p>`);
