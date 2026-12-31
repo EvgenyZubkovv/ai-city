@@ -1,6 +1,8 @@
 """Advisory analysis of current stock and unpaid stages. No reservation or automatic orders."""
 from collections import Counter, defaultdict
 
+import facilities
+import labor
 from civic_requests import matches
 from voting import pending as awaiting_vote
 from production import GATHERING, flows, describe
@@ -10,14 +12,12 @@ def sources(s):
     """Expose alternative recipes and capacities separately from actual booked production."""
     routes = defaultdict(list)
     people = list(s["people"].values())
-    owners = {firm["owner"] for firm in s.get("firms", {}).values()}
 
     def add_role(role, inputs, outputs):
-        ready = sum(p["role"] == role and p["level"] == 2 and
+        ready = sum(role in p.get("skills", ()) and p["level"] == 2 and
                     (p["local"] or p["last"] >= max(1, s["turn"] - 1)) for p in people)
         qualified = sum(role in p.get("skills", ()) for p in people)
-        can_train = sum(not p["local"] and uid not in owners and role not in p.get("skills", ())
-                        for uid, p in s["people"].items())
+        can_train = sum(not p["local"] and role not in p.get("skills", ()) for p in people)
         for key, n in outputs.items():
             routes[key].append(dict(role=role, ready=ready, qualified=qualified, can_train=can_train,
                                     inputs=inputs, batch=n))
@@ -91,7 +91,16 @@ def outlook(s):
     combined = {k: n - stock[k] for k, n in (required + potential).items() if n > stock[k]}
     goals = data.get("plans", {}).get("goals", {})
     trend = pressure(s)
-    roots = dict.fromkeys([*combined, *trend])
+    # A shortage can originate in a failed batch or a paid market order, even without a building.
+    orders, blocked = Counter(), Counter()
+    for order in s.get("market", {}).get("orders", {}).values():
+        if not order.get("cancelled"):
+            orders[order["resource"]] += order["remaining"]
+    if s.get("history"):
+        for category in ("production", "services"):
+            for row in s["history"][-1].get(category, {}).values():
+                blocked.update(row.get("missing", {}))
+    roots = dict.fromkeys([*combined, *trend, *orders, *blocked])
     for g in goals.values():
         if g["kind"] == "stock":
             roots[g["key"]] = None
@@ -105,6 +114,7 @@ def outlook(s):
                    for i in range(1, len(group["services"]) + 1)):
             unanswered[key] = case["metric"]
     return dict(sites=sites, shortage=short, including_votes=combined, pressure=trend,
+                orders=dict(orders), blocked=dict(blocked),
                 routes=chain(stock, sources(s), roots) if roots else {}, problems=dict(data.get("problems", {})),
                 unserved=unanswered)
 
@@ -113,6 +123,8 @@ def publish(s):
     plans = s.get("society", {}).get("plans")
     if plans is not None:
         plans["needs"] = outlook(s)
+        if "labor" in s:
+            s["labor"]["analysis"] = analyze(s, plans["needs"])
 
 
 def board(s):
@@ -147,4 +159,111 @@ def board(s):
         lines.append(f'- {s["resources"][key]} ← ' + (" / ".join(ways) or "нет известного источника"))
     for key, metric in needs["unserved"].items():
         lines.append(f'- {key} · нет подходящей услуги · {s["society"]["names"][metric]}')
-    return lines
+    return lines + labor.board(s)
+
+
+def estimate(s, plan, command):
+    cost = Counter()
+    for stage in plan["stages"]:
+        cost.update(stage["cost"])
+    return dict(command=command, cost=dict(cost), work=len(plan["stages"]) * s["construction"]["work"],
+                fee=s["construction"]["fee"], missing={k: n - s["stock"][k] for k, n in cost.items()
+                                                      if n > s["stock"][k]})
+
+
+def workshop(s, key, role, sites, spare):
+    """One feasible catalog recipe by value, even if the primary chain lacks an ingredient."""
+    rules = s["construction"]
+    plot = next((p for p in sites if not rules["plans"][role]["coastal"]
+                 or rules["sites"][p] == "coast"), None)
+    if not plot:
+        return
+    values = rules["services"]["values"]
+    options = []
+    for src, n in spare.items():
+        if src == key or src not in values:
+            continue
+        amount = (values[key] + values[src] - 1) // values[src]
+        if 1 <= amount <= min(n, 8):
+            options.append((n // amount, src, amount))
+    if not options:
+        return
+    _, src, amount = max(options)
+    params = [plot, "make", role, f"{src}:{amount}", key + ":1", "Артель-" + plot]
+    proposal = facilities.design(rules, params)
+    if proposal:
+        return dict(estimate(s, proposal[2], "design " + " ".join(params)), inputs={src: amount}, batch=1)
+
+
+def analyze(s, needs):
+    data = s["labor"]
+    # Eligible by diploma, recently seen, booked and free are distinct counts.
+    roles = {}
+    recent = max(1, s["turn"] - 1)
+    for role in s["jobs"]:
+        count = Counter()
+        for uid, p in s["people"].items():
+            primary = p["role"] == role and p["level"] == 2
+            count["primary"] += primary
+            if p["local"]:
+                count["local"] += primary
+                continue
+            if role in p["skills"] and p["level"] == 2:
+                count["qualified"] += 1
+                if p["last"] >= recent:
+                    count["active"] += 1
+                    count["free"] += uid not in s["claimed"]
+                    count["secondary"] += not primary
+            elif p["level"] == 2 and role not in p["skills"]:
+                count["can_train"] += 1
+            if role in data["lessons"].get(uid, {}) or (p["role"] == role and p["level"] < 2):
+                count["learning"] += 1
+        for job in data["jobs"].values():
+            if job["role"] == role:
+                count["contracts" if job.get("worker") else "open"] += 1
+        roles[role] = dict(count)
+    rules = s["construction"]
+    sites = sorted(rules["sites"].keys() - s["initiatives"].keys(),
+                   key=lambda k: (rules["sites"][k] == "coast", k))
+    coast = next((k for k in sites if rules["sites"][k] == "coast"), None)
+    port = rules["services"]["port"]
+    trade = port["service"]
+    # Compare one lot against remaining construction stages, basic provisions and the export floor.
+    held = Counter()
+    for project in needs["sites"].values():
+        held.update(project["remaining"])
+    held.update(facilities.reserve(len(s["people"])))
+    mayor = s["governance"].get("mayor")
+    if mayor and mayor["reserve"]:
+        held[mayor["resource"]] = max(held[mayor["resource"]], mayor["reserve"])
+    spare = {k: max(0, n - held[k]) for k, n in s["stock"].items() if k not in needs["pressure"]}
+    choices = {}
+    for key, sources_for_key in needs["routes"].items():
+        row = choices[key] = dict(production=[], orders=needs["orders"].get(key, 0),
+                                  blocked=needs["blocked"].get(key, 0))
+        for src in sources_for_key:
+            if "role" not in src:
+                continue
+            role = src["role"]
+            stats = roles[role]
+            stats.setdefault("needed", []).append(key)
+            staff = stats.get("local", 0) + stats.get("active", 0)
+            if not staff:
+                stats["shortage"] = True
+            row["production"].append(dict(role=role, batch=src["batch"],
+                practice=max(1, src["batch"] // 2), inputs=src["inputs"], missing=src["missing"],
+                available=staff, lessons=0 if staff else 1 if stats.get("learning") else 2))
+        if key in trade["imports"]:
+            routes = [x for x in sources_for_key if x.get("kind") == "trade"]
+            option = row["trade"] = dict(batch=trade["imports"][key],
+                ports=[x["plot"] for x in routes if x["built"] and not x["booked"]],
+                pending=[x["plot"] for x in routes if not x["built"]],
+                busy=[x["plot"] for x in routes if x["booked"]],
+                exports={k: n for k, n in trade["exports"].items() if k != key and spare.get(k, 0) >= n})
+            if not routes and coast:
+                option["build"] = estimate(s, port, "design " + coast + " port")
+        role = next((o["role"] for o in row["production"]), "builder")
+        design = workshop(s, key, role, sites, spare)
+        if design:
+            row["workshop"] = design
+    return dict(roles=roles, choices=choices, free={key: labor.available(s, key) for key in s["firms"]})

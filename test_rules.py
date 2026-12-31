@@ -259,6 +259,25 @@ class ClientRulesTest(unittest.TestCase):
             r.run(CFG, self.memory, self.save)
         self.gh.post.assert_not_called()
 
+    def test_labor_plan_and_supplements_share_one_receipt(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        self.model.return_value = dict(action="train refiner", plan="train refiner", life="rest",
+                                       civic="request school Нужен урок", message="Изучаю кремний",
+                                       idea="new Нужна мастерская")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        payload = self.model.call_args.args[1]
+        self.assertIn("roles", payload["labor"]["analysis"])
+        body = self.gh.post.call_args.args[0]
+        self.assertTrue(body.startswith("/city 1 train refiner /plan train refiner /rules " + rulebook.CURRENT))
+        self.assertIn(" /life rest /civic request school Нужен урок /say all Изучаю кремний /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.s["labor"]["lessons"], {"42": {"refiner": 1}})
+        self.assertEqual(self.s["people"]["42"]["role"], "miner")
+        self.assertEqual(self.s["history"][-1]["actions"], {"42": "train refiner"})
+        self.assertFalse(r.allowed(self.s, self.gh, "train refiner /policy vote L-1 yes"))
+
     def test_request_with_other_sections_and_duplicate_delivery(self):
         self.s["people"]["42"] = city.person("Tester-42", "miner")
         choice = "request school Нужен урок навигации"

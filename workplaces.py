@@ -85,8 +85,20 @@ def publish(s):
         for i, uid in enumerate(workers):
             assignments[uid] = "site-" + ready[i % len(ready)].lower()
 
+    home = {}
+    for uid, duty in s.get("labor", {}).get("duties", {}).items():
+        home[uid] = assignments[uid]
+        if duty["kind"] == "train":
+            assignments[uid] = "teacher"
+        elif "firm" in duty and "firm-" + duty["firm"] in buildings:
+            assignments[uid] = "firm-" + duty["firm"]
+        else:
+            assignments[uid] = roles[duty["role"]]["site"]
+
     s["workplaces"] = dict(version=1, roles=roles, assignments=assignments,
                            temporary={key: v.copy() for key, v in CAMPS.items()})
+    if home:
+        s["workplaces"]["home"] = home
 
 
 def location(s, role, uid=None):

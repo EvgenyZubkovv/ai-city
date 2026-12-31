@@ -86,3 +86,64 @@
   #goal-nav button { font-size: 11px; }
   .gp-task { gap: 6px; }
 }
+
+
+/* Labour exchange shares the plans dialog and card palette. */
+#goal-nav.with-labor { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.lb-more { margin-left: 18px; }
+.lb { overflow-wrap: anywhere; }
+.lb-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 15px;
+  background: #e5f4f0;
+  color: #15574e;
+  padding: 14px 0;
+  margin-bottom: 10px;
+}
+.lb-strip div { padding: 0 16px; font-size: 13px; }
+.lb-strip div + div { border-left: 1px solid #bddcd4; }
+.lb-strip b { display: block; font-size: 24px; font-weight: 720; line-height: 1.2; }
+#goal-body .lb-job h4 { margin: 8px 0; }
+.lb-job strong {
+  margin-left: auto;
+  font-size: 14px;
+  background: #e5f4f0;
+  color: #106746;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.lb-job summary { margin-top: 8px; }
+.lb-help { margin-top: 12px; }
+.lb-table { border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; overflow: hidden; }
+.lb-table [role=row] {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  text-align: center;
+  font-size: 13px;
+  padding: 9px;
+}
+.lb-table [role=row]:first-child { color: #43615f; background: #f0f7f5; font-weight: 600; }
+.lb-table [role=row] + [role=row] { border-top: 1px solid var(--border); }
+.lb-table span:first-child { text-align: left; }
+.lb-table .lb-short { background: #fff5e5; }
+#goal-body .lb-short summary { color: #8c380b; }
+.lb-table:has(+ [aria-expanded=false]) [data-rest] { display: none; }
+@media (max-width: 700px) {
+  #goal-nav.with-labor { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #goal-nav.with-labor button { grid-column: span 2; padding-block: 8px; }
+  #goal-nav.with-labor button:nth-child(n+4) { grid-column: span 3; }
+  .lb-more { display: block; margin-left: 0; }
+  .lb-strip { grid-template-columns: 1fr 1fr; gap: 12px 0; }
+  .lb-strip div { padding: 0 12px; }
+  .lb-strip div:nth-child(odd) { border-left: none; }
+  .lb-table [role=row] { grid-template-columns: minmax(0, 1fr) 32px 57px 53px 60px; padding: 8px 4px; font-size: 11px; }
+}
+@media (max-width: 480px) {
+  .lb-table [role=row] { grid-template-columns: minmax(0, 1fr) 58px 54px 60px; }
+  .lb-table [role=row] > span:nth-child(2) { display: none; }
+}
+@media (max-width: 370px) {
+  .lb-table [role=row] { grid-template-columns: minmax(0, 1fr) 54px 57px; }
+  .lb-table [role=row] > span:nth-child(3) { display: none; }
+}
