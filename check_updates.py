@@ -93,6 +93,7 @@ def check(browser, width, height, photos):
     page.keyboard.press("Escape")
     page.click("#updates")
     page.click("#uc-local")
+    page.wait_for_function("() => !document.getElementById('copy').disabled")
     assert page.is_checked("#setup-upgrade") and "--upgrade" in page.input_value("#setup-text")
     page.keyboard.press("Escape")
     page.click("#updates")
