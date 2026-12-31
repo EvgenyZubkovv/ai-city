@@ -1,6 +1,6 @@
 // A public view and local command builder. Nothing on this panel posts a move.
 const CitySociety = (() => {
-  const tabs = {pulse: "Показатели", groups: "Организации", people: "Связи", log: "История", found: "Создать"};
+  const tabs = {pulse: "Показатели", requests: "Обращения", groups: "Организации", people: "Связи", log: "История", found: "Создать"};
   const esc = x => escapeText(String(x));
   const options = obj => Object.entries(obj).map(([v, label]) =>
     `<option value="${esc(v)}">${esc(label)}</option>`).join("");
@@ -9,6 +9,7 @@ const CitySociety = (() => {
   const dialog = () => $("society-dialog");
   const user = id => s.people[id] ? `<button data-id="${esc(id)}">${esc(nameOf(s.people[id]))}</button>` : "Уехал";
   let section = "pulse";
+  let lastHTML = "";
 
   function skyline() {
     const houses = [[30, 42, "#ffd695"], [78, 64, "#ffe8b6"], [162, 46, "#ffd28c"], [214, 57, "#ffebc4"]];
@@ -73,6 +74,7 @@ const CitySociety = (() => {
        При напряжении от 60 или другом показателе до 45 возникает проблема.</p>
       <div class="sc-grid">${cards}
         <article class="sc-links"><h3>Самоуправление</h3>
+          ${CityRequests.enabled() ? `<button data-section="requests">Обращения · ${CityRequests.count()} →</button>` : ""}
           ${s.governance ? '<button data-hall>Мэрия и выборы →</button>' : ""}
           ${s.laws ? '<button data-laws>Законы и госзаказы →</button>' : ""}
           <button data-section="found">Учредить организацию →</button>
@@ -91,12 +93,13 @@ const CitySociety = (() => {
       ${g.plot ? `<button data-plot="${esc(g.plot)}">Офис · ${esc(g.plot)} →</button>` : "Без офиса"}</div>
       <h3>${esc(g.name)}</h3><p>${esc(g.charter)}</p>
       <div class="sc-line sc-balance"><div>Фонд <b>${Number(g.balance)} мон.</b></div>
-        <div>Доступно услуг <b>${Math.floor(g.balance / (1 + g.wage))}</b></div>
+        <div>За счёт фонда <b>${Math.floor(g.balance / (1 + g.wage))}</b></div>
         <div>Оказано <b>${Number(g.served)}</b></div></div>
       <p>Цель · ${esc(s.society.names[axis])} ${axis === "tension" ? "≤" : "≥"} ${Number(g.target)} · сейчас ${Number(s.society.scores[axis])}</p>
       ${g.services.map((v, i) => `<div class="sc-service"><b>${i+1}. ${esc(v.name)}</b> · ${v.audience === "all" ? "для всех" : "для участников"} · ${Number(v.count)}<br>
         ${esc(s.society.names[v.metric])} · сила ${2 + Number(!!g.plot) + Number(g.equipment)}</div>`).join("")}
-      ${g.balance < 1 + g.wage ? '<p class="sc-warning">Для следующей услуги нужен взнос в фонд.</p>' : ""}
+      ${g.balance < 1 + g.wage ? `<p class="sc-warning">Для оплаты услуги нужен взнос в фонд.${CityRequests.enabled() ? " На обращение можно ответить без оплаты." : ""}</p>` : ""}
+      ${CityRequests.enabled() ? '<button data-section="requests">Посмотреть обращения →</button>' : ""}
       <p>Руководитель · ${lead} до смены ${term}. Выборы в сменах ${term-2}–${term}.</p>
       <details><summary>Участники (${Object.keys(g.members).length}) и финансы</summary>
       ${members}<p>Вступление · ${g.access === "open" ? "для всех" : "с дипломом"}. Взнос · ${Number(g.fee)} мон. за 12 смен.
@@ -165,6 +168,10 @@ const CitySociety = (() => {
 
   function fill() {
     $("society-turn").textContent = "Смена " + s.turn;
+    const tab = $("society-nav").querySelector("[data-section=requests]");
+    tab.hidden = !CityRequests.enabled();
+    if (tab.hidden && section === "requests") section = "pulse";
+    tab.textContent = tabs.requests + (CityRequests.count() ? " · " + CityRequests.count() : "");
     for (const item of $("society-nav").children)
       item.setAttribute("aria-pressed", String(item.dataset.section === section));
     const body = $("society-body");
@@ -172,15 +179,29 @@ const CitySociety = (() => {
     const groups = groupList();
     const html = {
       pulse, log, people, found: builder,
+      requests: () => CityRequests.panel(user, options),
       groups: () => `<h3>Объединения жителей · ${groups.length}</h3>
         <p>Смена руководителя определяется голосами участников. Фонды отделены от городской казны.</p>
         <div class="sc-grid">${groups.map(group).join("")}</div>
         <button data-section="found">Создать организацию →</button>`
     }[section]();
-    if (body.innerHTML !== html) {
-      const open = [...body.querySelectorAll("details[open]")].map(el => el.closest("article").id);
+    if (lastHTML !== html) {
+      const open = [...body.querySelectorAll("article details[open]")].map(el => el.closest("article").id);
+      const draft = $("sc-intake") && {open: $("sc-intake").open, route: $("sc-route").value,
+        text: $("sc-text").value, focus: document.activeElement?.id, caret: $("sc-text").selectionStart};
+      lastHTML = html;
       body.innerHTML = html;
       for (const id of open) $(id)?.querySelector("details")?.setAttribute("open", "");
+      if (section === "requests") {
+        if (draft) {
+          $("sc-intake").open = draft.open;
+          $("sc-route").value = draft.route;
+          $("sc-text").value = draft.text;
+          if (["sc-text", "sc-route"].includes(draft.focus)) $(draft.focus).focus({preventScroll: true});
+          $("sc-text").setSelectionRange(draft.caret, draft.caret);
+        }
+        CityRequests.preview();
+      }
     }
     if (section === "found") preview();
   }
@@ -199,10 +220,21 @@ const CitySociety = (() => {
     $("society-nav").innerHTML = Object.entries(tabs).map(([key,name]) =>
       `<button data-section="${key}">${name}</button>`).join("");
     dialog().querySelector(".close").onclick = () => dialog().close();
-    dialog().oninput = () => { if (section === "found") preview(); };
+    dialog().oninput = () => {
+      if (section === "found") preview();
+      if (section === "requests") CityRequests.preview();
+    };
     dialog().onclick = e => {
-      const key = e.target.closest("[data-section]")?.dataset.section;
-      if (key) show(key);
+      const route = e.target.closest("[data-request]")?.dataset.request;
+      if (route) CityRequests.select(route);
+      const target = e.target.closest("[data-section]")?.dataset;
+      if (target) {
+        show(target.section);
+        if (target.axis) {
+          $("sc-axis").value = target.axis;
+          preview();
+        }
+      }
       if (e.target.closest("[data-laws],[data-hall]")) dialog().close();
     };
     document.addEventListener("click", e => {
@@ -224,7 +256,8 @@ const CitySociety = (() => {
       return;
     }
     const n = Object.keys(s.society.problems).length;
-    $("society-note").textContent = n ? "Требуют внимания · " + n : "Организаций · " + groupList().length;
+    $("society-note").textContent = n ? "Требуют внимания · " + n :
+      CityRequests.count() ? "Обращений · " + CityRequests.count() : "Организаций · " + groupList().length;
     $("society").classList.toggle("sc-alert", !!n);
     for (const [id,g] of groupList()) {
       const site = g.plot && lots[g.plot];
