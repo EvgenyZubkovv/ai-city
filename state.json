@@ -1,6 +1,6 @@
 {
   "turn": 43,
-  "revision": 153,
+  "revision": 154,
   "opened": "2026-12-31T12:00:50Z",
   "jobs": {
     "farmer": "Фермер",
@@ -268,10 +268,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 42,
-      "action": "",
+      "last": 43,
+      "action": "air news",
       "coins": 74,
-      "detail": "Путешествия · F3 · Кузница маяка · рейтинг 78 · доход 4",
+      "detail": "Заявка на эфир · Новости",
       "firm": "budni",
       "skills": [
         "baker",
@@ -324,6 +324,13 @@
     }
   },
   "news": [
+    {
+      "turn": 43,
+      "text": "Igaresha · Заявка на эфир · Новости · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 42,
       "text": "Будни Ганзольки · Путешествия · F3 · Кузница маяка · рейтинг 78 · доход 4",
@@ -697,15 +704,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 38,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8253412263
+  },
   "history": [
     {
       "turn": 15,
@@ -5246,7 +5249,9 @@
     "current": {
       "112909265": "air news"
     },
-    "next": {},
+    "next": {
+      "112909265": "air news"
+    },
     "forecast": {
       "current": {
         "turn": 43,
@@ -5305,12 +5310,18 @@
           "112909265": {
             "action": "air news",
             "role": "producer",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {}
           }
         },
         "technology": {
           "wood": 1
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          }
         }
       },
       "next": {
@@ -5329,14 +5340,14 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -5353,9 +5364,9 @@
           "music": 0
         },
         "end": {
-          "food": 123,
+          "food": 122,
           "wood": 39,
-          "energy": 128,
+          "energy": 127,
           "ore": 15,
           "quartz": 12,
           "silicon": 0,
@@ -5366,7 +5377,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "air news",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {}
+          }
+        }
       }
     }
   },
@@ -5527,7 +5545,7 @@
     }
   },
   "future": {
-    "next_id": 4,
+    "next_id": 5,
     "ideas": {
       "I-1": {
         "text": "За три смены запас древесины снизился с 21 до 18. Предлагаю накопить 24 к началу стройки библиотеки. Кто готов поработать в лесу?",
@@ -5617,10 +5635,23 @@
         ],
         "supporters": [],
         "closed": 40
+      },
+      "I-4": {
+        "text": "Для Телецентра нужен один микрочип. Кремний делают из кварца, а чип — микроэлектроник. Прошу желающих освоить профессию и помочь оснащению.",
+        "author": "112909265",
+        "opened": 43,
+        "state": "discussion",
+        "replies": [],
+        "supporters": []
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-4",
+        "action": "new"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -6490,7 +6521,13 @@
     },
     "ads": {},
     "invitations": {},
-    "bookings": {},
+    "bookings": {
+      "budni": {
+        "uid": "112909265",
+        "kind": "news",
+        "args": []
+      }
+    },
     "approval": {}
   },
   "rules": {
@@ -6505,9 +6542,9 @@
         "comment": 8248899152
       },
       "112909265": {
-        "id": "18.1-2e0fa08b016f8632",
-        "turn": 42,
-        "comment": 8248287646
+        "id": "20.0-c57f1309825e1592",
+        "turn": 43,
+        "comment": 8253412263
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -6525,7 +6562,7 @@
           "misses": 0
         },
         "112909265": {
-          "status": "waiting",
+          "status": "current",
           "misses": 0
         },
         "36154190": {
@@ -7196,7 +7233,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 74
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 80,
