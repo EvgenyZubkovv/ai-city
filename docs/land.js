@@ -22,7 +22,7 @@ const categories = {
   reserved: "В резерве",
   ready: "Застроено",
 };
-let lots = {}, filter = "all";
+let lots = {}, filter = "all", roadKey = "";
 
 function indexLand({ plots, buildings, current }, sites = {}, initiatives = {}) {
   const result = Object.create(null);
@@ -116,8 +116,16 @@ function renderLand() {
   $("parcels").innerHTML = parcels.join("");
   const camps = [...document.querySelectorAll("#buildings .temporary-site[data-site]")]
     .map(item => s.workplaces?.temporary?.[item.dataset.site]).filter(Boolean);
-  roadPlanner = CityRoads.create(s.land, camps, s.future?.regions || {});
-  $("roads").innerHTML = roads(s.land);
+  const targets = [...document.querySelectorAll("#buildings .poi[data-plot]")]
+    .map(item => item.dataset.plot).sort().join(",");
+  const ring = ROAD_RING_IDS.map(id => s.land.buildings[id]?.plot || "").join(",");
+  const key = JSON.stringify([s.land.plots, s.future?.regions || {}, targets, ring,
+    camps.map(camp => [camp.x, camp.y, camp.width]), s.land.buildings.square?.plot]);
+  if (!roadPlanner || key !== roadKey) {
+    roadPlanner = CityRoads.create(s.land, camps, s.future?.regions || {});
+    $("roads").innerHTML = roads(s.land);
+    roadKey = key;
+  }
 }
 
 function syncLayer() {

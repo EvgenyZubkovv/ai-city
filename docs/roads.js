@@ -114,6 +114,8 @@
       if (!landAt(x, y)) return true;
       for (const p of shapes) {
         const dx = x - p.x, dy = y - p.y;
+        const reach = CLEARANCE + pad;
+        if (Math.abs(dx) > p.a + reach || Math.abs(dy) > p.b + reach) continue;
         if (Math.abs(dx) / p.a + Math.abs(dy) / p.b <= 1) return true;
         // Exact Euclidean clearance from the diamond boundary, so the full
         // 24-unit road stroke stays outside a plot even at diagonal corners.
@@ -122,8 +124,7 @@
           const vx = bx - ax, vy = by - ay;
           const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)));
           const qx = ax + vx * t, qy = ay + vy * t;
-          const radius = CLEARANCE + pad;
-          if ((x - qx) * (x - qx) + (y - qy) * (y - qy) <= radius * radius) return true;
+          if ((x - qx) * (x - qx) + (y - qy) * (y - qy) <= reach * reach) return true;
         }
       }
       return false;

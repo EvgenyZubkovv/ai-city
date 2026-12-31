@@ -90,6 +90,26 @@ def action_for(role, scenario, s, turn):
     return "work"
 
 
+def port_action(s, role, turn):
+    """The small-city port experiment from the review.
+
+    The miner proposes the port in turn 43, the two other owners approve it,
+    and the builder spends turns 45-47 completing it. The producer imports
+    food with ore only when food is scarce and a full ore lot is available.
+    """
+    project = s.get("initiatives", {}).get("F1", {})
+    if turn == 43 and role == "miner":
+        return "design F1 port"
+    if turn == 44 and role in ("builder", "producer"):
+        return "vote F1 yes"
+    if turn in (45, 46, 47) and role == "builder":
+        return "build F1"
+    if (role == "producer" and project.get("completed")
+            and s["stock"].get("food", 0) < 35 and s["stock"].get("ore", 0) >= 4):
+        return "trade F1 ore food"
+    return "work"
+
+
 def simulate(initial, scenario="work", turns=500):
     s = deepcopy(initial)
     if scenario in ("stoker", "stoker_strategy"):
@@ -100,7 +120,8 @@ def simulate(initial, scenario="work", turns=500):
         scenario=scenario, turns=turns,
         residents=[dict(uid=uid, role=role) for uid, role in external],
         food_shortage_shifts=0, cold_shifts=0, zero_energy_shifts=0,
-        built=0, stock={}, wages={role: 0 for _, role in external},
+        built=0, stock={}, min_food=s["stock"].get("food", 0), trade_trips=0,
+        wages={role: 0 for _, role in external},
         xp={role: 0 for _, role in external}, winters=[])
     stored = {}
     previous_coins = {uid: s["people"][uid].get("coins", 0) for uid, _ in external}
@@ -118,9 +139,12 @@ def simulate(initial, scenario="work", turns=500):
                 max_cold=0, energy_min=s["stock"].get("energy", 0),
                 wood_min=s["stock"].get("wood", 0), wages={}, xp={})
         for uid, role in external:
-            action = action_for(role, scenario, s, turn)
+            action = port_action(s, role, turn) if scenario == "port" else action_for(role, scenario, s, turn)
             p = s["people"][uid]
-            if action is None:
+            if scenario == "port":
+                if not city.process(s, uid, p["name"], action):
+                    raise RuntimeError(f"port scenario: turn {turn} rejected {uid} {action}")
+            elif action is None:
                 p["action"] = ""
             else:
                 p.update(action=action, last=turn)
@@ -134,6 +158,9 @@ def simulate(initial, scenario="work", turns=500):
         summary["food_shortage_shifts"] += int(hungry)
         summary["cold_shifts"] += int(cold > 0)
         summary["zero_energy_shifts"] += int(zero)
+        summary["min_food"] = min(summary["min_food"], s["stock"].get("food", 0))
+        if (event.get("services", {}).get("F1", {}).get("kind") == "trade"):
+            summary["trade_trips"] += 1
         deltas = {}
         for uid, role in external:
             p = s["people"][uid]
@@ -167,7 +194,8 @@ def simulate(initial, scenario="work", turns=500):
 def print_table(summary):
     print("scenario={scenario} turns={turns} built={built} "
           "food_shortage_shifts={food_shortage_shifts} cold_shifts={cold_shifts} "
-          "zero_energy_shifts={zero_energy_shifts}".format(**summary))
+          "zero_energy_shifts={zero_energy_shifts} min_food={min_food} "
+          "trade_trips={trade_trips}".format(**summary))
     print("  stock=" + json.dumps(summary["stock"], ensure_ascii=False))
     print("  wages=" + json.dumps(summary["wages"], ensure_ascii=False) +
           " xp=" + json.dumps(summary["xp"], ensure_ascii=False))
@@ -184,7 +212,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", default="all",
                         choices=("all", "work", "warm", "clear", "pause",
-                                 "clear_pause", "stoker", "stoker_strategy"))
+                                 "clear_pause", "stoker", "stoker_strategy", "port"))
     parser.add_argument("--turns", type=int, default=500)
     parser.add_argument("--fixture-file", type=Path,
                         help="load a synthetic JSON fixture instead of building one")
@@ -194,7 +222,7 @@ def main():
                         help="run the work scenario with a previous engine checkout")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    scenarios = (("work", "warm", "clear", "pause", "clear_pause", "stoker", "stoker_strategy")
+    scenarios = (("work", "warm", "clear", "pause", "clear_pause", "stoker", "stoker_strategy", "port")
                  if args.scenario == "all" else (args.scenario,))
     if args.engine_dir and args.scenario != "work":
         scenarios = ("work",)

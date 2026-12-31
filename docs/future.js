@@ -3,6 +3,11 @@ function renderRegions() {
   const regions = Object.values(s.future?.regions || {});
   const width = Math.max(1000, ...regions.map(r => r.x + 168));
   scene.firstElementChild.setAttribute("viewBox", `0 0 ${width} 760`);
+  $("region-clips").innerHTML = regions.map((region, index) => {
+    const points = CityRoads.regionPolygon(region);
+    const d = "M" + points.map(([x, y]) => `${x} ${y}`).join("L") + "Z";
+    return `<clipPath id="region-inland-${index}" clipPathUnits="userSpaceOnUse"><path d="${d}"/></clipPath>`;
+  }).join("");
   seed = 621;
   const shore = "M-133 4Q-145-27-86-44L-33-52Q16-72 72-48Q144-27 134 8Q106 56 36 50Q-62 73-133 4";
   $("regions").innerHTML = regions.map(r => {

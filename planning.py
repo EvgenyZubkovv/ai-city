@@ -16,17 +16,18 @@ ACTION = (rf"work|{climate.COMMAND}|{climate.WARM}|(?:join|study) {CODE}|build {
           rf"|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}|{labor.PLAN}")
 
 
-def valid(s, plan):
+def valid(s, plan, *, turn=None):
     """Check vocabulary now. Actual eligibility and availability can change before next shift."""
     if "planning" not in s or not isinstance(plan, str) or not re.fullmatch(ACTION, plan):
         return False
     verb, *args = plan.split()
+    target = s["turn"] + 1 if turn is None else int(turn)
     if verb == "work":
         return True
     if verb == "clear":
-        return climate.can_clear(s) or climate.season(s["turn"] + 1) == "winter"
+        return climate.can_clear(s) or climate.season(target) == "winter"
     if verb == "warm":
-        return climate.season(s["turn"] + 1) == "winter"
+        return climate.season(target) == "winter"
     if verb == "air":
         return s.get("media", {}).get("version") == 1
     if verb == "shift":
@@ -159,7 +160,7 @@ def forecast(s, order, resolve):
             if not p or p["local"] or uid in sim["claimed"] or p["action"]:
                 continue
             # Reuse real admission rules. A contested booking can only succeed once.
-            ok = valid(sim, plan) and order(sim, uid, p, plan)
+            ok = valid(sim, plan, turn=sim["turn"]) and order(sim, uid, p, plan)
             row = rows[uid] = dict(action=plan, role=p["role"], source="plan")
             if not ok:
                 row["unavailable"] = True

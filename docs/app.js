@@ -10,7 +10,7 @@ let s,
   display = null;
 const map = $("map"),
   scene = $("scene");
-scene.innerHTML = `<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg">${island()}<g id="snowdrifts" clip-path="url(#inland)"></g><g id="regions"></g><rect id="terrain-tint" x="-500" y="-500" width="4000" height="2000" pointer-events="none"/><rect id="time-tint" x="-500" y="-500" width="4000" height="2000" pointer-events="none"/><g id="buildings"></g><g id="markers"></g><g id="parcels"></g></svg>`;
+scene.innerHTML = `<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg">${island()}<g id="regions"></g><defs id="region-clips"></defs><g id="roads"></g><g id="snowdrifts" clip-path="url(#inland)"></g><rect id="terrain-tint" x="-500" y="-500" width="4000" height="2000" pointer-events="none"/><rect id="time-tint" x="-500" y="-500" width="4000" height="2000" pointer-events="none"/><g id="buildings"></g><g id="markers"></g><g id="parcels"></g></svg>`;
 let rotors = [], beacons = [];
 const walkerTime = new Map();
 const nameOf = (p) => (p.local ? p.name : "@" + p.name);
@@ -159,6 +159,10 @@ function sliceRoute(points, fromDistance, toDistance) {
   return flat.length >= 4 ? flat : [points[0][0], points[0][1], points[points.length - 1][0], points[points.length - 1][1]];
 }
 function render() {
+  const active = document.activeElement;
+  const focusKey = active && scene.contains(active) ?
+    ["data-id", "data-plot", "data-site"].find(key => active.hasAttribute(key)) : null;
+  const focusValue = focusKey ? active.getAttribute(focusKey) : null;
   $("turn").textContent = s.turn;
   CityUpdates.refresh();
   if (window.CityEnvironment) CityEnvironment.sync(s);
@@ -266,6 +270,11 @@ function render() {
   list();
   renderClock();
   if (display) detail(...display);
+  if (focusKey) {
+    const restore = [...scene.querySelectorAll(`[${focusKey}]`)]
+      .find(element => element.getAttribute(focusKey) === focusValue);
+    if (restore) restore.focus({preventScroll: true});
+  }
 }
 function ruleStatus(uid, full = false) {
   if (s.rules?.schema !== 1 || s.people[uid].local) return "";

@@ -274,6 +274,93 @@ def road_update_check(browser):
         assert worker["target"] == "firm-islandfirm", worker
         assert len(worker["route"]) >= 4, worker
         assert worker["allInside"], worker
+    assert_visible_region_roads(page, "I-1")
+    assert not errors, errors
+    page.close()
+
+
+def assert_visible_region_roads(page, region="I-1"):
+    """Hit-test and screenshot the local streets over a new territory's land."""
+    page.add_style_tag(content="""
+      #buildings, #markers, #parcels, #snowdrifts, #terrain-tint, #time-tint { display: none !important; }
+      * { animation: none !important; transition: none !important; }
+    """)
+    result = page.evaluate("""region => {
+      const group = document.querySelector(`#roads .roads-region[data-region="${region}"]`);
+      if (!group) return {error: "no regional roads"};
+      const clip = group.getAttribute("clip-path") || "";
+      const clipId = (clip.match(/#([^)]+)/) || [])[1];
+      let hits = 0, total = 0;
+      for (const path of group.querySelectorAll("path")) {
+        const length = path.getTotalLength();
+        if (!length) continue;
+        const matrix = path.getScreenCTM();
+        for (let i = 0; i <= 20; i++) {
+          const point = path.getPointAtLength(length * i / 20);
+          const x = point.x * matrix.a + point.y * matrix.c + matrix.e;
+          const y = point.x * matrix.b + point.y * matrix.d + matrix.f;
+          if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+          total++;
+          if (document.elementFromPoint(x, y)?.closest("#roads")) hits++;
+        }
+      }
+      const rect = group.getBoundingClientRect();
+      return {
+        error: null, hits, total, clipId, clipExists: !!(clipId && document.getElementById(clipId)),
+        parent: $("roads").parentElement?.tagName,
+        ancestorClip: $("roads").closest("[clip-path]")?.getAttribute("clip-path") || null,
+        rect: {x: Math.max(0, Math.floor(rect.x - 30)), y: Math.max(0, Math.floor(rect.y - 30)),
+          width: Math.min(innerWidth, Math.ceil(rect.width + 60)),
+          height: Math.min(innerHeight, Math.ceil(rect.height + 60))},
+      };
+    }""", region)
+    assert not result["error"], result
+    assert result["parent"] == "svg" and result["ancestorClip"] is None, result
+    assert result["clipExists"], result
+    assert result["hits"] > 0 and result["hits"] == result["total"], result
+    visible = page.screenshot(clip=result["rect"])
+    page.evaluate("document.getElementById('roads').style.visibility = 'hidden'")
+    hidden = page.screenshot(clip=result["rect"])
+    page.evaluate("document.getElementById('roads').style.visibility = ''")
+    assert visible != hidden, "regional road layer does not change a pixel"
+    page.evaluate("""() => {
+      for (const el of document.querySelectorAll("#buildings, #markers, #parcels, #snowdrifts, #terrain-tint, #time-tint"))
+        el.style.display = "";
+    }""")
+
+
+def road_visibility_check(browser):
+    state = showcase_state(False)
+    page, errors, _ = map_page(browser, 1280, lambda: state)
+    assert_visible_region_roads(page, "I-1")
+    assert not errors, errors
+    page.close()
+
+
+def refresh_reuse_check(browser):
+    """Revision-only refresh must keep the planner and the road SVG untouched."""
+    state = showcase_state(False)
+    page, errors, _ = map_page(browser, 1280, lambda: state)
+    page.evaluate("""() => {
+      window.__oldPlanner = roadPlanner;
+      window.__oldRoads = document.getElementById("roads").innerHTML;
+    }""")
+    timings = []
+    for _ in range(3):
+        state["revision"] += 1
+        result = page.evaluate("""async () => {
+          const started = performance.now();
+          await load(false);
+          return {
+            ms: performance.now() - started,
+            planner: roadPlanner === window.__oldPlanner,
+            roads: document.getElementById("roads").innerHTML === window.__oldRoads,
+          };
+        }""")
+        timings.append(round(result["ms"], 1))
+        assert result["planner"] and result["roads"], result
+        assert result["ms"] < 1000, result
+    print("  road refresh ms", timings)
     assert not errors, errors
     page.close()
 
@@ -482,6 +569,10 @@ if __name__ == "__main__":
         print("Motion speed changes OK")
         road_update_check(browser)
         print("New territory and employees OK")
+        road_visibility_check(browser)
+        print("New territory roads visible OK")
+        refresh_reuse_check(browser)
+        print("Road planner and SVG reuse OK")
         plan_ui_check(browser)
         print("Planning availability and heating UI OK")
         layout_check(browser)

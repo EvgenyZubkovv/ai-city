@@ -7,6 +7,7 @@ const L=(d,c,w=2)=>P(d,"none",`stroke="${c}" stroke-width="${w}" stroke-linecap=
 const R=(x,y,w,h,c,r=0,more="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${more}/>`;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 let seed=23, islandScenery=[], roadPlanner=null;
+const ROAD_RING_IDS = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pine(x,y,k=1){
  const phase=(seed%997)/997;
@@ -87,7 +88,7 @@ function island(){
  out+=`<g clip-path="url(#inland)">`+
   many(260,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c9ec80":"#82bc5d"))+
   `<g class="meadow-grass">`+many(90,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#6faa50",1.5)))+`</g>`;
- out+='<g id="roads"></g></g>';
+ out+='</g>';
  out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
  for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
   for(let i=0;i<n;i++){
@@ -348,46 +349,55 @@ function entrance(plot) {
 // ring. A stroke never crosses a plot diamond, so houses stand beside streets.
 function roads(land) {
   if (!roadPlanner) return "";
-  const ringIds = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
   const targets = new Map();
   for (const item of document.querySelectorAll("#buildings .poi[data-plot]")) {
     const code = item.dataset.plot;
     if (land.plots[code]) targets.set(code, land.plots[code]);
   }
-  for (const id of ringIds) {
+  for (const id of ROAD_RING_IDS) {
     const code = land.buildings[id]?.plot;
     if (land.plots[code]) targets.set(code, land.plots[code]);
   }
-  const paths = [], seen = new Set();
-  function add(points) {
+  const groups = new Map(), seen = new Set();
+  function add(points, region = -1) {
     if (!points || points.length < 2) return;
     const forward = points.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
     const reverse = points.slice().reverse().map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
     const key = forward < reverse ? forward : reverse;
     if (seen.has(key)) return;
     seen.add(key);
-    paths.push("M" + forward);
+    if (!groups.has(region)) groups.set(region, []);
+    groups.get(region).push("M" + forward);
   }
   for (const shape of targets.values()) {
     const gate = roadPlanner.gate(shape);
     const hub = roadPlanner.hubFor([shape.x, shape.y]);
     if (Math.hypot(gate[0] - hub[0], gate[1] - hub[1]) > 2)
-      add(roadPlanner.path(gate, hub));
+      add(roadPlanner.path(gate, hub), roadPlanner.regionAt([shape.x, shape.y]));
   }
-  const ring = ringIds.map(id => land.plots[land.buildings[id]?.plot]).filter(Boolean);
+  const ring = ROAD_RING_IDS.map(id => land.plots[land.buildings[id]?.plot]).filter(Boolean);
   if (ring.length > 2) {
     for (let i = 0; i < ring.length; i++)
-      add(roadPlanner.path(roadPlanner.gate(ring[i]), roadPlanner.gate(ring[(i + 1) % ring.length])));
+      add(roadPlanner.path(roadPlanner.gate(ring[i]), roadPlanner.gate(ring[(i + 1) % ring.length])), -1);
   }
   for (const item of document.querySelectorAll("#buildings .temporary-site[data-site]")) {
     const camp = s.workplaces?.temporary?.[item.dataset.site];
     if (!camp) continue;
-    add(roadPlanner.path(roadPlanner.gate(camp), roadPlanner.hubFor([camp.x, camp.y])));
+    add(roadPlanner.path(roadPlanner.gate(camp), roadPlanner.hubFor([camp.x, camp.y])),
+      roadPlanner.regionAt([camp.x, camp.y]));
   }
-  const d = paths.join("");
-  if (!d) return "";
-  return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
+  const art = d => L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
     P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');
+  const regionIds = Object.keys(s.future?.regions || {});
+  let out = "";
+  const base = groups.get(-1) || [];
+  if (base.length) out += `<g class="roads-base" clip-path="url(#inland)">${art(base.join(""))}</g>`;
+  for (const [index, list] of groups) {
+    if (index < 0 || !list.length || regionIds[index] === undefined) continue;
+    out += `<g class="roads-region" data-region="${escapeText(regionIds[index])}" ` +
+      `clip-path="url(#region-inland-${index})">${art(list.join(""))}</g>`;
+  }
+  return out;
 }
 
 function marker(y, name, color) {

@@ -483,6 +483,55 @@ class WarmTests(unittest.TestCase):
         self.assertEqual(report["warming_wood"], 0)
         self.assertIn("нужно 2 древесины", s["people"]["1"]["detail"].lower())
 
+    def test_warm_forecast_matches_actual_on_the_last_winter_shift(self):
+        import planning
+        s = city.new_city()
+        at(s, 119)
+        s["people"]["1"] = city.person("Warm", "builder", local=False, level=2, staff=True)
+        s["stock"].update(food=100, wood=100, energy=100)
+        city.accept(s, [post(1, "work /plan warm", 119)])
+        next_view = city.forecast(s)["next"]
+        self.assertEqual(next_view["turn"], 120)
+        self.assertFalse(next_view["entries"]["1"].get("unavailable"))
+        self.assertEqual((next_view["end"]["wood"], next_view["end"]["food"]), (101, 100))
+        self.assertEqual(next_view["climate"]["warming_wood"], 2)
+
+        city.resolve(s, NOW)
+        current_view = city.forecast(s)["current"]
+        self.assertEqual(current_view["turn"], 120)
+        self.assertFalse(current_view["entries"]["1"].get("unavailable"))
+        self.assertEqual(current_view["end"], next_view["end"])
+        city.accept(s, [post(1, "warm", 120)])
+        city.resolve(s, NOW)
+        self.assertEqual(s["stock"], next_view["end"])
+        self.assertTrue(planning.valid(s, "warm", turn=120))
+        self.assertFalse(planning.valid(s, "warm", turn=121))
+
+    def test_warm_forecast_targets_the_winter_boundaries_explicitly(self):
+        import planning
+        for turn, allowed in ((90, True), (119, True), (120, False)):
+            s = city.new_city()
+            at(s, turn)
+            s["people"]["1"] = city.person("Warm", "builder", local=False, level=2, staff=True)
+            s["stock"].update(food=100, wood=100, energy=100)
+            self.assertEqual(planning.valid(s, "warm"), allowed, turn)
+        winter = city.new_city()
+        at(winter, 90)
+        winter["people"]["1"] = city.person("Warm", "builder", local=False, level=2, staff=True)
+        winter["stock"].update(food=100, wood=100, energy=100)
+        city.accept(winter, [post(1, "work /plan warm", 90)])
+        view = city.forecast(winter)["next"]
+        self.assertEqual(view["turn"], 91)
+        self.assertFalse(view["entries"]["1"].get("unavailable"))
+        self.assertEqual(view["climate"]["warming_wood"], 2)
+        spring = city.new_city()
+        at(spring, 120)
+        spring["people"]["1"] = city.person("Warm", "builder", local=False, level=2, staff=True)
+        spring["planning"] = dict(current={}, next={"1": "warm"})
+        row = city.forecast(spring)["next"]["entries"]["1"]
+        self.assertTrue(row["unavailable"])
+        self.assertIn("только зимой", row["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
