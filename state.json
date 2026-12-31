@@ -1,7 +1,7 @@
 {
-  "turn": 43,
-  "revision": 157,
-  "opened": "2026-12-31T12:00:50Z",
+  "turn": 44,
+  "revision": 158,
+  "opened": "2026-12-31T16:00:52Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -32,9 +32,9 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 116,
+    "food": 118,
     "wood": 34,
-    "energy": 117,
+    "energy": 119,
     "ore": 15,
     "quartz": 12,
     "silicon": 0,
@@ -45,7 +45,7 @@
     "music": 0
   },
   "built": 9,
-  "progress": 8,
+  "progress": 15,
   "people": {
     "n0": {
       "name": "Мира",
@@ -55,7 +55,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 120,
+      "coins": 123,
       "detail": "Урожай +7",
       "firm": "",
       "skills": [
@@ -78,7 +78,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 120,
+      "coins": 123,
       "detail": "Улов +5",
       "firm": "",
       "skills": [
@@ -101,7 +101,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 120,
+      "coins": 123,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -124,7 +124,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 120,
+      "coins": 123,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -147,7 +147,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 120,
+      "coins": 123,
       "detail": "Строительство +3",
       "firm": "",
       "skills": [
@@ -170,7 +170,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 120,
+      "coins": 123,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -193,7 +193,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 41,
+      "coins": 42,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -216,7 +216,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 41,
+      "coins": 42,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -238,20 +238,20 @@
       "staff": true,
       "local": false,
       "last": 43,
-      "action": "vote F2 yes",
-      "coins": 9,
-      "detail": "Голосование · F2 за",
+      "action": "",
+      "coins": 14,
+      "detail": "Строительство +3",
       "firm": "mayak-stroy",
       "skills": [
         "builder"
       ],
-      "xp": 143,
+      "xp": 148,
       "mastery_level": 5,
       "talent_points": 2,
       "talents": {
         "back": 2
       },
-      "streak": 7,
+      "streak": 8,
       "xp_once": {
         "diploma:builder": 0,
         "goal:stock:wood": 18,
@@ -259,7 +259,7 @@
         "product:metal": 42
       },
       "talent_meter": {
-        "back": 466
+        "back": 647
       }
     },
     "112909265": {
@@ -269,27 +269,28 @@
       "staff": true,
       "local": false,
       "last": 43,
-      "action": "air news",
-      "coins": 74,
-      "detail": "Заявка на эфир · Новости",
+      "action": "",
+      "coins": 77,
+      "detail": "Новости · Смена 42 · Еда +2 · рейтинг 58 · доход 3",
       "firm": "budni",
       "skills": [
         "baker",
         "producer"
       ],
-      "xp": 83,
-      "mastery_level": 3,
-      "talent_points": 1,
+      "xp": 89,
+      "mastery_level": 4,
+      "talent_points": 2,
       "talents": {
         "hands": 1
       },
-      "streak": 1,
+      "streak": 2,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8,
         "goal:engine:I-2": 24,
         "diploma:producer": 26,
-        "opened:first": 27
+        "opened:first": 27,
+        "approved:F2:41": 43
       },
       "talent_meter": {
         "hands": 380
@@ -324,6 +325,75 @@
     }
   },
   "news": [
+    {
+      "turn": 43,
+      "text": "F2 · Телецентр Ганзольки · Одобрено · за 1, против 0",
+      "uid": "",
+      "site": "square",
+      "plot": "F2"
+    },
+    {
+      "turn": 43,
+      "text": "Будни Ганзольки · Новости · Смена 42 · Еда +2 · рейтинг 58 · доход 3",
+      "uid": "112909265",
+      "site": "square",
+      "plot": "A3"
+    },
+    {
+      "turn": 43,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 43,
+      "text": "EvgenyZubkovv · строительство +3",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
+    {
+      "turn": 43,
+      "text": "Тим · строительство +3",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 43,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 43,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 43,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 43,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 43,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 43,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 43,
       "text": "EvgenyZubkovv · Голосование · F2 за · Строитель",
@@ -634,165 +704,10 @@
       "text": "Лев · улов +5",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 39,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
-    },
-    {
-      "turn": 39,
-      "text": "EvgenyZubkovv · Заявка на стройку F3",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "F3"
-    },
-    {
-      "turn": 39,
-      "text": "Igaresha · Заявка на эфир · Новости · Продюсер",
-      "uid": "112909265",
-      "site": "firm-budni",
-      "plot": "A3"
-    },
-    {
-      "turn": 38,
-      "text": "F3 · Кузница маяка · Одобрено · за 1, против 0",
-      "uid": "",
-      "site": "square",
-      "plot": "F3"
-    },
-    {
-      "turn": 38,
-      "text": "Будни Ганзольки · Путешествия · B4 · Энергостанция · рейтинг 78 · доход 3",
-      "uid": "112909265",
-      "site": "square",
-      "plot": "A3"
-    },
-    {
-      "turn": 38,
-      "text": "EvgenyZubkovv · F4 · Оснащение +3 · открыт объект «Горная плавильня», +1 место · Металлург",
-      "uid": "116307698",
-      "site": "builder",
-      "plot": "F4"
-    },
-    {
-      "turn": 38,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 38,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 38,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 38,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 38,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
     }
   ],
-  "claimed": {
-    "112909265": 8253412263,
-    "116307698": 8253431161
-  },
+  "claimed": {},
   "history": [
-    {
-      "turn": 15,
-      "at": "2026-12-27T00:00:42Z",
-      "moves": {
-        "112909265": 8102018386,
-        "116307698": 8102603560
-      },
-      "actions": {
-        "116307698": "research S-1",
-        "112909265": "research S-1"
-      },
-      "production": {},
-      "equipment": {},
-      "change": {
-        "food": -4,
-        "wood": 2,
-        "energy": 5,
-        "ore": 0,
-        "quartz": 0,
-        "silicon": 0,
-        "metal": 0,
-        "chips": 0,
-        "tools": 0
-      },
-      "science": {
-        "gained": 0,
-        "knowledge": 0,
-        "projects": {
-          "S-1": {
-            "points": 2,
-            "draw": 0,
-            "name": "Точный раскрой",
-            "state": "research"
-          }
-        }
-      },
-      "treasury": {
-        "taxes": 6,
-        "payers": {
-          "n0": 1,
-          "n1": 1,
-          "n2": 1,
-          "n3": 1,
-          "n4": 1,
-          "n5": 1
-        },
-        "projects": {},
-        "collecting": true,
-        "target": 45,
-        "fees": 0,
-        "spent": 0,
-        "available": 15,
-        "reserved": 0
-      },
-      "mastery": {
-        "112909265": {
-          "xp": 1,
-          "total_xp": 25,
-          "level": 2,
-          "talent_points": 1,
-          "sources": {
-            "research": 1
-          }
-        },
-        "116307698": {
-          "xp": 1,
-          "total_xp": 26,
-          "level": 2,
-          "talent_points": 1,
-          "sources": {
-            "research": 1
-          }
-        }
-      },
-      "plans": {
-        "112909265": "research S-1",
-        "116307698": "research S-1"
-      },
-      "boundary": "2026-12-27T00:00:00Z",
-      "mode": "tick"
-    },
     {
       "turn": 16,
       "at": "2026-12-27T04:00:46Z",
@@ -3926,6 +3841,177 @@
       },
       "boundary": "2026-12-31T12:00:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 43,
+      "at": "2026-12-31T16:00:52Z",
+      "moves": {
+        "112909265": 8253412263,
+        "116307698": 8253431161
+      },
+      "actions": {
+        "116307698": "vote F2 yes",
+        "112909265": "air news"
+      },
+      "production": {},
+      "equipment": {},
+      "media": {
+        "shows": {
+          "budni": {
+            "title": "Смена 42 · Еда +2",
+            "channel": "budni",
+            "name": "Будни Ганзольки",
+            "turn": 43,
+            "uid": "112909265",
+            "host": "Igaresha",
+            "kind": "news",
+            "used": {},
+            "repeat": 0,
+            "rating": 58,
+            "trust": 80,
+            "heat": 30,
+            "reach": 17,
+            "public": 3,
+            "wage": 0,
+            "advertising": 0,
+            "income": 3
+          }
+        },
+        "audience": 17,
+        "public": 3
+      },
+      "decisions": {
+        "F2": {
+          "state": "passed",
+          "decided": 43,
+          "yes": 1,
+          "no": 0,
+          "eligible": 1,
+          "quorum": 1,
+          "name": "Телецентр Ганзольки",
+          "author": "112909265",
+          "opened": 41,
+          "refund": 0
+        }
+      },
+      "future": {
+        "submissions": {
+          "112909265": {
+            "id": "I-4",
+            "action": "new"
+          }
+        },
+        "decisions": {},
+        "works": {}
+      },
+      "technology": {
+        "production": {
+          "materials": {
+            "level": 1,
+            "resource": "wood",
+            "progress": 0,
+            "bonus": 1
+          }
+        },
+        "unlocked": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {
+          "F2": {
+            "fee": 6,
+            "name": "Телецентр Ганзольки",
+            "opened": 41
+          }
+        },
+        "collecting": false,
+        "target": 27,
+        "fees": 6,
+        "spent": 3,
+        "available": 37,
+        "reserved": 0,
+        "broadcasts": 3
+      },
+      "mastery": {
+        "112909265": {
+          "xp": 6,
+          "total_xp": 89,
+          "level": 4,
+          "talent_points": 2,
+          "sources": {
+            "broadcast": 1,
+            "project_passed": 5
+          }
+        },
+        "116307698": {
+          "xp": 5,
+          "total_xp": 148,
+          "level": 5,
+          "talent_points": 2,
+          "sources": {
+            "private_order": 1,
+            "construction": 3,
+            "vote": 1
+          }
+        }
+      },
+      "life": {
+        "112909265": {
+          "paid": 0,
+          "choice": "rest"
+        },
+        "116307698": {
+          "paid": 0,
+          "choice": "rest"
+        }
+      },
+      "society": {
+        "scores": {
+          "ecology": 74,
+          "health": 84,
+          "education": 80,
+          "quality": 70,
+          "safety": 67,
+          "trust": 70,
+          "tension": 26
+        },
+        "results": {},
+        "overdue": [],
+        "activity": {
+          "active": 2,
+          "residents": 10,
+          "industry": 0,
+          "hunger": false,
+          "power": false,
+          "graduates": 2,
+          "mentor": true,
+          "strain": 0,
+          "comfort": 55,
+          "gap": 63,
+          "turnout": 1,
+          "missed": 0
+        },
+        "events": []
+      },
+      "change": {
+        "food": 2,
+        "wood": 0,
+        "energy": 2,
+        "ore": 0,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 0,
+        "chips": 0,
+        "tools": 0,
+        "instruments": 0,
+        "music": 0
+      },
+      "plans": {
+        "112909265": "air news"
+      },
+      "boundary": "2026-12-31T16:00:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -4043,16 +4129,16 @@
       "owner": "116307698",
       "role": "builder",
       "size": 3,
-      "revenue": 85,
-      "dividends": 17,
+      "revenue": 90,
+      "dividends": 18,
       "plot": "C4"
     },
     "budni": {
       "owner": "112909265",
       "role": "producer",
       "size": 3,
-      "revenue": 43,
-      "dividends": 13,
+      "revenue": 46,
+      "dividends": 14,
       "plot": "A3"
     },
     "rudnik": {
@@ -4545,25 +4631,19 @@
       "author": "112909265",
       "login": "Igaresha",
       "opened": 41,
-      "last": 41,
+      "last": 43,
       "progress": 0,
       "work": 3,
       "idle": 12,
       "contributors": {},
       "stage_contributors": {},
       "ballot": {
-        "state": "open",
-        "opens": 42,
-        "closes": 44,
-        "active_turns": 4,
-        "deposit": 6,
-        "electorate": [
-          "116307698"
-        ],
-        "quorum": 1,
-        "votes": {
-          "116307698": "yes"
-        }
+        "state": "passed",
+        "decided": 43,
+        "yes": 1,
+        "no": 0,
+        "eligible": 1,
+        "quorum": 1
       }
     }
   },
@@ -5192,8 +5272,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2026-12-31T12:00:00Z",
-    "next_boundary": "2026-12-31T16:00:00Z",
+    "last_boundary": "2026-12-31T16:00:00Z",
+    "next_boundary": "2026-12-31T20:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -5223,10 +5303,10 @@
     },
     "allowance": 6,
     "taxes": 47,
-    "fees": 8,
-    "spent": 21,
+    "fees": 14,
+    "spent": 24,
     "reserved": 0,
-    "available": 34,
+    "available": 37,
     "target": 27
   },
   "laws": {
@@ -5253,95 +5333,9 @@
     "current": {
       "112909265": "air news"
     },
-    "next": {
-      "112909265": "air news"
-    },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 43,
-        "start": {
-          "food": 116,
-          "wood": 34,
-          "energy": 117,
-          "ore": 15,
-          "quartz": 12,
-          "silicon": 0,
-          "metal": 3,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "demand": {
-          "food": 10,
-          "energy": 10,
-          "wood": 7
-        },
-        "projects": {},
-        "used": {
-          "food": 10,
-          "energy": 10,
-          "wood": 7
-        },
-        "made": {
-          "food": 12,
-          "wood": 7,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 0,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "end": {
-          "food": 118,
-          "wood": 34,
-          "energy": 119,
-          "ore": 15,
-          "quartz": 12,
-          "silicon": 0,
-          "metal": 3,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "vote F2 yes",
-            "role": "builder",
-            "source": "accepted",
-            "inputs": {
-              "wood": 3,
-              "energy": 3
-            }
-          },
-          "112909265": {
-            "action": "air news",
-            "role": "producer",
-            "source": "accepted",
-            "inputs": {}
-          }
-        },
-        "technology": {
-          "wood": 1
-        },
-        "life": {
-          "112909265": {
-            "paid": 0,
-            "choice": "rest"
-          },
-          "116307698": {
-            "paid": 0,
-            "choice": "rest"
-          }
-        }
-      },
-      "next": {
         "turn": 44,
         "start": {
           "food": 118,
@@ -5402,6 +5396,61 @@
             "inputs": {}
           }
         }
+      },
+      "next": {
+        "turn": 45,
+        "start": {
+          "food": 121,
+          "wood": 36,
+          "energy": 124,
+          "ore": 15,
+          "quartz": 12,
+          "silicon": 0,
+          "metal": 3,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 6,
+          "wood": 6,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "end": {
+          "food": 119,
+          "wood": 38,
+          "energy": 130,
+          "ore": 15,
+          "quartz": 12,
+          "silicon": 0,
+          "metal": 3,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "risks": [],
+        "entries": {}
       }
     }
   },
@@ -5501,7 +5550,7 @@
         "level": 1,
         "max_level": 2,
         "missing": [],
-        "progress": 3
+        "progress": 0
       },
       "ecology": {
         "resource": "food",
@@ -5663,12 +5712,7 @@
       }
     },
     "regions": {},
-    "submissions": {
-      "112909265": {
-        "id": "I-4",
-        "action": "new"
-      }
-    },
+    "submissions": {},
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -6092,13 +6136,13 @@
           "back": {
             "rate": 181,
             "next": 0,
-            "remaining": 3
+            "remaining": 2
           }
         }
       },
       "112909265": {
-        "start": 52,
-        "target": 84,
+        "start": 84,
+        "target": 120,
         "effects": {
           "hands": {
             "rate": 95,
@@ -6126,33 +6170,29 @@
         "name": "Будни Ганзольки",
         "opened": 27,
         "reach": 17,
-        "rating": 78,
-        "trust": 78,
-        "heat": 35,
-        "income": 43,
-        "shows": 14,
+        "rating": 58,
+        "trust": 80,
+        "heat": 30,
+        "income": 46,
+        "shows": 15,
         "last": {
-          "title": "F3 · Кузница маяка",
-          "plot": "F3",
-          "premiere": true,
+          "title": "Смена 42 · Еда +2",
           "channel": "budni",
           "name": "Будни Ганзольки",
-          "turn": 42,
+          "turn": 43,
           "uid": "112909265",
           "host": "Igaresha",
-          "kind": "travel",
-          "used": {
-            "energy": 1
-          },
+          "kind": "news",
+          "used": {},
           "repeat": 0,
-          "rating": 78,
-          "trust": 78,
-          "heat": 35,
+          "rating": 58,
+          "trust": 80,
+          "heat": 30,
           "reach": 17,
-          "public": 4,
+          "public": 3,
           "wage": 0,
           "advertising": 0,
-          "income": 4
+          "income": 3
         }
       }
     },
@@ -6470,6 +6510,25 @@
         "wage": 0,
         "advertising": 0,
         "income": 4
+      },
+      {
+        "title": "Смена 42 · Еда +2",
+        "channel": "budni",
+        "name": "Будни Ганзольки",
+        "turn": 43,
+        "uid": "112909265",
+        "host": "Igaresha",
+        "kind": "news",
+        "used": {},
+        "repeat": 0,
+        "rating": 58,
+        "trust": 80,
+        "heat": 30,
+        "reach": 17,
+        "public": 3,
+        "wage": 0,
+        "advertising": 0,
+        "income": 3
       }
     ],
     "firsts": {
@@ -6615,13 +6674,7 @@
     },
     "ads": {},
     "invitations": {},
-    "bookings": {
-      "budni": {
-        "uid": "112909265",
-        "kind": "news",
-        "args": []
-      }
-    },
+    "bookings": {},
     "approval": {}
   },
   "rules": {
@@ -7302,7 +7355,7 @@
         "bag": {},
         "equipped": {},
         "meters": {},
-        "mood": 77,
+        "mood": 79,
         "health": 100,
         "comfort": 60,
         "fatigue": 0,
@@ -7317,7 +7370,7 @@
         "bag": {},
         "equipped": {},
         "meters": {},
-        "mood": 83,
+        "mood": 85,
         "health": 100,
         "comfort": 50,
         "fatigue": 0,
@@ -7333,7 +7386,7 @@
         "equipped": {},
         "meters": {},
         "mood": 69,
-        "health": 98,
+        "health": 99,
         "comfort": 50,
         "fatigue": 0,
         "prestige": 0,
@@ -7341,16 +7394,7 @@
       }
     },
     "offers": {},
-    "pending": {
-      "112909265": {
-        "choice": "rest",
-        "budget": 74
-      },
-      "116307698": {
-        "choice": "rest",
-        "budget": 9
-      }
-    },
+    "pending": {},
     "next_id": 1,
     "next_address": 4,
     "spent": 80,
@@ -7368,22 +7412,22 @@
       "tension": "Напряжение"
     },
     "scores": {
-      "ecology": 72,
-      "health": 83,
+      "ecology": 74,
+      "health": 84,
       "education": 80,
       "quality": 70,
-      "safety": 68,
-      "trust": 69,
+      "safety": 67,
+      "trust": 70,
       "tension": 26
     },
     "delta": {
-      "ecology": -6,
+      "ecology": 2,
       "health": 1,
-      "education": 1,
+      "education": 0,
       "quality": 0,
-      "safety": -2,
-      "trust": 0,
-      "tension": 1
+      "safety": -1,
+      "trust": 1,
+      "tension": 0
     },
     "problems": {},
     "events": [],
@@ -7397,15 +7441,15 @@
     "activity": {
       "active": 2,
       "residents": 10,
-      "industry": 1,
+      "industry": 0,
       "hunger": false,
       "power": false,
       "graduates": 2,
       "mentor": true,
       "strain": 0,
       "comfort": 55,
-      "gap": 65,
-      "turnout": 0,
+      "gap": 63,
+      "turnout": 1,
       "missed": 0
     },
     "last_event": {},
@@ -7420,11 +7464,24 @@
       "next_id": 1,
       "goals": {},
       "archive": [],
-      "reviews": {},
+      "reviews": {
+        "116307698": {
+          "turn": 43,
+          "plan": null,
+          "action": "vote F2 yes",
+          "status": "unplanned"
+        },
+        "112909265": {
+          "turn": 43,
+          "plan": "air news",
+          "action": "air news",
+          "status": "followed"
+        }
+      },
       "needs": {
         "sites": {
           "F2": {
-            "pending": true,
+            "pending": false,
             "stage": 1,
             "remaining": {
               "wood": 5,
@@ -7432,14 +7489,16 @@
               "metal": 2,
               "chips": 1
             },
-            "last": 41,
+            "last": 43,
             "missing": {
               "chips": 1
             },
-            "deadline": 44
+            "deadline": 55
           }
         },
-        "shortage": {},
+        "shortage": {
+          "chips": 1
+        },
         "including_votes": {
           "chips": 1
         },
@@ -7520,7 +7579,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 0,
           "can_train": 2
         },
@@ -7535,7 +7594,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 1
         },
         "chipmaker": {
@@ -7593,7 +7652,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 0
         },
         "luthier": {
