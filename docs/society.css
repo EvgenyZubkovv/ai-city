@@ -123,3 +123,42 @@
   }
   #society-nav button { padding-inline: 3px; }
 }
+
+.sc-indicator [data-program-axis] { text-align: left; font-size: 13px; margin-top: 6px; }
+.cp-head {
+  color: white; background: linear-gradient(110deg, #173f4c, #246761);
+  border-radius: 16px; padding: 16px 18px; margin-bottom: 12px;
+}
+#society-body .cp-head h3 { font-size: 20px; }
+#society-body .cp-head p { color: #e2fbf2; margin-bottom: 0; max-width: 76ch; }
+#cp-start { background: #e9f4f1; border-radius: 13px; padding: 12px 15px; }
+#cp-start summary, .cp-card summary { color: #125f53; cursor: pointer; font-size: 14px; font-weight: 650; }
+#cp-start label { display: block; font-size: 13px; font-weight: 650; min-width: 0; }
+#cp-start input, #cp-start select {
+  display: block; width: 100%; color: #19363a; background: white; border: 1px solid #b6d2ca;
+  font: 16px system-ui; padding: 8px; border-radius: 9px; margin-top: 4px;
+}
+.cp-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+#society-body #cp-command { background: #fff; }
+.cp-grid {
+  display: grid; gap: 12px; margin: 14px 0;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,345px),1fr));
+}
+.cp-chip { color: #125f53; background: #e0f3e7; border-radius: 7px; padding: 4px 8px; font-weight: 650; }
+#society-body .cp-card h3 { margin: 11px 0 7px; font-size: 17px; }
+.cp-track { margin-top: 12px; border-radius: 11px; background: #f0f6f7; padding: 12px; }
+.cp-track progress {
+  appearance: none; display: block; border: none; width: 100%; margin: 11px 0;
+  border-radius: 6px; background: #d3e6e2; height: 9px; overflow: hidden;
+}
+.cp-track progress::-webkit-progress-bar { background: #d3e6e2; }
+.cp-track progress::-webkit-progress-value { background: #1b866e; border-radius: 6px; }
+.cp-track progress::-moz-progress-bar { background: #1b866e; border-radius: 6px; }
+.cp-card details { border-top: 1px solid #d6e5e3; margin-top: 12px; padding-top: 12px; }
+@media (max-width: 620px) {
+  #society-nav:has([data-section=programs]:not([hidden])) [data-section=found] { grid-column: 1 / -1; }
+  .cp-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cp-fields label:first-child { grid-column: 1 / -1; }
+  .cp-head { padding: 13px; }
+  #society-body .cp-head h3 { font-size: 18px; }
+}

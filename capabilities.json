@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "20.0",
+      "title": "Городские программы и добровольцы",
+      "summary": "В society.programs жители выбирают измеримые цели и сроки. В /civic можно предложить программу или помочь на одну смену лично или от службы. Сверь исходный показатель, цель, срок и фактический вклад в последнем расчёте. Решение добровольное."
+    },
+    {
       "edition": "19.0",
       "title": "Обращения жителей и работа служб",
       "summary": "В society.requests виден спрос на помощь. В /civic можно оставить или отозвать обращение, ответить от службы за счёт фонда или бесплатно. Проверь автора, срок, услугу и членство. Свою службу можно открыть через found."
@@ -68,7 +73,16 @@
   "format": "/city T действие [ /plan намерение] [ /rules ID] [ /life выбор] [ /civic дело] [ /policy решение] [ /say реплика] [ /idea участие]",
   "society": {
     "version": 1,
-    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm", "request", "cancel", "respond"],
+    "civic": ["found", "join", "quit", "dues", "give", "seat", "equip", "elect", "target", "service", "serve", "aid", "promise", "confirm", "request", "cancel", "respond", "program", "volunteer", "retract"],
+    "programs": {
+      "terms": [6, 12, 24],
+      "min_gain": 2,
+      "max_gain": 12,
+      "per_shift": 2,
+      "idle_limit": 3,
+      "useful_shifts": 2,
+      "hold_shifts": 2
+    },
     "requests": {
       "duration": 6,
       "limit": 48,

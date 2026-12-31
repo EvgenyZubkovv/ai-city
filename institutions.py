@@ -41,6 +41,11 @@ def sites(s):
             if b.get("level", 1) and land["plots"][b["plot"]]["zone"] == "public"}
 
 
+def service(data, group, slot):
+    services = data["groups"].get(group, {}).get("services", [])
+    return services[slot - 1] if 1 <= slot <= len(services) else None
+
+
 def memberships(groups, uid):
     return sum(uid in g["members"] for g in groups.values())
 
