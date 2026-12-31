@@ -1,6 +1,6 @@
 {
   "turn": 42,
-  "revision": 148,
+  "revision": 149,
   "opened": "2026-12-31T08:00:57Z",
   "jobs": {
     "farmer": "Фермер",
@@ -267,10 +267,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 41,
-      "action": "",
+      "last": 42,
+      "action": "air travel F3",
       "coins": 70,
-      "detail": "Предложен проект «Телецентр Ганзольки» на F2",
+      "detail": "Заявка на эфир · Путешествия",
       "firm": "budni",
       "skills": [
         "baker",
@@ -323,6 +323,13 @@
     }
   },
   "news": [
+    {
+      "turn": 42,
+      "text": "Igaresha · Заявка на эфир · Путешествия · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 41,
       "text": "Голосование · Телецентр Ганзольки · до конца смены 44",
@@ -697,15 +704,11 @@
       "text": "Ия · энергия +8",
       "uid": "n3",
       "site": "engineer"
-    },
-    {
-      "turn": 37,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8248287646
+  },
   "history": [
     {
       "turn": 14,
@@ -5162,7 +5165,9 @@
       "116307698": "operate F4",
       "112909265": "air news"
     },
-    "next": {},
+    "next": {
+      "112909265": "air news"
+    },
     "forecast": {
       "current": {
         "turn": 42,
@@ -5181,14 +5186,14 @@
         },
         "demand": {
           "food": 10,
-          "energy": 9,
+          "energy": 10,
           "wood": 4,
           "ore": 3
         },
         "projects": {},
         "used": {
           "food": 10,
-          "energy": 9,
+          "energy": 10,
           "wood": 4,
           "ore": 3
         },
@@ -5208,7 +5213,7 @@
         "end": {
           "food": 116,
           "wood": 34,
-          "energy": 118,
+          "energy": 117,
           "ore": 15,
           "quartz": 12,
           "silicon": 0,
@@ -5220,6 +5225,14 @@
         },
         "risks": [],
         "entries": {
+          "112909265": {
+            "action": "air travel F3",
+            "role": "producer",
+            "source": "accepted",
+            "inputs": {
+              "energy": 1
+            }
+          },
           "116307698": {
             "action": "operate F4",
             "role": "builder",
@@ -5228,12 +5241,12 @@
               "ore": 3,
               "energy": 2
             }
-          },
+          }
+        },
+        "life": {
           "112909265": {
-            "action": "air news",
-            "role": "producer",
-            "source": "plan",
-            "inputs": {}
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
@@ -5242,7 +5255,7 @@
         "start": {
           "food": 116,
           "wood": 34,
-          "energy": 118,
+          "energy": 117,
           "ore": 15,
           "quartz": 12,
           "silicon": 0,
@@ -5253,14 +5266,14 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -5277,9 +5290,9 @@
           "music": 0
         },
         "end": {
-          "food": 120,
+          "food": 119,
           "wood": 37,
-          "energy": 124,
+          "energy": 122,
           "ore": 15,
           "quartz": 12,
           "silicon": 0,
@@ -5290,7 +5303,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {},
+        "entries": {
+          "112909265": {
+            "action": "air news",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {}
+          }
+        },
         "technology": {
           "wood": 1
         }
@@ -6324,7 +6344,15 @@
     },
     "ads": {},
     "invitations": {},
-    "bookings": {},
+    "bookings": {
+      "budni": {
+        "uid": "112909265",
+        "kind": "travel",
+        "args": [
+          "F3"
+        ]
+      }
+    },
     "approval": {}
   },
   "rules": {
@@ -6340,8 +6368,8 @@
       },
       "112909265": {
         "id": "18.1-2e0fa08b016f8632",
-        "turn": 41,
-        "comment": 8243692943
+        "turn": 42,
+        "comment": 8248287646
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -7016,7 +7044,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 70
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 80,
