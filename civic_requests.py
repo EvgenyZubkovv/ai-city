@@ -30,22 +30,17 @@ def configure(data):
     data.setdefault("request_log", [])
 
 
-def service(data, group, slot):
-    services = data["groups"].get(group, {}).get("services", [])
-    return services[slot - 1] if 1 <= slot <= len(services) else None
-
-
 def available(data, value):
     """Only address services already published when the resident submitted the move."""
     match = OPEN.fullmatch(value) or RESPOND.fullmatch(value)
-    return not match or not match["group"] or bool(service(data, match["group"], int(match["slot"])))
+    return not match or not match["group"] or bool(org.service(data, match["group"], int(match["slot"])))
 
 
 def matches(data, case, group, slot):
     """General needs match the metric. A named service is never silently redirected."""
     if "group" in case and (case["group"], case["slot"]) != (group, slot):
         return False
-    offer = service(data, group, slot)
+    offer = org.service(data, group, slot)
     return bool(offer and offer["metric"] == case["metric"]
                 and (offer["audience"] == "all" or case["author"] in data["groups"][group]["members"]))
 
@@ -65,7 +60,7 @@ def create(s, uid, match, receipt):
         case.update(direction=match["direction"], name=direction["name"], metric=direction["metric"])
     else:
         group, slot = match["group"], int(match["slot"])
-        offer = service(data, group, slot)
+        offer = org.service(data, group, slot)
         if not offer or data["groups"][group]["opened"] >= turn:
             return "Такой услуги пока нет"
         case.update(group=group, slot=slot, name=offer["name"], metric=offer["metric"])

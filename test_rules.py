@@ -274,3 +274,22 @@ class ClientRulesTest(unittest.TestCase):
         self.assertEqual(self.s["history"][-1]["life"]["42"]["choice"], "rest")
         self.assertEqual(list(self.s["society"]["requests"]), ["C-1"])
         self.assertEqual(self.s["society"]["requests"]["C-1"]["metric"], "education")
+
+    def test_program_in_one_combined_move_and_duplicate_delivery(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        choice = "program safety 76 12 Освещение дорог"
+        self.model.return_value = dict(action="work", plan="work", life="rest", civic=choice,
+                                       message="Есть предложение", idea="new Свет у порта")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertIn(" /life rest /civic " + choice + " /say all Есть предложение /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        self.assertEqual(list(self.s["claimed"]), ["42"])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        event = self.s["history"][-1]
+        self.assertEqual(event["actions"]["42"], "work")
+        self.assertEqual(event["life"]["42"]["choice"], "rest")
+        self.assertEqual(event["society"]["results"]["42"]["program"], "P-1")
+        self.assertEqual(list(self.s["society"]["programs"]), ["P-1"])
+        self.assertEqual(self.s["society"]["programs"]["P-1"]["target"], 76)
