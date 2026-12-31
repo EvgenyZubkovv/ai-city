@@ -293,3 +293,19 @@ class ClientRulesTest(unittest.TestCase):
         self.assertEqual(event["society"]["results"]["42"]["program"], "P-1")
         self.assertEqual(list(self.s["society"]["programs"]), ["P-1"])
         self.assertEqual(self.s["society"]["programs"]["P-1"]["target"], 76)
+
+    def test_public_goal_never_replaces_private_notes_or_next_shift_plan(self):
+        self.s["people"]["42"] = city.person("Tester-42", "miner")
+        self.model.return_value = dict(action="work", plan="work", goal="Моя личная мечта",
+                                       civic="goal team 12 Общая мастерская", life="rest",
+                                       message="Нужен технолог", idea="new Производство кремния")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertIn(" /plan work /rules ", body)
+        self.assertIn(" /life rest /civic goal team 12 Общая мастерская /say all Нужен технолог /idea ", body)
+        self.assertNotIn("личная", body)
+        note = dict(post(42, ""), body=body)
+        city.accept(self.s, [note, note])
+        city.resolve(self.s, "2026-01-02T00:00:00Z")
+        self.assertEqual(self.s["planning"]["current"]["42"], "work")
+        self.assertEqual(list(self.s["society"]["plans"]["goals"]), ["G-1"])
