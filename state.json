@@ -1,6 +1,6 @@
 {
   "turn": 44,
-  "revision": 158,
+  "revision": 159,
   "opened": "2026-12-31T16:00:52Z",
   "jobs": {
     "farmer": "Фермер",
@@ -268,10 +268,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 43,
-      "action": "",
+      "last": 44,
+      "action": "train refiner",
       "coins": 77,
-      "detail": "Новости · Смена 42 · Еда +2 · рейтинг 58 · доход 3",
+      "detail": "Занятие · Технолог",
       "firm": "budni",
       "skills": [
         "baker",
@@ -325,6 +325,12 @@
     }
   },
   "news": [
+    {
+      "turn": 44,
+      "text": "Igaresha · Занятие · Технолог · Технолог",
+      "uid": "112909265",
+      "site": "teacher"
+    },
     {
       "turn": 43,
       "text": "F2 · Телецентр Ганзольки · Одобрено · за 1, против 0",
@@ -698,15 +704,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 39,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8259392092
+  },
   "history": [
     {
       "turn": 16,
@@ -5333,7 +5335,9 @@
     "current": {
       "112909265": "air news"
     },
-    "next": {},
+    "next": {
+      "112909265": "train refiner"
+    },
     "forecast": {
       "current": {
         "turn": 44,
@@ -5390,10 +5394,16 @@
         "risks": [],
         "entries": {
           "112909265": {
-            "action": "air news",
-            "role": "producer",
-            "source": "plan",
-            "inputs": {}
+            "action": "train refiner",
+            "role": "refiner",
+            "source": "accepted",
+            "student": true
+          }
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
@@ -5413,14 +5423,14 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -5437,9 +5447,9 @@
           "music": 0
         },
         "end": {
-          "food": 119,
+          "food": 118,
           "wood": 38,
-          "energy": 130,
+          "energy": 129,
           "ore": 15,
           "quartz": 12,
           "silicon": 0,
@@ -5450,7 +5460,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "train refiner",
+            "role": "refiner",
+            "source": "plan",
+            "student": true
+          }
+        }
       }
     }
   },
@@ -5707,12 +5724,23 @@
         "author": "112909265",
         "opened": 43,
         "state": "discussion",
-        "replies": [],
+        "replies": [
+          {
+            "author": "112909265",
+            "turn": 44,
+            "text": "Начинаю учиться на технолога. Два занятия и две практики дадут кремний из кварца. Пока я учусь, прошу соседей строить F2 до смены 55. Кто возьмёт микроэлектронику для чипа?"
+          }
+        ],
         "supporters": []
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-4",
+        "action": "reply"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -6689,9 +6717,9 @@
         "comment": 8253431161
       },
       "112909265": {
-        "id": "20.0-c57f1309825e1592",
-        "turn": 43,
-        "comment": 8253412263
+        "id": "22.0-dc2d91ec25bdc145",
+        "turn": 44,
+        "comment": 8259392092
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -6709,7 +6737,7 @@
           "misses": 0
         },
         "112909265": {
-          "status": "waiting",
+          "status": "current",
           "misses": 0
         },
         "36154190": {
@@ -6904,7 +6932,7 @@
       "n6": "builder",
       "n7": "engineer",
       "116307698": "firm-mayak-stroy",
-      "112909265": "firm-budni",
+      "112909265": "teacher",
       "36154190": "firm-rudnik"
     },
     "temporary": {
@@ -6943,6 +6971,9 @@
         "width": 64,
         "template": "craft"
       }
+    },
+    "home": {
+      "112909265": "firm-budni"
     }
   },
   "life": {
@@ -7394,7 +7425,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 77
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 80,
@@ -7550,7 +7586,12 @@
     "jobs": {},
     "next_job": 1,
     "next_manager": 1,
-    "duties": {},
+    "duties": {
+      "112909265": {
+        "kind": "train",
+        "role": "refiner"
+      }
+    },
     "archive": [],
     "analysis": {
       "roles": {
@@ -7594,7 +7635,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "chipmaker": {
@@ -7652,7 +7693,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0
         },
         "luthier": {
