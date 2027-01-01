@@ -102,6 +102,24 @@ for (let i = 0; i <= 900; i++) {
 }
 assert(farthest < 1e-6, "walker stays exactly on the route polyline");
 assert.deepEqual([...usedSegments].sort(), [0, 1, 2], "walker visits every waypoint segment");
+
+// Long roads and new territories produce long routes. Their duration must
+// stretch with distance instead of turning the walkers into sprinters.
+function topSpeed(walker) {
+  let previous = M.sampleWalker(walker, 0), best = 0;
+  for (let i = 1; i <= 2000; i++) {
+    const current = M.sampleWalker(walker, i * .02);
+    best = Math.max(best, Math.hypot(current.x - previous.x, current.y - previous.y) / .02);
+    previous = current;
+  }
+  return best;
+}
+const longRoute = M.createWalker({route: [0, 0, 1200, 0], index: 0, active: true, role: "farmer"});
+assert(topSpeed(longRoute) <= 20 + 1e-6, "a long straight route is scaled to walking speed");
+const longPath = M.createWalker({
+  route: [0, 0, 300, 0, 300, 300, 1200, 300], index: 1, active: true, role: "builder",
+});
+assert(topSpeed(longPath) <= 20 + 1e-6, "a long polyline route is scaled to walking speed");
 """
         done = subprocess.run(
             ["node", "-e", script, str(motion)],

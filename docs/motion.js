@@ -23,6 +23,10 @@
     roll: 1.15,       // gentle side-to-side weight shift, degrees
     cadence: 1,
   });
+  // A long route must not turn into sprinting: at the fastest point of the
+  // eased path the walker covers at most this many map units per second.
+  // Short routes keep their former 3-6 second timing, so their gait is unchanged.
+  const MAX_WALK_SPEED = 20;
   const FIELDS = new Set(Object.keys(BASE));
   const gaits = Object.create(null);
 
@@ -67,7 +71,8 @@
         kneeRight: 0, armLeft: 0, armRight: 0, bob: breath, roll: 0 };
     }
     const dx = tx - x, dy = ty - y;
-    const duration = 3 + (walker.index % 4);
+    const distance = Math.hypot(dx, dy);
+    const duration = Math.max(3 + (walker.index % 4), 0.48 * distance / MAX_WALK_SPEED);
     const t = seconds / duration + walker.index * 2.35;
     const progress = 0.5 + 0.48 * Math.sin(t);
     const phase = progress * Math.hypot(dx, dy) / gait.stride * TAU * gait.cadence;
@@ -115,7 +120,7 @@
     }
     if (!(total > 0)) return { x, y, facing: 1, phase: 0, legLeft: 0, legRight: 0,
       kneeLeft: 0, kneeRight: 0, armLeft: 0, armRight: 0, bob: 0, roll: 0 };
-    const duration = 3 + (walker.index % 4);
+    const duration = Math.max(3 + (walker.index % 4), 0.48 * total / MAX_WALK_SPEED);
     const t = seconds / duration + walker.index * 2.35;
     const progress = 0.5 + 0.48 * Math.sin(t);
     let remaining = progress * total, segment = 0;
