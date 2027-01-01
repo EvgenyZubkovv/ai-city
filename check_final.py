@@ -337,6 +337,50 @@ def road_visibility_check(browser):
     page.close()
 
 
+def full_expansion_check(browser):
+    """All three coasts and six islands must stay inside the fitted map."""
+    state = showcase_state(False)
+    for i in range(3):
+        state["future"]["regions"][f"C-{i + 1}"] = land.region(
+            "coast", f"Берег {i + 1}", state["future"]["regions"])
+    for i in range(5):
+        state["future"]["regions"][f"X-{i + 1}"] = land.region(
+            "island", f"Остров {i + 1}", state["future"]["regions"])
+    land.refresh(state)
+    assert len(state["land"]["plots"]) == 53
+    for width in (1280, 390):
+        page, errors, _ = map_page(browser, width, lambda: state)
+        result = page.evaluate("""() => {
+          const map = document.getElementById("map").getBoundingClientRect();
+          const svg = document.querySelector("#scene svg");
+          const viewBox = svg.viewBox.baseVal;
+          const group = document.getElementById("regions");
+          const box = group.getBBox();
+          const regions = [...group.querySelectorAll(":scope > g")];
+          const outside = regions.filter(node => {
+            const r = node.getBoundingClientRect();
+            return r.left < map.left - 1 || r.right > map.right + 1 ||
+              r.top < map.top - 1 || r.bottom > map.bottom + 1;
+          }).map(node => node.textContent.slice(0, 30));
+          return {
+            regions: regions.length,
+            plots: document.querySelectorAll("#parcels .parcel").length,
+            roads: document.querySelectorAll("#roads .roads-region").length,
+            outside,
+            inside: box.x >= viewBox.x && box.y >= viewBox.y &&
+              box.x + box.width <= viewBox.x + viewBox.width &&
+              box.y + box.height <= viewBox.y + viewBox.height,
+          };
+        }""")
+        assert result["regions"] == 9, result
+        assert result["plots"] == 53, result
+        assert result["roads"] >= 1, result
+        assert result["inside"], result
+        assert result["outside"] == [], result
+        assert not errors, errors
+        page.close()
+
+
 def refresh_reuse_check(browser):
     """Revision-only refresh must keep the planner and the road SVG untouched."""
     state = showcase_state(False)
@@ -571,6 +615,8 @@ if __name__ == "__main__":
         print("New territory and employees OK")
         road_visibility_check(browser)
         print("New territory roads visible OK")
+        full_expansion_check(browser)
+        print("Full island expansion fits OK")
         refresh_reuse_check(browser)
         print("Road planner and SVG reuse OK")
         plan_ui_check(browser)

@@ -1,8 +1,6 @@
 // Read-only civic board. Geometry and decisions come from the published settlement.
 function renderRegions() {
   const regions = Object.values(s.future?.regions || {});
-  const width = Math.max(1000, ...regions.map(r => r.x + 168));
-  scene.firstElementChild.setAttribute("viewBox", `0 0 ${width} 760`);
   $("region-clips").innerHTML = regions.map((region, index) => {
     const points = CityRoads.regionPolygon(region);
     const d = "M" + points.map(([x, y]) => `${x} ${y}`).join("L") + "Z";
@@ -25,6 +23,21 @@ function renderRegions() {
       pine(37, -37, .5) + pine(22, -35, .39) + (crossing ? boat(-82, 71, .48) : "") +
       marker(-78, r.name, "#237c73"));
   }).join("");
+  // Keep every opened territory in view. The padding leaves room for labels,
+  // strokes and the narrow-screen 1.065 zoom in style.css, so the far right
+  // islands are not cut off when the city grows to its fullest.
+  const svg = scene.firstElementChild;
+  if (!regions.length) {
+    svg.setAttribute("viewBox", "0 0 1000 760");
+    return;
+  }
+  const box = $("regions").getBBox();
+  const pad = 64;
+  const left = Math.min(0, box.x - pad);
+  const top = Math.min(0, box.y - pad);
+  const right = Math.max(1000, box.x + box.width + pad);
+  const bottom = Math.max(760, box.y + box.height + pad);
+  svg.setAttribute("viewBox", `${left} ${top} ${right - left} ${bottom - top}`);
 }
 
 const futureNames = {
