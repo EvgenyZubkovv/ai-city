@@ -23,6 +23,7 @@ import joint_plans
 import city_needs
 import society
 import governance
+import climate
 import laws
 import planning
 import science
@@ -102,7 +103,8 @@ def process(s, uid, name, cmd, plan=None):
     if plan is not None:
         s["planning"]["next"][uid] = plan
     role = s.get("labor", {}).get("duties", {}).get(uid, p)["role"]
-    site = location(s, role, uid)
+    site = ("square" if cmd == climate.COMMAND else
+            "engineer" if cmd == climate.WARM else location(s, role, uid))
     if cmd.startswith(("research ", "invent ", "fund invent ", "pledge ")):
         log(s, f"{name} · {text}", uid, "teacher")
     elif cmd.startswith(PROJECT_ACTIONS):
@@ -155,6 +157,8 @@ def accept(s, comments):
 def resolve(s, now, *, projection=None):
     """Фиксированный порядок расчёта. Нехватка запасов приостанавливает стройку."""
     people, r, turn = s["people"], s["stock"], s["turn"]
+    weather_now = climate.configure(s)
+    snow_slow = climate.obstructed(s)
     mastery.start(s)
     start = r.copy()
     ledger = treasury.Ledger(s)
@@ -166,13 +170,14 @@ def resolve(s, now, *, projection=None):
     worked = {}
     active = [(uid, p) for uid, p in people.items() if p["local"] or p["action"]]
     saved = labor.begin(s, projection)
+    clearers = [(uid, p) for uid, p in active if p["action"] == climate.COMMAND]
 
     def on_duty(p):
         if p["action"].startswith("deliver "):
             return "plot" not in contracts.assignment(s, p)["booking"]
         if p["action"].startswith("produce "):
             return False
-        return p["action"] != "close" and not p["action"].startswith(
+        return p["action"] not in ("close", climate.COMMAND, climate.WARM) and not p["action"].startswith(
             PROJECT_ACTIONS + labor.ADMIN + contracts.ADMIN + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
@@ -231,6 +236,8 @@ def resolve(s, now, *, projection=None):
                     amount -= 3
                 if not p["staff"]:
                     amount //= 2
+                if snow_slow and role in ("farmer", "fisher", "forester") and amount > 1:
+                    amount -= 1
                 amount += life.bonus(s, uid, "output", amount)
                 amount += mastery.bonus(p, "hands", apply=True)
                 r[key] += amount
@@ -280,22 +287,74 @@ def resolve(s, now, *, projection=None):
                 projection.batch(uid, cost, available)
         log(s, f'{p["name"]} · {text}', uid, location(s, p["role"], uid))
     required = len(active)
+    heating_extra = climate.heating_need(required, weather_now)
+    # A voluntary stove shift uses spare wood before households and
+    # construction compete for it. Professional stokers (makers above) keep
+    # their priority and remain more efficient.
+    warming_wood = warming_heat = 0
+    for uid, p in active:
+        if p["action"] != climate.WARM:
+            continue
+        if warming_heat >= heating_extra:
+            p["detail"] = "Дома уже обеспечены теплом"
+        elif r["wood"] < climate.WARM_WOOD:
+            p["detail"] = f"Для обогрева нужно {climate.WARM_WOOD} древесины"
+        else:
+            heat = min(climate.WARM_HEAT, heating_extra - warming_heat)
+            r["wood"] -= climate.WARM_WOOD
+            warming_wood += climate.WARM_WOOD
+            warming_heat += heat
+            p["detail"] = (f"Обогрев домов · {climate.WARM_WOOD} древесины → "
+                           f"{heat} тепла")
+        log(s, f'{p["name"]} · {p["detail"].lower()}', uid, "engineer")
+    energy_heating_need = heating_extra - warming_heat
+    energy_before = r["energy"]
     if projection:
-        projection.households(r, required)
+        if warming_wood:
+            projection.demand["wood"] += warming_wood
+            projection.used["wood"] += warming_wood
+        projection.households(r, required, energy_heating_need)
     hungry = r["food"] < required
     r["food"] = max(0, r["food"] - required)
-    r["energy"] = max(0, r["energy"] - (required + 3) // 4)
+    base_energy = (required + 3) // 4
+    r["energy"] = max(0, r["energy"] - base_energy - energy_heating_need)
+    energy_heat_supplied = min(energy_heating_need, max(0, energy_before - base_energy))
+    heating_supplied = warming_heat + energy_heat_supplied
+    cold_shortfall = heating_extra - heating_supplied
+    # Ceil the shortfall share so an actual energy deficit is never rounded
+    # down to zero cold homes.
+    cold_homes = (0 if cold_shortfall == 0 else
+                  required if heating_supplied <= 0 else
+                  required - (required * heating_supplied) // heating_extra)
     if hungry:
         log(s, "Пайков не хватило. Стройка в эту смену остановлена.", site="farmer")
+    if cold_shortfall:
+        log(s, f"Отопление: не хватило {cold_shortfall} энергии. Холодно в {cold_homes} домах.",
+            site="engineer")
+    clearing = climate.preview(s, clearers=clearers, hungry=hungry) if clearers else None
+    for uid, p in clearers:
+        cleared = clearing["clearers"].get(str(uid), {}).get("cleared", 0)
+        if hungry:
+            p["detail"] = f"Расчистка улиц · {cleared} см · без оплаты (нет пайков)"
+        elif cleared:
+            p["coins"] += 1
+            if not p["local"]:
+                mastery.note(s, uid, "work", 1, active=True)
+            p["detail"] = f"Расчистка улиц · {cleared} см"
+        else:
+            p["detail"] = "Снег уже убран таянием и общиной — вклада не осталось"
+        log(s, f'{p["name"]} · {p["detail"].lower()}', uid, "square")
     spent = {}
     for uid, p in sorted(builders, key=lambda pair: not pair[1]["staff"]):
-        cost = 3 if p["staff"] else 1
+        # Resource price and work points are separate: weather slows the crew,
+        # while tools/chips discount the bill without reducing progress.
+        price = 3 if p["staff"] else 1
         # Only full crews use equipment, and only from the previous shift.
         equipment = []
         if p["staff"]:
             equipment = [k for k in ("tools", "chips") if available.get(k, 0)]
-        wood = cost - int("tools" in equipment)
-        energy = cost - int("chips" in equipment)
+        wood = max(0, price - int("tools" in equipment))
+        energy = max(0, price - int("chips" in equipment))
         if projection:
             inputs = {"wood": wood, "energy": energy, **dict.fromkeys(equipment, 1)}
             projection.batch(uid, inputs, r, hungry)
@@ -310,17 +369,20 @@ def resolve(s, now, *, projection=None):
                 r[key] -= 1
                 spent[key] = spent.get(key, 0) + 1
             bonus = mastery.bonus(p, "back", apply=True)
-            bonus += life.bonus(s, uid, "build", cost)
-            s["progress"] += cost + bonus
+            earned = price - int(p["staff"] and snow_slow)
+            bonus += life.bonus(s, uid, "build", earned)
+            gained = earned + bonus
+            s["progress"] += gained
             pay(s, p, uid)
-            mastery.note(s, uid, "construction", cost + bonus, active=True)
-            text = f"Строительство +{cost + bonus}"
+            mastery.note(s, uid, "construction", gained, active=True)
+            text = f"Строительство +{gained}"
             if equipment:
                 text += " · " + describe(s, dict.fromkeys(equipment, 1), "−")
         p["detail"] = text
         log(s, p["name"] + " · " + text.lower(), uid, location(s, "builder", uid))
     duties = labor.finish(s, saved, worked)
-    works = construction.resolve(s, crews, hungry, production, log, projection=projection, evidence=evidence)
+    works = construction.resolve(s, crews, hungry, production, log, projection=projection,
+                                  snow_slow=snow_slow, evidence=evidence)
     expansion = future.develop(s, hungry, production, projection)
     if projection:
         loads = {k: b["booking"]["inputs"] for k, b in s["initiatives"].items() if "booking" in b}
@@ -352,11 +414,40 @@ def resolve(s, now, *, projection=None):
         log(s, event + " · " + project["name"], site="builder", plot=project["plot"])
         s["progress"] -= 24
         s["built"] += 1
+    environment = climate.advance(s, clearers=clearers, hungry=hungry)
+    environment.update(heating_need=heating_extra, heating_from_wood=warming_heat,
+                       warming_wood=warming_wood, heating_by_energy=energy_heat_supplied,
+                       heating_supplied=heating_supplied, heating_shortfall=cold_shortfall,
+                       cold_homes=cold_homes, base_energy=base_energy,
+                       energy_before=energy_before,
+                       heating_available=max(0, energy_before - base_energy))
+    cleared = ""
+    if environment["local_cleared"] or environment["resident_cleared"]:
+        cleared = (f' Расчищено: община {environment["local_cleared"]} см'
+                   + (f', жители {environment["resident_cleared"]} см'
+                      if environment["resident_cleared"] else "") + ".")
+    cap_note = ""
+    if environment["snow_capped"]:
+        cap_note = (f' Предел {climate.SNOW_LIMIT} см: {environment["snow_capped"]} см '
+                    "свежего снега не поместилось.")
+    if environment["snow_added"] or environment["snow_capped"]:
+        event = "Метель" if environment["weather"] == "blizzard" else "Снегопад"
+        log(s, f'{event}: выпало {environment["snowfall"]} см, накопилось '
+               f'+{environment["snow_added"]} см.{cap_note}{cleared} '
+               f'Сугробы {environment["snow_after"]} см. Штраф этой смены определён '
+               "по покрову в её начале и метели; расчистка меняет остаток для следующей смены.",
+            site="builder")
+    elif environment["snow_after"] >= climate.SNOW_DEEP and (
+            environment["melted"] or environment["local_cleared"] or environment["resident_cleared"]):
+        log(s, f'Сугробы: {environment["snow_after"]} см после таяния; '
+               f'расстаяло {environment["melted"]} см.{cleared} Штраф этой смены определён '
+               "по покрову в её начале и метели; расчистка меняет остаток для следующей смены.",
+            site="builder")
     actions = {uid: p["action"] for uid, p in active if not p["local"]}
     capacity(s)
     refresh(s)
     event = dict(turn=turn, at=now, moves=s["claimed"], actions=actions,
-                 production=production, equipment=spent)
+                 production=production, equipment=spent, climate=environment)
     s["history"].append(event)
     if duties:
         event["labor"] = duties
@@ -561,6 +652,7 @@ def board(s):
         if stats and stats["missing"]:
             result += " · не хватило " + describe(s, stats["missing"], "")
         lines.append(f'- `{code}` · {rec["name"]} · {describe(s, inputs, "−")} → {describe(s, outputs, "+")}{result}')
+    lines += climate.board(s)
     land = s["land"]
     current = land["buildings"][land["current"]]
     available = ", ".join(sorted(free_plots(s))) or "нет"

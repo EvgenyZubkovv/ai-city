@@ -101,7 +101,7 @@ const CityLife = (() => {
       const boat = ["boat","yacht"].includes(spec.base);
       if (boat && (!p.action.startsWith("develop ") || item.charge === 0)) {
         if (berth < 5) $("markers").insertAdjacentHTML("beforeend",
-          `<g pointer-events="none">${T(322 + 45 * berth++, 639, art(spec), .68)}</g>`);
+          `<g class="docked-ride" pointer-events="none">${T(322 + 45 * berth++, 639, art(spec), .68)}</g>`);
       } else if (p.action && item.charge !== 0) {
         e.rideSpeed = spec.base === "bike" ? 1.4 : 1.75;
         e.sea = boat;

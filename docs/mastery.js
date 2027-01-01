@@ -66,6 +66,7 @@ function residentProfile(id, p) {
   const place = target(p);
   const home = s.workplaces?.home?.[id] || s.workplaces?.assignments[id] || place;
   const visiting = home !== place;
+  const activity = currentJob(p);
   const progress = profile ? `<div class="bar-title"><b>${xp} XP</b>
     <span>До уровня ${level + 1} · ${profile.target - xp} XP</span></div>
     <div class="progress"><i style="width:${100 * (xp - profile.start) / (profile.target - profile.start)}%"></i></div>`
@@ -81,10 +82,11 @@ function residentProfile(id, p) {
     ${level ? `<div class="master-xp">${progress}
       <div>Свободные баллы · ${Number(p.talent_points || 0)} · Серия ${Number(p.streak || 0)}</div></div>` : ""}
     <p>${escapeText(p.detail || "")} · Монеты ${Number(p.coins)}</p>
-    ${visiting ? '<span class="sub">Участок текущего задания</span>' :
+    ${activity ? `<span class="sub">Сейчас: ${escapeText(activity.toLowerCase())}</span>` : ""}
+    ${visiting ? `<span class="sub">${activity ? "Сейчас" : "Текущее задание"}</span>` :
       campFor(place) ? '<span class="sub">Временная площадка</span>' : ""}
     <button class="secondary" data-site="${escapeText(place)}">${siteName(place)} →</button>
-    ${visiting ? `<span class="sub">${campFor(home) ? "Временная площадка" : "Место работы"}</span>
+    ${visiting ? `<span class="sub">${campFor(home) ? "Временная площадка" : "Постоянное место"}</span>
       <button class="secondary" data-site="${escapeText(home)}">${siteName(home)} →</button>` : ""}
     ${p.firm && !s.firms[p.firm].plot ? `<button class="secondary" data-firm="${escapeText(p.firm)}">${escapeText(p.firm)} →</button>` : ""}
     ${level && profile ? `<details data-mastery="talents"><summary>Таланты · ${talents.length}</summary>

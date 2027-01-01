@@ -176,6 +176,26 @@ class ClientRulesTest(unittest.TestCase):
         self.model.assert_called_once()
         self.gh.post.assert_called_once()
 
+    def test_clear_plan_life_and_idea_round_trip_without_duplicates(self):
+        self.s["turn"] = 92
+        self.s["climate"]["snow_depth"] = 40
+        self.s["people"]["42"] = city.person("Tester-42", "builder", local=False, level=2, staff=True)
+        self.model.return_value = dict(action="clear", plan="work", life="rest",
+                                       idea="new Утеплить дома")
+        r.run(dict(CFG, future=True), self.memory, self.save)
+        body = self.gh.post.call_args.args[0]
+        self.assertRegex(body, r"^/city 92 clear /plan work /rules [a-z0-9.-]+ /life rest /idea new Утеплить дома$")
+        comment = dict(post(42, ""), body=body)
+        city.accept(self.s, [comment, comment])
+        self.assertEqual(self.s["claimed"], {"42": 42})
+        self.assertEqual(self.s["planning"]["next"]["42"], "work")
+        self.assertEqual(self.s["life"]["pending"]["42"]["choice"], "rest")
+        self.assertEqual(self.s["rules"]["reports"]["42"]["id"], self.s["rules"]["id"])
+        self.assertEqual([row["text"] for row in self.s["future"]["ideas"].values()], ["Утеплить дома"])
+        once = deepcopy(self.s)
+        city.accept(self.s, [comment])
+        self.assertEqual(once, self.s)
+
     def test_incomplete_or_ambiguous_format_stops_before_reserving_the_move(self):
         layout = self.s["future"]["rules"]["format"]
         for value in (None, {}, "", "/talk T текст", "/city T действие",

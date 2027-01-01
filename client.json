@@ -1,7 +1,7 @@
 {
   "modules": [
     "resident", "resident_update", "resident_tasks", "resident_providers", "resident_proposals",
-    "city", "economy", "market", "production", "construction", "facilities", "land", "voting",
+    "city", "economy", "climate", "market", "production", "construction", "facilities", "land", "voting",
     "governance", "laws", "planning", "science", "technology", "mastery", "media", "future",
     "treasury", "rulebook", "workplaces", "life_catalog", "life", "institutions", "civic_requests",
     "civic_programs", "city_needs", "joint_plans", "society", "labor", "contracts"

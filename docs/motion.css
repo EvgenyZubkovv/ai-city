@@ -1,0 +1,229 @@
+/* Living-island art direction: layered light, softer depth, weather and gait.
+   Gameplay state remains in state.json; these rules only decorate the map. */
+:root {
+  --glass: rgba(255, 255, 249, 0.84);
+  --glass-line: rgba(255, 255, 255, 0.78);
+  --shade: 0 10px 28px #093f5830, 0 2px 6px #0d435423;
+}
+
+body {
+  background: #148fbb;
+}
+
+header {
+  background: linear-gradient(180deg, #fffffb 0%, #f7fbf4 100%);
+  border-bottom-color: #c2e2e2;
+  box-shadow: 0 5px 22px #084d6b1c;
+}
+
+.brand {
+  letter-spacing: -1.35px;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.primary {
+  background: linear-gradient(135deg, #168b72, #0b6355);
+  box-shadow: 0 7px 16px #0a65543d, inset 0 1px 0 #ffffff38;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.primary:hover {
+  background: linear-gradient(135deg, #1b977b, #0a5a4c);
+  box-shadow: 0 9px 21px #0a65544d, inset 0 1px 0 #ffffff40;
+  transform: translateY(-1px);
+}
+
+#map {
+  background:
+    radial-gradient(ellipse 50% 42% at 68% 0%, #fff4bf85 0%, #ffeeb600 63%),
+    radial-gradient(ellipse 76% 70% at 38% 30%, #a9f1ec 0%, #5bcbe4 44%, #2798c9 100%);
+}
+
+#map::before,
+#map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#map::before {
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 54% 36% at 73% -5%, #fff5c566 0%, #fff5c500 72%),
+    radial-gradient(ellipse 34% 44% at 5% 100%, #8dfff02e 0%, #8dfff000 75%);
+}
+
+#map::after {
+  z-index: 2;
+  background: radial-gradient(ellipse 75% 72% at 47% 46%, transparent 52%, #074b6a32 112%);
+}
+
+#scene { z-index: 1; }
+
+.hud,
+#controls,
+#pause,
+#layer,
+#detail {
+  z-index: 3;
+}
+
+.turn,
+#stock,
+#controls,
+#pause,
+#layer,
+#shift-clock:not([hidden]) {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 10px 28px #083e5930, 0 2px 6px #0b46581f, inset 0 1px 0 #ffffffc7;
+}
+
+#shift-clock:not([hidden]) {
+  color: #145e62;
+}
+
+#shift-clock.late {
+  background: rgba(255, 240, 211, 0.94);
+  border-color: #ffd8a6;
+  color: #934008;
+}
+
+.resource + .resource {
+  border-left-color: #194d501a;
+}
+
+#controls button:hover,
+#pause:hover,
+#layer:hover {
+  color: #087a6c;
+  background-color: #ffffff3d;
+}
+
+#project {
+  background:
+    radial-gradient(circle at 95% 5%, #ffffffbd 0 10%, #ffffff00 38%),
+    linear-gradient(135deg, #f2faf1, #dff2e4);
+  border-color: #cbe6d5;
+  box-shadow: 0 8px 22px #124c3a14, inset 0 1px 0 #ffffffc9;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+#project:hover {
+  background:
+    radial-gradient(circle at 95% 5%, #ffffffbd 0 10%, #ffffff00 38%),
+    linear-gradient(135deg, #eefaea, #d6eddd);
+  border-color: #a9d9be;
+  box-shadow: 0 12px 26px #124c3a21, inset 0 1px 0 #ffffffd9;
+  transform: translateY(-2px);
+}
+
+.progress {
+  background: #c2dfcb;
+  box-shadow: inset 0 2px 4px #164e3a1f;
+}
+
+.progress i {
+  background: linear-gradient(90deg, #1b9a76, #71cf88);
+  box-shadow: 0 0 12px #51c9a75c;
+  transition: width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+aside {
+  background: linear-gradient(180deg, #fffffb 0%, #f4faf3 100%);
+  box-shadow: -8px 0 32px #0d536b1b;
+}
+
+.tabs .selected:after {
+  background: linear-gradient(90deg, #0f826a, #5fc599);
+}
+
+#detail {
+  background: rgba(255, 255, 249, 0.94);
+  box-shadow: 0 16px 48px #082d4952, 0 2px 7px #103e5221;
+}
+
+.label .badge rect {
+  stroke: #ffffffdd;
+  stroke-width: 1.25px;
+}
+
+.citizen .ring,
+.citizen .ground-shadow {
+  transition: opacity 0.18s ease;
+}
+
+.citizen:hover .ground-shadow,
+.citizen:focus .ground-shadow {
+  opacity: 0.72;
+}
+
+.sprite {
+  pointer-events: visiblePainted;
+}
+
+/* CSS animates the many small things; JS animates only six limb joints per
+   walker. Both stop for reduced motion and for the map's pause button. */
+@media (prefers-reduced-motion: no-preference) {
+  .tree-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: tree-sway var(--sway-duration, 5.2s) ease-in-out var(--sway-delay, 0s) infinite;
+  }
+
+  .boat-bob {
+    transform-box: fill-box;
+    transform-origin: 50% 78%;
+    animation: boat-bob 5.4s ease-in-out var(--boat-delay, 0s) infinite alternate;
+  }
+
+  body.city-paused .tree-sway,
+  body.city-paused .boat-bob {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes tree-sway {
+  0%, 100% {
+    transform: rotate(calc(var(--sway-angle, 2.4deg) * -0.78)) skewX(-0.7deg);
+  }
+  50% {
+    transform: rotate(var(--sway-angle, 2.4deg)) skewX(0.75deg);
+  }
+}
+
+@keyframes boat-bob {
+  from {
+    transform: translate(-0.35px, -0.85px) rotate(-1.5deg);
+  }
+  to {
+    transform: translate(0.65px, 0.95px) rotate(1.3deg);
+  }
+}
+
+@keyframes sea-glints {
+  from {
+    opacity: 0.68;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes meadow-breathe {
+  from {
+    opacity: 0.76;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

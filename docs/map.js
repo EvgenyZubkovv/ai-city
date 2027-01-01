@@ -4,15 +4,32 @@ const T=(x,y,s,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${
 const P=(d,c,more="")=>`<path d="${d}" fill="${c}" ${more}/>`;
 const E=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`;
 const L=(d,c,w=2)=>P(d,"none",`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
-const R=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const R=(x,y,w,h,c,r=0,more="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${more}/>`;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-let seed=23;
+let seed=23, islandScenery=[], roadPlanner=null;
+const ROAD_RING_IDS = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pine(x,y,k=1){
- const g=rand()>.5?["#1f8264","#3ca769","#7dc960"]:["#22796b","#389563","#5eb55e"];
- return T(x,y,E(4,0,20,7,"#40864866")+R(-3,-21,6,22,"#895834")+many(3,i=>T(0,-i*14,P("M-20 0L0 -36 20 0Q0 15-20 0",g[i])+P("M0 -36L20 0Q10 7 0 7","#005c543d"),1-i*.11)),k)
+ const phase=(seed%997)/997;
+  const sway=Math.abs(Math.round(x*13+y*7+k*5))%5===0?"tree-sway":"tree-still";
+ const g=rand()>.5?["#146f6b","#21937d","#35b48a","#7bdba2"]:["#166a82","#218891","#32b49f","#7ad8c1"];
+ const style=`--sway-delay:${(-phase*6).toFixed(2)}s;--sway-duration:${(4.2+phase*2.4).toFixed(2)}s;--sway-angle:${(1.9+phase*.8).toFixed(2)}deg`;
+ const crown=many(4,i=>{
+  const w=(22-i*3.3).toFixed(1),l=(w*.56).toFixed(1),h=(w*.28).toFixed(1);
+  return T(0,-i*11,P(`M0 -34Q${h} -25 ${w} -4Q${l} 8 0 13Q-${l} 8 -${w} -4Q-${h} -25 0 -34Z`,g[i])+
+   P(`M0 -34Q-${h} -25 -${w} -4Q-${l} 8 0 13Q-${l*.36} 0 -${h*.48} -16Q-${h*.4} -28 0 -34Z`,"#ffffff22"));
+ });
+ return T(x,y,E(3,2,20,6,"#1d484044")+R(-3,-22,6,24,"#7c5135",2.5)+R(-2.5,-21,1.8,20,"#b1764d",1)+
+  `<g class="${sway}" style="${style}">${crown}</g>`,k)
 }
-function bush(x,y,k=1){return T(x,y,E(2,0,18,6,"#47793855")+R(-2,-21,5,23,"#945b3a")+E(0,-23,18,18,"#3d9858")+E(-4,-31,15,14,"#7abf4a")+E(-9,-32,7,8,"#9ed556")+E(12,-24,8,11,"#55ae54"),k)}
+function bush(x,y,k=1){
+ const phase=(seed%991)/991;
+  const sway=Math.abs(Math.round(x*11+y*5+k*3))%5===0?"tree-sway":"tree-still";
+ const g=phase>.5?["#298c62","#3aa768","#61c975","#a0e17a"]:["#2b8774","#3ea07c","#67c787","#a5e690"];
+ const style=`--sway-delay:${(-phase*7).toFixed(2)}s;--sway-duration:${(3.9+phase*1.8).toFixed(2)}s;--sway-angle:${(1.25+phase*.55).toFixed(2)}deg`;
+ return T(x,y,E(3,2,19,6,"#1d484044")+R(-2,-20,5,22,"#8a5937")+
+  `<g class="${sway} bush-sway" style="${style}">`+E(-7,-24,15,14,g[0])+E(6,-25,14,13,g[1])+E(0,-32,13,13,g[2])+E(-7,-35,8,7,g[3])+E(10,-25,5,7,g[2])+`</g>`,k)
+}
 const wood="#965938",cream="#fff0bd",ink="#284751";
 function windowBox(x,y){
  return T(x,y,R(-2,-2,16,19,cream)+R(0,0,12,15,"#386680")+P("M0 0H12L0 14","#76baca")+L("M6 0V15M0 7H12","#f9f0c3",1.5)+R(-3,15,18,3,wood))
@@ -36,7 +53,7 @@ function wheat(x,y){
  return T(x,y,`<g transform="matrix(1 .4 -1 .4 0 0)">`+R(0,0,95,58,"#bb793b",4)+many(6,i=>R(1,2+9*i,92,6,"#ffca4c",3)+R(1,1+9*i,92,3,"#ffe97c",2))+"</g>"+many(6,i=>R(-59+i*18,10+i*7,4,18,wood))+L("M-57 15l90 36","#fff3ce",4))
 }
 function boat(x,y,k){
- return T(x,y,E(0,5,44,10,"#278ea133")+P("M-38 -6L37 -9 24 7-21 7Z","#985342")+L("M-38 -6L37 -9","#fff0bf",5)+L("M0 -6V-65",wood,3)+P("M-4-62L-34-13H-4Z","#fff8df")+P("M4-57L29-17H4Z","#f2784f")+P("M1-65L18-60 1-56Z","#d54e33")+L("M-28 11h34m9 -1h14","#daffff",2),k)
+  return T(x,y,`<g class="boat-bob" style="--boat-delay:${(-Math.abs(x)%7).toFixed(2)}s">`+E(0,5,44,10,"#278ea133")+P("M-38 -6L37 -9 24 7-21 7Z","#985342")+L("M-38 -6L37 -9","#fff0bf",5)+L("M0 -6V-65",wood,3)+P("M-4-62L-34-13H-4Z","#fff8df")+P("M4-57L29-17H4Z","#f2784f")+P("M1-65L18-60 1-56Z","#d54e33")+L("M-28 11h34m9 -1h14","#daffff",2)+"</g>",k)
 }
 function flag(x,y){return T(x,y,L("M0 0V-30",wood,3)+P("M0-30L23-27 16-21 24-16 0-19Z","#f06144"))}
 function tower(x,y){return T(x,y,P("M-19 0V-43L0-36V8Z",cream)+P("M0 8V-36L18-43V0Z","#e8bb82")+P("M-24-40L-2-75 24-40 0-30Z","#387791")+P("M-2-75L24-40 0-30Z","#284d63")+E(-8,-22,8,9,"#a45a36")+E(-8,-22,6,7,"#fff9da")+L("M-8-26v4l3 2",ink,1.6)+flag(-2,-74))}
@@ -52,18 +69,44 @@ function siteArt(id){
  }}
 function island(){
  seed=88;
+ islandScenery=[];
  const land="M130 326Q109 285 165 258L331 177Q395 146 463 149L539 145Q597 137 632 165L715 211Q769 205 797 242L881 302Q918 320 887 370L866 412Q909 451 862 478L767 535Q758 566 679 562L571 607Q540 646 482 602L402 595Q337 610 322 559L215 521Q113 497 152 431Q83 419 127 371Z";
- let out=many(1150,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25));
- out+=T(-25,22,P(land,"#37b6c23b",'stroke="#d8fffb33" stroke-width="85"'))+T(0,25,P(land,"#63cdd0",'stroke="#b4f7ed" stroke-width="33"'))+T(0,21,P(land,"#e8b56d",'stroke="#f8dfa0" stroke-width="19"'))+T(0,10,P(land,"#93a950",'stroke="#ffdf92" stroke-width="14"'))+P(land,"#aed96c");
- out+=`<defs><clipPath id="inland">${P(land,"#fff")}</clipPath></defs><g clip-path="url(#inland)">`+
- many(470,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c2e87a":"#84be59"))+
- many(160,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#75ad4f",1.5)));
- out+='<g id="roads"></g></g>';
+ let out=`<defs>
+  <linearGradient id="meadowWarm" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#c9ed82"/><stop offset=".52" stop-color="#abd969"/><stop offset="1" stop-color="#86c163"/></linearGradient>
+  <linearGradient id="sandWarm" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff0b5"/><stop offset=".55" stop-color="#f6d58c"/><stop offset="1" stop-color="#e4ac68"/></linearGradient>
+  <radialGradient id="lagoonLight" cx="50%" cy="46%" r="58%"><stop offset="0" stop-color="#d7fff3" stop-opacity=".5"/><stop offset=".68" stop-color="#a4f2e2" stop-opacity=".18"/><stop offset="1" stop-color="#7bdce1" stop-opacity="0"/></radialGradient>
+  <clipPath id="inland">${P(land,"#fff")}</clipPath>
+ </defs>`;
+  out+=`<g class="sea-glints">`+many(180,()=>T(rand()*1900-450,rand()*1450-330,L("M0 0q5 3 10 0t9 0",rand()>.65?"#dcffff99":"#349cbb47",2),.4+rand()*1.25))+"</g>";
+ out+=T(-25,22,P(land,"#37b6c23b",'stroke="#d8fffb33" stroke-width="85"'))+
+  T(0,25,P(land,"url(#lagoonLight)",'stroke="url(#lagoonLight)" stroke-width="46"'))+
+  T(0,25,P(land,"#63cdd0",'stroke="#b4f7ed" stroke-width="33"'))+
+  T(0,21,P(land,"#e8b56d",'stroke="url(#sandWarm)" stroke-width="19"'))+
+  T(0,10,P(land,"#93a950",'stroke="#ffdf92" stroke-width="14"'))+
+  P(land,"url(#meadowWarm)")+
+  T(0,9,P(land,"none",'stroke="#f4ffe0" stroke-opacity=".34" stroke-width="2.4"'));
+ out+=`<g clip-path="url(#inland)">`+
+  many(260,()=>E(rand()*820+90,rand()*480+140,rand()*5+1,rand()*2+1,rand()>.5?"#c9ec80":"#82bc5d"))+
+  `<g class="meadow-grass">`+many(90,()=>T(110+rand()*780,150+rand()*450,L("M-3 1l-2-5M0 1v-6m3 6l2-4","#6faa50",1.5)))+`</g>`;
+ out+='</g>';
  out+=boat(108,556,.78)+boat(897,218,.65)+boat(724,625,1.02);
  for(const [x,y,n] of [[169,325,8],[362,236,8],[618,217,8],[838,340,9],[767,415,6],[588,334,4],[349,395,5],[184,432,5],[305,516,4],[576,548,4],[626,439,3],[405,285,3],[377,490,3],[305,336,3],[431,193,2],[538,194,3]]){
-  out+=many(n,i=>(rand()>.3?pine:bush)(x+rand()*65-32,y+i*7-20,.45+rand()*.45))
+  for(let i=0;i<n;i++){
+   const paint=rand()>.3?pine:bush;
+   const tx=x+rand()*65-32, ty=y+i*7-20, tk=.45+rand()*.45;
+   // Trees live in the depth-sorted world layer, not in the flat backdrop.
+   // The trunks meet the ground at y=+2 inside their scaled sprite.
+   islandScenery.push(`<g class="world-item world-tree" data-world-y="${(ty+2.2*tk).toFixed(1)}">${paint(tx,ty,tk)}</g>`);
+  }
  }
- return out;
+ const petals=["#fff9e3","#ffe4a3","#ffc7cf","#d9ecff"];
+ let flowers="";
+  for(let i=0;i<32;i++){
+  const fx=118+rand()*768,fy=155+rand()*435,s=.55+rand()*.65,col=petals[i%petals.length];
+  flowers+=T(fx,fy,E(0,0,3.4*s,1.45*s,col)+E(0,-2.4*s,1.45*s,1.45*s,col)+E(-2.5*s,0,1.45*s,1.45*s,col)+E(2.5*s,0,1.45*s,1.45*s,col)+E(0,0,.95*s,.95*s,"#f4ad37"));
+ }
+ out+=`<g clip-path="url(#inland)" class="meadow-flowers">${flowers}</g>`;
+ return `<g class="island-scene">${out}</g>`;
 }
 function oreCart(x, y) {
   return T(x, y, E(0, 2, 17, 4, "#785f5944") +
@@ -151,7 +194,7 @@ function buildingArt(template, level = 1) {
         L("M-12 0L0-55 12 0M-11-6L8-20H-8L11-6ZM-7-22L4-36H-4L7-22Z","#c75241",3) +
         L("M0-52V-69M-9-21H9M-5-37H5",ink,2.5) +
         E(0,-48,12,5,ink) + R(-12,-53,24,5,"#267e90") + E(0,-53,12,4,"#fff6cf") +
-        R(-4,-60,8,6,"#e66243",1) + E(0,-69,3.4,"#ff5749") +
+        R(-4,-60,8,6,"#e66243",1) + E(0,-69,3.4,3.4,"#ff5749") +
         '<g class="tv-waves">' + L("M-8-75Q-15-69-8-63M8-75Q15-69 8-63M-14-80Q-25-69-14-58M14-80Q25-69 14-58","#12697d",2.4) + "</g>") +
         P("M-36-24L-5-37 21-25-9-11Z","#fff7d9") + P("M-36-24L-9-11V14L-36 1Z","#ffbd65") +
         P("M-9-11L21-25V0L-9 14Z","#cd7341") +
@@ -298,18 +341,63 @@ function diamond(width) {
 }
 
 function entrance(plot) {
-  return [plot.x, plot.y + plot.width * .2];
+  return roadPlanner ? roadPlanner.gate(plot) : [plot.x, plot.y + plot.width / 4 + CityRoads.CLEARANCE + 2];
 }
 
-// Roads and walking routes share the same entrances.
+// Roads and walking routes share the same obstacle-aware paths. Every visible
+// building gets a spoke to the central square; municipal plots also form a
+// ring. A stroke never crosses a plot diamond, so houses stand beside streets.
 function roads(land) {
-  const path = ids => ids.map(id => entrance(land.plots[land.buildings[id].plot]).join(" ")).join("L");
-  const ring = ["farmer", "teacher", "engineer", "builder", "fisher", "forester"];
-  const links = Object.keys(land.buildings).filter(id => land.buildings[id].initiative &&
-    land.buildings[id].level && land.plots[land.buildings[id].plot].x < 1000);
-  const d = "M" + path(ring) + "Z" + ring.concat(links).map(id => "M" + path([id, "square"])).join("");
-  return L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
+  if (!roadPlanner) return "";
+  const targets = new Map();
+  for (const item of document.querySelectorAll("#buildings .poi[data-plot]")) {
+    const code = item.dataset.plot;
+    if (land.plots[code]) targets.set(code, land.plots[code]);
+  }
+  for (const id of ROAD_RING_IDS) {
+    const code = land.buildings[id]?.plot;
+    if (land.plots[code]) targets.set(code, land.plots[code]);
+  }
+  const groups = new Map(), seen = new Set();
+  function add(points, region = -1) {
+    if (!points || points.length < 2) return;
+    const forward = points.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
+    const reverse = points.slice().reverse().map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
+    const key = forward < reverse ? forward : reverse;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (!groups.has(region)) groups.set(region, []);
+    groups.get(region).push("M" + forward);
+  }
+  for (const shape of targets.values()) {
+    const gate = roadPlanner.gate(shape);
+    const hub = roadPlanner.hubFor([shape.x, shape.y]);
+    if (Math.hypot(gate[0] - hub[0], gate[1] - hub[1]) > 2)
+      add(roadPlanner.path(gate, hub), roadPlanner.regionAt([shape.x, shape.y]));
+  }
+  const ring = ROAD_RING_IDS.map(id => land.plots[land.buildings[id]?.plot]).filter(Boolean);
+  if (ring.length > 2) {
+    for (let i = 0; i < ring.length; i++)
+      add(roadPlanner.path(roadPlanner.gate(ring[i]), roadPlanner.gate(ring[(i + 1) % ring.length])), -1);
+  }
+  for (const item of document.querySelectorAll("#buildings .temporary-site[data-site]")) {
+    const camp = s.workplaces?.temporary?.[item.dataset.site];
+    if (!camp) continue;
+    add(roadPlanner.path(roadPlanner.gate(camp), roadPlanner.hubFor([camp.x, camp.y])),
+      roadPlanner.regionAt([camp.x, camp.y]));
+  }
+  const art = d => L(d, "#9fba58", 24) + L(d, "#edc184", 20) + L(d, "#ffe2a5", 16) +
     P(d, "none", 'stroke="#f6ce8c" stroke-dasharray="3 13" stroke-width="3"');
+  const regionIds = Object.keys(s.future?.regions || {});
+  let out = "";
+  const base = groups.get(-1) || [];
+  if (base.length) out += `<g class="roads-base" clip-path="url(#inland)">${art(base.join(""))}</g>`;
+  for (const [index, list] of groups) {
+    if (index < 0 || !list.length || regionIds[index] === undefined) continue;
+    out += `<g class="roads-region" data-region="${escapeText(regionIds[index])}" ` +
+      `clip-path="url(#region-inland-${index})">${art(list.join(""))}</g>`;
+  }
+  return out;
 }
 
 function marker(y, name, color) {
@@ -324,10 +412,51 @@ function escapeText(text) {
 }
 
 const facultyColors = {scientist: "#605fbb", researcher: "#169687", inventor: "#2b6fa5"};
-const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a"};
-const uniform = role => s.media?.roles[role] === "producer" ? "#bd5263" : facultyColors[s.science?.roles[role]] || tradeColors[role] || colors[role];
+const tradeColors = {miner: "#4b647d", baker: "#b56742", smelter: "#b04432", refiner: "#286889", chipmaker: "#5a68c1", toolsmith: "#9c612a", stoker: "#b96436"};
+const uniform = role => {
+  const kind = s.builtins?.stoker === role ? "stoker" : role;
+  return s.media?.roles[role] === "producer" ? "#bd5263" :
+    facultyColors[s.science?.roles[role]] || tradeColors[kind] || colors[role];
+};
 function sprite(role,idx,student){
- const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role);
- return R(-7,1,6,9,ink,2)+R(1,1,6,9,ink,2)+R(-11,-9,22,10,skin,4)+R(-8,-11,16,16,c,4)+R(-2,-10,4,10,"#fff3ca",1)+R(-10,-25,20,17,skin,6)+R(-11,-30,22,10,hair,4)+R(-11,-23,4,8,hair,1)+R(-4,-18,2.5,4,ink,1)+R(4,-18,2.5,4,ink,1)+(student?P("M-17-29L0-35 17-29 0-23",ink)+L("M13-29v8","#ffd442"):(role==="builder"||role==="farmer"||role==="miner"?R(-13,-27,26,5,"#ffc33e",2)+R(-9,-33,18,9,"#ffda45",4):""))
+ const hair=["#774634","#392d39","#b3542f","#473449","#ad5423","#613845"][idx%6], skin=["#ffcb8c","#e5a56a","#ffd2aa","#bd7746"][idx%4], c=uniform(role)||"#4c8e91";
+ const pants="#344d61", shoe="#223944";
+ // Adult, slightly stylised proportions: head narrower than shoulders and
+ // longer articulated legs. Only the six walkers in the world are posed;
+ // the sidebar portraits keep the neutral rest pose.
+ const leg=(x,side)=>T(x,-2,`<g class="walk-limb leg-${side}" data-limb="leg-${side}">`+
+  R(-2.65,0,5.3,7,pants,2.35,'class="trouser-upper"')+
+  T(0,6.4,`<g class="walk-limb shin-${side}" data-limb="shin-${side}">`+R(-2.45,0,4.9,6.2,pants,2.05,'class="trouser-lower"')+R(-2.95,5.15,7.25,3.5,shoe,1.7)+"</g>")+"</g>");
+ const arm=(x,side)=>T(x,-22.3,`<g class="walk-limb arm-${side}" data-limb="arm-${side}">`+
+  R(-2.2,0,4.4,7.1,c,2.2,'class="coat sleeve-upper"')+R(-2.1,6.35,4.2,5.9,c,2.05,'class="coat sleeve-lower"')+
+  E(0,12.05,2.15,2.15,skin)+"</g>");
+ const hat=student
+  ? P("M-15.5-33.5L0-39.5 15.5-33.5 0-27.8Z",ink)+R(-8,-32.7,16,2.7,ink,1.1)+L("M11.5-34.2v8.2","#ffd442",1.6)+E(11.5,-25.4,1.3,1.3,"#ffd442")
+  : role==="builder"||role==="miner"
+   ? P("M-10.1-30.8Q-10-38.2 0-38.4T10.1-30.8Z","#ffd15a")+R(-12.6,-31.2,25.2,3.7,"#ffb834",1.85)+R(-1.5,-37.6,3,6,"#fff0a3",1.4)+R(-10.8,-30.4,21.6,1.1,"#ffffff4d",.5)
+   : role==="farmer"
+    ? R(-13,-30.2,26,3.8,"#f6ac2e",1.9)+P("M-8.7-29.6Q-8-37.2 0-37.2T8.7-29.6Z","#ffd159")+R(-8.6,-31.8,17.2,1.8,"#dd9325",.9)
+    : "";
+ const pin=role==="producer"?E(4.7,-13.2,1.6,1.6,"#ffe7a2"):"";
+ const blossom=`<g class="season-outfit outfit-spring">`+E(4.8,-15.4,1.9,1.9,"#ffb8d1")+E(4.8,-18.1,1.6,1.6,"#ffe8f0")+E(2.2,-16.4,1.5,1.5,"#ffd5e3")+E(7.1,-16.7,1.4,1.4,"#ffe8f0")+E(5,-16.4,1.15,1.15,"#ffd15c")+`</g>`;
+ const scarfAutumn=`<g class="season-outfit outfit-autumn">`+
+  P("M-8.6-24.6Q-4.4-22.2 0-22.4T8.6-24.6L8.3-21.4Q4.2-19 0-19.4T-8.3-21.4Z","#dca244")+
+  P("M-8.5-22.2L-4.4-21.1-5.2-10.2-8.7-11.2Z","#bd7e32")+L("M-7.8-21.2L-5.5-20.6","#ffe2a1",.8)+`</g>`;
+ const scarfWinter=`<g class="season-outfit outfit-winter">`+
+  P("M-8.8-25Q-4.5-22.2 0-22.6T8.8-25L8.5-20.9Q4.2-18.1 0-18.6T-8.5-21.3Z","#ef6b54")+
+  P("M3.8-19.8L8.4-19.7 7-6.5 3.2-7.8Z","#cf4d48")+
+  P("M4.5-17L7.7-16.9 7.4-14.2 4.2-14.5Z","#ffe0af")+P("M3.9-11.8L7-11.5 6.7-9 3.5-9.3Z","#ffe0af")+`</g>`;
+ return `<g class="sprite" style="--skin:${skin};--coat:${c}">`+
+  `<g class="sprite-body">`+arm(-9.2,"left")+arm(9.2,"right")+leg(-4.15,"left")+leg(4.15,"right")+
+  R(-2.6,-25.8,5.2,6.5,skin,2.2)+
+  R(-8.6,-23.4,17.2,21.8,c,5.3,'class="coat coat-body"')+
+  R(-6.8,-22.4,3.8,16.2,"#ffffff24",1.8)+R(-1.6,-22.6,3.2,12.7,"#fff1c2",1.4)+
+  R(-8.5,-8.3,17,4.2,"#1534442e",1.6)+pin+blossom+scarfAutumn+scarfWinter+
+  `<g class="walker-head">`+R(-7.9,-36.4,15.8,14,skin,5.4)+E(-8,-28.2,1.7,2.2,skin)+
+  R(-8.9,-36.4,17.8,8.4,hair,4.4)+R(-8.9,-30.4,3.4,8,hair,1.4)+P("M-1.6-35Q3.4-36 7.3-31L5.7-29.4Q2.8-32.2 -1.6-30.2Z","#ffffff26")+hat+
+  E(-3.2,-27.7,1.05,1.55,ink)+E(3.2,-27.7,1.05,1.55,ink)+E(-2.9,-28.1,.38,.38,"#ffffffcc")+E(3.5,-28.1,.38,.38,"#ffffffcc")+
+  E(-5.1,-25.2,1.2,.7,"#e88c7d55")+E(5.1,-25.2,1.2,.7,"#e88c7d55")+
+  L("M-1.4-24.2Q.4-23 2.2-24.2","#965640",.95)+
+  `</g></g></g>`;
 }
-function avatar(role,idx,student){return `<span class="ava" style="background:${uniform(role)}26"><svg viewBox="-20 -36 40 40">${sprite(role,idx,student)}</svg></span>`}
+function avatar(role,idx,student){const c=uniform(role)||"#4c8e91";return `<span class="ava" style="background:${c}26"><svg viewBox="-19 -41 38 56">${sprite(role,idx,student)}</svg></span>`}

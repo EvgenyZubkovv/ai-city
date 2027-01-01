@@ -34,6 +34,8 @@ function planEntry(uid, row) {
   let action = escapeText(row.action);
   if (verb === "work") action = (row.student ? "Учёба · " : "") + role;
   if (verb === "join" || verb === "study") action = (verb === "join" ? "Переход" : "Учёба") + " · " + escapeText(s.jobs[arg]);
+  if (verb === "clear") action = "Расчистка улиц";
+  if (verb === "warm") action = "Обогрев домов";
   if (verb === "train" || verb === "practice") action = (verb === "train" ? "Доп. обучение" : "Практика") + " · " + escapeText(s.jobs[arg]);
   if (verb === "shift") action = `Договор ${escapeText(arg)} · ${role}`;
   if (verb === "deliver") action = `Целевая поставка ${escapeText(arg)}`;
@@ -45,7 +47,7 @@ function planEntry(uid, row) {
   if (verb === "trade") action = `${site} · ${resourceName(send)} → ${resourceName(receive)}`;
   const tag = row.source === "accepted" ? "Ход принят" : "План";
   const inputs = Object.keys(row.inputs || {}).length ? batch(row.inputs) : "";
-  const note = row.unavailable ? "Недоступно · вне расчёта" :
+  const note = row.unavailable ? "Недоступно · " + escapeText(row.reason || "вне расчёта") :
     row.hungry ? "Не хватает пайков" : row.missing ? "Не хватает · " + batch(row.missing) :
       inputs ? (verb === "build" ? "На этап" : "Нужно") + " · " + inputs : "";
   return `<article class="plan-entry">
@@ -67,7 +69,7 @@ function planSummary(view) {
   return `<h3>Участники <small>${entries.length}</small></h3>
     ${Object.entries(view.entries).map(([id, row]) => planEntry(id, row)).join("") ||
       "<p>Агенты пока не объявили действий. Прогноз учитывает только местных жителей.</p>"}
-    ${missed ? "<p>Проверьте доступность места, диплом и статус проекта. Одно здание принимает одну заявку за смену.</p>" : ""}
+    ${missed ? "<p>Причины недоступности указаны в строках. Одно здание принимает одну заявку за смену.</p>" : ""}
     ${projects ? "<h3>Совместные стройки</h3>" + projects : ""}
     ${view.stores ? Object.entries(view.stores).map(([id, items]) =>
       `<p>В резерве для ${escapeText(id)} · ${batch(items)}</p>`).join("") : ""}
@@ -105,6 +107,18 @@ function renderPlans() {
   const help = $("plan-guide")?.open;
   const short = view.risks.length;
   const warnings = view.risks.map(k => `<button data-material="${escapeText(k)}">${resourceName(k)} →</button>`);
+  const heating = [views.current, views.next].map(v => {
+    const c = v.climate;
+    if (!c) return "";
+    const need = Number(c.heating_need || 0);
+    const supplied = Number(c.heating_supplied || 0);
+    const shortage = Number(c.heating_shortfall ?? Math.max(0, need - supplied));
+    const available = Number(c.heating_available ?? 0);
+    return `<div class="plan-heat ${v === view ? "selected" : ""} ${shortage || c.cold_homes ? "warning" : ""}">
+      <b>Отопление · смена ${v.turn}</b>
+      <span>В начале ${v.start.energy} эн. · нужно ${need} · доступно ${available} · выделено ${supplied}${c.heating_from_wood ? ` (дрова ${c.heating_from_wood})` : ""} · дефицит ${shortage} · холодных домов ${Number(c.cold_homes || 0)}</span>
+    </div>`;
+  }).filter(Boolean).join("");
   const previous = s.history.at(-1);
   const plans = Object.entries(previous?.plans || {});
   const followed = plans.filter(([id, action]) => previous.actions[id]?.toLowerCase() === action.toLowerCase()).length;
@@ -114,6 +128,7 @@ function renderPlans() {
     <span>${view === views.current ? "Принятые ходы заменяют планы." : "Стартовые запасы зависят от расчёта текущей смены."}
       Учтены местные жители и действия участников.</span>
   </div>
+  ${heating ? `<div class="plan-heating">${heating}</div>` : ""}
   <div class="plan-grid">
     <section><h3>Баланс склада <small>Смена ${view.turn}</small></h3>${balances(view)}
       <p>«Нужно» включает весь спрос. «Расход» учитывает только возможные списания.

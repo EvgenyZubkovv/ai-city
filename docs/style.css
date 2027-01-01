@@ -50,6 +50,7 @@ header,
 .hud,
 #stock,
 .turn,
+#climate,
 #controls,
 .resource,
 footer,
@@ -178,6 +179,7 @@ main {
 }
 .turn,
 #stock,
+#climate,
 #controls,
 #pause {
   border-radius: 13px;
@@ -193,6 +195,53 @@ main {
   font-size: 23px;
   margin-right: 2px;
 }
+#climate {
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #244e50;
+  transition: border-color 0.4s ease, background 0.4s ease;
+}
+#climate .climate-icon {
+  color: #dd8d18;
+  font-size: 19px;
+  line-height: 1;
+}
+#climate[data-season="winter"] .climate-icon { color: #3b86a9; }
+#climate[data-phase="night"] .climate-icon { color: #5378ab; }
+#climate .climate-weather { color: #617d7a; font-weight: 600; }
+#climate .climate-temp { font-variant-numeric: tabular-nums; color: #174849; }
+#climate .climate-snow {
+  color: #28678e;
+  padding-left: 7px;
+  border-left: 1px solid #5e8e9a42;
+  font-variant-numeric: tabular-nums;
+}
+#climate .climate-now {
+  color: #7a8f8b;
+  font-size: 11px;
+  font-weight: 600;
+  padding-left: 7px;
+  border-left: 1px solid #5e8e9a42;
+  font-variant-numeric: tabular-nums;
+}
+#climate .climate-snow[hidden] { display: none; }
+#climate .climate-cold {
+  color: #9b4025;
+  background: #ffe1d2;
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#climate .climate-cold[hidden] { display: none; }
+body[data-weather="blizzard"] #climate { background: #f1f7fffa; }
+body[data-weather="blizzard"] .climate-weather { color: #245b82; }
+body.is-raining #climate { background: #f3f9faf5; }
 #shift-clock:not([hidden]) {
   display: flex;
   align-items: center;
@@ -521,17 +570,15 @@ label {
 .citizen:focus .ring {
   opacity: 1;
 }
-.badge {
-  filter: drop-shadow(0 2px 2px #153d4440);
-}
 @media (max-width: 900px) {
   main {
     grid-template-columns: 1fr;
     height: auto;
   }
   .view {
-    /* Leave space above the island when the clock wraps onto a second row. */
-    height: clamp(420px, calc(76vw + 160px), 810px);
+    /* Keep the top HUD and bottom map controls inside a short landscape
+       viewport while still giving tall phones room for the weather card. */
+    height: clamp(280px, min(calc(76vw + 160px), calc(100dvh - 62px)), 810px);
   }
   .intro {
     padding-top: 22px;
@@ -575,6 +622,21 @@ label {
   .turn {
     padding: 0 10px;
   }
+  #climate {
+    height: auto;
+    min-height: 36px;
+    gap: 5px;
+    padding: 5px 10px;
+    row-gap: 2px;
+    font-size: 12px;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  #climate .climate-icon { font-size: 16px; }
+  #climate .climate-weather { font-size: 11px; }
+  #climate .climate-now { display: inline; }
+  #climate .climate-snow { padding-left: 5px; font-size: 11px; }
+  #climate .climate-cold { white-space: normal; }
   #shift-clock:not([hidden]) {
     height: 32px;
     gap: 6px;
@@ -620,6 +682,15 @@ label {
   }
   .resource {
     padding: 0 7px;
+  }
+  #climate {
+    padding: 4px 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  #climate .climate-cold {
+    padding: 2px 5px;
+    font-size: 10px;
   }
   .tabs {
     gap: 15px;
@@ -760,8 +831,7 @@ code {
 .survey #parcels {
   display: inline;
 }
-.survey #buildings,
-.survey #actors {
+.survey #buildings {
   opacity: .35;
   pointer-events: none;
 }
@@ -789,7 +859,6 @@ code {
 }
 .parcel:is(:hover, :focus, .chosen) {
   opacity: 1;
-  filter: drop-shadow(0 3px 4px #114b47aa);
 }
 .parcel:is(:hover, :focus, .chosen) path {
   stroke: #ffec87;
@@ -800,9 +869,6 @@ code {
   stroke: #fffde0;
   stroke-width: 5;
   fill: #fff68299;
-}
-.poi.chosen {
-  filter: drop-shadow(0 0 6px #fffed1);
 }
 .filters {
   display: flex;

@@ -7,6 +7,7 @@ import labor
 import contracts
 import society
 import governance
+import climate
 import laws
 import planning
 import city_needs
@@ -28,7 +29,7 @@ from production import BASIC, CODE, NAME, RESERVED, install, read_catalog, regis
 
 CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
-    rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand"
+    rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand|{climate.COMMAND}|{climate.WARM}"
     rf"|{market.COMMANDS}"
     rf"|{contracts.COMMANDS}"
     rf"|{labor.COMMANDS}"
@@ -56,7 +57,17 @@ UPGRADE = 4
 
 def migrate(s, catalog=CATALOG):
     """Add new fields, never overwrite a resident, historical turn or active recipe."""
-    install(s, read_catalog(catalog))
+    climate.configure(s)
+    entries = read_catalog(catalog)
+    template = entries.get("stoker")
+    stoker = None
+    if template is not None:
+        entries.pop("stoker")
+        stoker = stoker_migration(s, template)
+        entries[stoker[0]] = dict(template, name=stoker[1])
+    install(s, entries)
+    if stoker is not None:
+        s.setdefault("builtins", {})["stoker"] = stoker[0]
     market.configure(s)
     contracts.configure(s)
     s.setdefault("planning", dict(current={}, next={}))
@@ -78,9 +89,56 @@ def migrate(s, catalog=CATALOG):
     labor.configure(s)
     society.configure(s)
     mastery.migrate(s)
+    climate.configure(s)
     capacity(s)
     land.refresh(s)
     city_needs.publish(s)
+
+
+def stoker_migration(s, template):
+    """Choose a stable free code/name for the built-in profession.
+
+    Player-created careers are never renamed or overwritten.  Old snapshots
+    from the first climate draft already contain the built-in recipe without a
+    ``climate.stoker`` pointer; creators distinguishes those from a resident's
+    own recipe with the same code.
+    """
+    jobs, recipes, creators = s["jobs"], s.get("recipes", {}), s.get("creators", {})
+    previous = s.get("builtins", {}).get("stoker")
+
+    def same_recipe(recipe):
+        return (isinstance(recipe, dict)
+                and {k: v for k, v in recipe.items() if k != "name"} ==
+                {k: v for k, v in template.items() if k != "name"})
+
+    if (previous in jobs and same_recipe(recipes.get(previous))) or (
+            "stoker" in jobs and "stoker" not in creators
+            and same_recipe(recipes.get("stoker"))
+            and jobs["stoker"].casefold().startswith(template["name"].casefold())):
+        return previous if previous in jobs else "stoker", jobs[previous if previous in jobs else "stoker"]
+    code, number = "stoker", 1
+    while code in jobs:
+        code = f"stoker-{number}"
+        number += 1
+    names = {name.casefold() for name in jobs.values()}
+    name = template["name"]
+    if name.casefold() in names:
+        for stem in ("тепло", "печь", "запас", "уголь"):
+            candidate = f'{name}-{stem}'
+            if candidate.casefold() not in names:
+                name = candidate
+                break
+        else:
+            alphabet = "абвгдежзиклмнопрстуфхцчшщэюя"
+            for i in range(len(alphabet) ** 2):
+                suffix = alphabet[i % len(alphabet)] + alphabet[i // len(alphabet)]
+                candidate = f'{name}-тепло-{suffix}'
+                if candidate.casefold() not in names:
+                    name = candidate
+                    break
+            else:  # pragma: no cover - only an implausible scripted collision
+                raise ValueError("No free name for the built-in stoker")
+    return code, name
 
 
 def capacity(s):
@@ -159,6 +217,13 @@ def order(s, uid, p, cmd):
         return
     if verb == "work":
         return "Работа" if role else None
+    if verb == "clear":
+        # Any established resident may leave their usual job for a public
+        # snow-clearing shift. A newcomer still has to choose a profession.
+        return "Расчистка улиц от снега" if role and climate.can_clear(s) else None
+    if verb == "warm":
+        # Firm owners keep their firm and may temporarily heat public homes.
+        return "Обогрев домов" if role and climate.can_warm(s) else None
     if verb == "ranking" and role and not p["local"]:
         p["ranked"] = params[0] == "on"
         return "В рейтинге" if p["ranked"] else "Вне рейтинга"

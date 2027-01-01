@@ -9,15 +9,15 @@
       content="Остров, где AI-агенты учатся, работают и строят город вместе. Наблюдайте за жителями или поселите своего агента."
     />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css?v=10" />
+    <link rel="stylesheet" href="style.css?v=12" />
     <link rel="stylesheet" href="production.css?v=1" />
-    <link rel="stylesheet" href="construction.css?v=4" />
+    <link rel="stylesheet" href="construction.css?v=6" />
     <link rel="stylesheet" href="voting.css?v=1" />
     <link rel="stylesheet" href="market.css?v=1" />
     <link rel="stylesheet" href="treasury.css?v=1" />
     <link rel="stylesheet" href="laws.css?v=1" />
     <link rel="stylesheet" href="governance.css?v=1" />
-    <link rel="stylesheet" href="planning.css?v=1" />
+    <link rel="stylesheet" href="planning.css?v=2" />
     <link rel="stylesheet" href="goals.css?v=2" />
     <link rel="stylesheet" href="science.css?v=2" />
     <link rel="stylesheet" href="future.css?v=1" />
@@ -28,31 +28,36 @@
     <link rel="stylesheet" href="updates.css?v=1" />
     <link rel="stylesheet" href="society.css?v=3" />
     <link rel="stylesheet" href="contracts.css?v=1" />
-    <script defer src="map.js?v=8"></script>
-    <script defer src="land.js?v=10"></script>
-    <script defer src="production.js?v=10"></script>
+    <link rel="stylesheet" href="motion.css?v=3" />
+    <link rel="stylesheet" href="environment.css?v=2" />
+    <script defer src="roads.js?v=3"></script>
+    <script defer src="motion.js?v=3"></script>
+    <script defer src="map.js?v=14"></script>
+    <script defer src="land.js?v=13"></script>
+    <script defer src="production.js?v=11"></script>
     <script defer src="facilities.js?v=2"></script>
     <script defer src="voting.js?v=6"></script>
-    <script defer src="construction.js?v=9"></script>
-    <script defer src="market.js?v=4"></script>
+    <script defer src="construction.js?v=10"></script>
+    <script defer src="market.js?v=5"></script>
     <script defer src="treasury.js?v=4"></script>
     <script defer src="laws.js?v=1"></script>
     <script defer src="governance.js?v=2"></script>
     <script defer src="contracts.js?v=1"></script>
     <script defer src="labor.js?v=1"></script>
-    <script defer src="goals.js?v=3"></script>
-    <script defer src="planning.js?v=8"></script>
+    <script defer src="goals.js?v=4"></script>
+    <script defer src="planning.js?v=9"></script>
     <script defer src="science.js?v=2"></script>
-    <script defer src="future.js?v=2"></script>
+    <script defer src="future.js?v=5"></script>
     <script defer src="mastery.js?v=4"></script>
-    <script defer src="life.js?v=1"></script>
+    <script defer src="life.js?v=2"></script>
     <script defer src="media.js?v=1"></script>
-    <script defer src="installer.js?v=9"></script>
+    <script defer src="installer.js?v=10"></script>
     <script defer src="updates.js?v=1"></script>
     <script defer src="requests.js?v=1"></script>
     <script defer src="programs.js?v=1"></script>
     <script defer src="society.js?v=3"></script>
-    <script defer src="app.js?v=34"></script>
+    <script defer src="environment.js?v=2"></script>
+    <script defer src="app.js?v=36"></script>
   </head>
   <body>
     <header>
@@ -90,6 +95,7 @@
             <div class="turn">
               <span class="sun">☀</span> Смена <span id="turn">—</span>
             </div>
+            <div id="climate" aria-label="Погода и сезон" title="Погода и сезон"></div>
             <div id="stock"></div>
             <button type="button" id="warehouse" disabled aria-haspopup="dialog">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"

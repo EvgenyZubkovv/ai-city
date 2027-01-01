@@ -37,8 +37,7 @@
 .build-site { display: none; }
 .planning .build-site { display: inline; }
 .planning .land-label { display: none; }
-.planning #actors { opacity: .25; pointer-events: none; }
-.planning .project-label { filter: drop-shadow(0 1px 3px #14525255); }
+.planning .citizen { opacity: .25; pointer-events: none; }
 .build-site:is(:focus, :hover, .chosen) path { fill: #fff3a7; stroke: #005672; }
 .initiative-list { padding: 14px 0; }
 .initiative-list .eyebrow {

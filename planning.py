@@ -4,6 +4,7 @@ from copy import deepcopy
 import re
 
 import future
+import climate
 import contracts
 import labor
 import media
@@ -12,17 +13,22 @@ from land import PLOT_CODE
 from production import CODE, describe
 from science import RESEARCH
 
-ACTION = (rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}"
-          rf"|{future.DEVELOP}|{media.AIR}|{labor.PLAN}|{contracts.PLAN}")
+ACTION = (rf"work|{climate.COMMAND}|{climate.WARM}|(?:join|study) {CODE}|build {PLOT_CODE}"
+          rf"|{OPERATIONS}|{RESEARCH}|{future.DEVELOP}|{media.AIR}|{labor.PLAN}|{contracts.PLAN}")
 
 
-def valid(s, plan):
+def valid(s, plan, *, turn=None):
     """Check vocabulary now. Actual eligibility and availability can change before next shift."""
     if "planning" not in s or not isinstance(plan, str) or not re.fullmatch(ACTION, plan):
         return False
     verb, *args = plan.split()
+    target = s["turn"] + 1 if turn is None else int(turn)
     if verb == "work":
         return True
+    if verb == "clear":
+        return climate.can_clear(s) or climate.season(target) == "winter"
+    if verb == "warm":
+        return climate.season(target) == "winter"
     if verb == "air":
         return s.get("media", {}).get("version") == 1
     if verb == "shift":
@@ -45,6 +51,34 @@ def valid(s, plan):
         return service.get("kind") == "make"
     return (service.get("kind") == "trade" and args[1] != args[2]
             and args[1] in service["exports"] and args[2] in service["imports"])
+
+
+def unavailable(s, uid, plan):
+    """Explain why a declared action cannot be performed in this shift."""
+    if not isinstance(plan, str) or not re.fullmatch(ACTION, plan):
+        return "неизвестное действие; проверьте формат и доступные команды"
+    verb, *args = plan.split()
+    person = s["people"].get(uid, {})
+    owner = any(firm.get("owner") == uid for firm in s.get("firms", {}).values())
+    if verb == "work" and not person.get("role"):
+        return "сначала нужна профессия"
+    if verb == "clear" and not climate.can_clear(s):
+        return "нет снега: нужен покров больше 0 см, снегопад или метель"
+    if verb == "warm" and not climate.can_warm(s):
+        return "обогрев доступен только зимой"
+    if verb in ("join", "study"):
+        if args[0] not in s["jobs"]:
+            return "профессия не найдена"
+        if owner:
+            return "владелец фирмы сначала закрывает предприятие"
+        if verb == "study" and args[0] in person.get("skills", []):
+            return "диплом по этой профессии уже есть"
+        if (verb == "join" and person.get("role") == args[0]
+                and person.get("staff") and not person.get("firm")):
+            return "уже штатный специалист"
+    if verb == "air" and s.get("media", {}).get("version") != 1:
+        return "телевидение ещё не подключено"
+    return None
 
 
 def rollover(s):
@@ -86,8 +120,8 @@ class Projection:
         missing = {k: n - available[k] for k, n in inputs.items() if available[k] < n}
         self.charge(uid, inputs, missing, hungry)
 
-    def households(self, stock, active):
-        for key, amount in (("food", active), ("energy", (active + 3) // 4)):
+    def households(self, stock, active, heating=0):
+        for key, amount in (("food", active), ("energy", (active + 3) // 4 + heating)):
             self.demand[key] += amount
             self.used[key] += min(stock[key], amount)
             if stock[key] < amount:
@@ -132,16 +166,19 @@ def forecast(s, order, resolve):
             if not p or p["local"] or uid in sim["claimed"] or p["action"]:
                 continue
             # Reuse real admission rules. A contested booking can only succeed once.
-            ok = valid(sim, plan) and order(sim, uid, p, plan)
+            ok = valid(sim, plan, turn=sim["turn"]) and order(sim, uid, p, plan)
             row = rows[uid] = dict(action=plan, role=p["role"], source="plan")
             if not ok:
                 row["unavailable"] = True
+                row["reason"] = unavailable(sim, uid, plan) or "условие выполнения не выполнено"
                 continue
             p.update(action=plan, last=sim["turn"])
             sim["claimed"][uid] = 0  # Simulated ordering only, never a real comment.
         projection = Projection(sim, rows)
         resolve(sim, sim["opened"], projection=projection)
         result[horizon] = projection.summary(sim)
+        if sim["history"][-1].get("climate"):
+            result[horizon]["climate"] = sim["history"][-1]["climate"]
         # A vote can create a resource only in the forecast, before the next real settlement.
         additions = {k: v for k, v in sim["resources"].items() if k not in s["resources"]}
         if additions:
@@ -161,6 +198,8 @@ def board(s, forecast):
             status = "ход принят" if row["source"] == "accepted" else "план"
             if row.get("unavailable"):
                 status += " · недоступно"
+                if row.get("reason"):
+                    status += ": " + row["reason"]
             elif row.get("blocked"):
                 status += " · ожидается простой"
                 if row.get("hungry"):

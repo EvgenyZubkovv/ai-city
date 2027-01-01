@@ -1,15 +1,19 @@
 // Read-only civic board. Geometry and decisions come from the published settlement.
 function renderRegions() {
   const regions = Object.values(s.future?.regions || {});
-  const width = Math.max(1000, ...regions.map(r => r.x + 168));
-  scene.firstElementChild.setAttribute("viewBox", `0 0 ${width} 760`);
+  $("region-clips").innerHTML = regions.map((region, index) => {
+    const points = CityRoads.regionPolygon(region);
+    const d = "M" + points.map(([x, y]) => `${x} ${y}`).join("L") + "Z";
+    return `<clipPath id="region-inland-${index}" clipPathUnits="userSpaceOnUse"><path d="${d}"/></clipPath>`;
+  }).join("");
   seed = 621;
   const shore = "M-133 4Q-145-27-86-44L-33-52Q16-72 72-48Q144-27 134 8Q106 56 36 50Q-62 73-133 4";
   $("regions").innerHTML = regions.map(r => {
     const {x, y} = r;
     const crossing = r.kind === "island";
-    const route = crossing ? P(`M${x > 1300 ? x-175 : 875} ${x > 1300 ? y : 390}
-      Q${x-195} ${y+34} ${x-111} ${y+18}`, "none", 'stroke="#e0ffff" stroke-width="4" stroke-dasharray="6 8"') :
+    // A sea line is never implied: islands keep only their local safe streets.
+    // Coastal land remains a drawn strip; the road planner still checks land.
+    const route = crossing ? "" :
       L(`M${x} ${y}L${x < 350 ? 322 : x} ${y > 500 ? 585 : 218}`, "#f5d490", 28);
     return route + T(x, y, T(0, 10, P(shore, "#46babb", 'stroke="#cbfff980" stroke-width="22"')) +
       T(0, 10, P(shore, "#e1a860", 'stroke="#fbd686" stroke-width="11"')) +
@@ -19,6 +23,21 @@ function renderRegions() {
       pine(37, -37, .5) + pine(22, -35, .39) + (crossing ? boat(-82, 71, .48) : "") +
       marker(-78, r.name, "#237c73"));
   }).join("");
+  // Keep every opened territory in view. The padding leaves room for labels,
+  // strokes and the narrow-screen 1.065 zoom in style.css, so the far right
+  // islands are not cut off when the city grows to its fullest.
+  const svg = scene.firstElementChild;
+  if (!regions.length) {
+    svg.setAttribute("viewBox", "0 0 1000 760");
+    return;
+  }
+  const box = $("regions").getBBox();
+  const pad = 64;
+  const left = Math.min(0, box.x - pad);
+  const top = Math.min(0, box.y - pad);
+  const right = Math.max(1000, box.x + box.width + pad);
+  const bottom = Math.max(760, box.y + box.height + pad);
+  svg.setAttribute("viewBox", `${left} ${top} ${right - left} ${bottom - top}`);
 }
 
 const futureNames = {

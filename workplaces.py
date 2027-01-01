@@ -19,6 +19,7 @@ PROFILES = {
     "chipmaker": ("Завод микрочипов", "fab", "camp-industry"),
     "toolsmith": ("Кузница", "forge", "camp-craft"),
 }
+STOKER = ("Котельная", "workshop", "camp-industry")
 
 
 def base(s, role):
@@ -26,9 +27,18 @@ def base(s, role):
         return "teacher"
     if role in s.get("media", {}).get("roles", {}):
         return "camp-media"
+    if role == (s.get("builtins") or {}).get("stoker", "stoker"):
+        return STOKER[2]
     if role in s.get("recipes", {}):
         return PROFILES[role][2] if role in PROFILES else "camp-craft"
     return role
+
+
+def profile(s, role):
+    """Display profile of the actual role code, including a migrated stoker."""
+    if role == (s.get("builtins") or {}).get("stoker", "stoker"):
+        return STOKER
+    return PROFILES.get(role)
 
 
 def publish(s):

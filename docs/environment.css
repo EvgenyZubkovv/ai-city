@@ -1,0 +1,346 @@
+/* Local visual prototype: living sky, day phases, four seasons and weather.
+   Only presentation: all colours/filters are CSS, particles are decorative DOM. */
+body {
+  --terrain-season: transparent;
+  --terrain-time: transparent;
+}
+
+#terrain-tint { fill: var(--terrain-season); }
+#time-tint { fill: var(--terrain-time); }
+
+#scene .meadow-flowers {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+/* ---------- Seasonal wardrobe on every resident and portrait ---------- */
+.season-outfit { display: none; }
+body[data-season="spring"] .outfit-spring,
+body[data-season="autumn"] .outfit-autumn,
+body[data-season="winter"] .outfit-winter { display: inline; }
+.coat, .trouser-lower { transition: fill 0.6s ease; }
+body[data-season="spring"] .sprite .coat { fill: color-mix(in srgb, var(--coat) 64%, #fff0c8); }
+body[data-season="summer"] .sprite .coat { fill: color-mix(in srgb, var(--coat) 76%, #fff6d7); }
+body[data-season="autumn"] .sprite .coat { fill: color-mix(in srgb, var(--coat) 74%, #8e3c25); }
+body[data-season="winter"] .sprite .coat { fill: color-mix(in srgb, var(--coat) 61%, #172c47); }
+/* In summer sleeves are rolled up and the lower legs are bare. */
+body[data-season="summer"] .sprite .sleeve-lower,
+body[data-season="summer"] .sprite .trouser-lower { fill: var(--skin); }
+body[data-season="spring"] .meadow-flowers,
+body[data-season="summer"] .meadow-flowers {
+  opacity: 1; transform: scale(1.045);
+}
+body[data-season="autumn"] .meadow-flowers { opacity: .62; }
+body[data-season="winter"] .meadow-flowers { opacity: 0; }
+
+/* ---------- Four seasons ---------- */
+body[data-season="spring"] {
+  --terrain-season: rgba(255, 226, 150, .08);
+}
+body[data-season="summer"] {
+  --terrain-season: rgba(255, 246, 190, .03);
+}
+body[data-season="autumn"] {
+  --terrain-season: rgba(180, 98, 35, .15);
+}
+body[data-season="winter"] {
+  --terrain-season: rgba(196, 226, 255, .22);
+}
+
+/* ---------- Sky and light ---------- */
+body[data-phase="dawn"] {
+  --terrain-time: rgba(255, 150, 120, .09);
+}
+body[data-phase="day"] {
+  --terrain-time: transparent;
+}
+body[data-phase="sunset"] {
+  --terrain-time: rgba(255, 120, 70, .11);
+}
+body[data-phase="night"] {
+  --terrain-time: rgba(8, 18, 48, .34);
+}
+
+#map {
+  transition: background 1.2s ease;
+}
+
+body[data-phase="day"] #map {
+  background:
+    radial-gradient(circle at 80% 7%, #fffbe0 0 2%, #ffec9e 5%, #ffd57a66 10%, #ffd57a00 24%),
+    radial-gradient(ellipse 55% 35% at 15% 15%, #b4fff466 0%, transparent 72%),
+    linear-gradient(162deg, #4d9edc 0%, #62c9e4 35%, #64d0d3 68%, #409fbe 100%);
+}
+body[data-season="spring"][data-phase="day"] #map {
+  background:
+    radial-gradient(circle at 81% 7%, #fffbe5 0 2%, #ffe8a3 5%, #ffd48d66 10%, #ffd48d00 24%),
+    radial-gradient(ellipse 56% 35% at 17% 12%, #ffdbf28c 0%, transparent 72%),
+    linear-gradient(162deg, #789adf 0%, #90c9ee 31%, #b3e6dc 64%, #f1d8c2 100%);
+}
+body[data-season="autumn"][data-phase="day"] #map {
+  background:
+    radial-gradient(circle at 80% 7%, #fff8d7 0 2%, #ffd77a 5%, #ffba6b66 11%, #ffba6b00 25%),
+    radial-gradient(ellipse 48% 36% at 80% 94%, #f3986a66 0%, transparent 76%),
+    linear-gradient(162deg, #6478c1 0%, #8aafe0 31%, #dcc9b2 64%, #f1b88c 100%);
+}
+body[data-season="winter"][data-phase="day"] #map {
+  background:
+    radial-gradient(circle at 82% 7%, #fffef2 0 2%, #e9faff 5%, #c9edf766 11%, #c9edf700 25%),
+    radial-gradient(ellipse 50% 36% at 12% 16%, #d9e4ff85 0%, transparent 74%),
+    linear-gradient(162deg, #667ba7 0%, #8aabcd 32%, #c4dcea 65%, #e4e7f2 100%);
+}
+
+body[data-phase="dawn"] #map {
+  background:
+    radial-gradient(circle at 77% 19%, #fff4d2 0 2.4%, #ffd9bd 6%, #ffb3ab55 13%, transparent 31%),
+    radial-gradient(ellipse 58% 36% at 16% 20%, #a99bff66 0%, transparent 73%),
+    linear-gradient(168deg, #29325f 0%, #63598f 30%, #c28aad 61%, #ffb5a6 82%, #ffd5a8 100%);
+}
+body[data-phase="sunset"] #map {
+  background:
+    radial-gradient(circle at 82% 8%, #fffbe0 0 2.2%, #ffe194 5.5%, #ffa96e 11%, #ff976a00 28%),
+    radial-gradient(ellipse 62% 37% at 72% 100%, #ffc58080 0%, transparent 73%),
+    linear-gradient(166deg, #392959 0%, #693772 26%, #b85d8d 53%, #f89279 78%, #ffcc84 100%);
+}
+body[data-phase="night"] #map {
+  background:
+    radial-gradient(circle at 80% 13%, #fff8dc 0 1.5%, #e8efc7 3.6%, #a9c9ff33 8%, transparent 22%),
+    radial-gradient(ellipse 57% 50% at 25% 35%, #15447a70 0%, #0d275c00 74%),
+    linear-gradient(155deg, #07102e 0%, #101a4d 38%, #0f2348 62%, #070e25 100%);
+}
+
+body[data-phase="night"] #map::after {
+  background:
+    radial-gradient(circle at 18% 15%, #defdff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 27% 8%, #d6e9ff 0 0.85px, transparent 1.5px),
+    radial-gradient(circle at 34% 22%, #ffffff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 46% 10%, #b5d5ff 0 0.85px, transparent 1.5px),
+    radial-gradient(circle at 58% 26%, #fff0ce 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 67% 16%, #d5e9ff 0 0.85px, transparent 1.5px),
+    radial-gradient(circle at 13% 76%, #eafaff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 20% 92%, #fff0cb 0 0.85px, transparent 1.5px),
+    radial-gradient(circle at 92% 79%, #b0e4ff 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 86% 94%, #ffffff 0 0.85px, transparent 1.5px),
+    radial-gradient(ellipse 76% 73% at 47% 46%, transparent 46%, #020818d9 118%);
+  animation: stars-soft 6s ease-in-out infinite alternate;
+}
+body[data-phase="dawn"] #map::after,
+body[data-phase="sunset"] #map::after {
+  background: radial-gradient(ellipse 76% 73% at 47% 46%, transparent 50%, #35143f66 114%);
+}
+
+/* ---------- Particles and low haze ---------- */
+#weather {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+#weather i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.snow {
+  top: -5%;
+  width: calc(var(--size) * 1.18);
+  height: calc(var(--size) * 1.18);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 26%, #e3f7ff 58%, #a8d7f2);
+  animation: snow-fall var(--dur) linear var(--delay) infinite;
+}
+.snow.blown {
+  animation-name: snow-blast;
+  background: radial-gradient(circle at 36% 32%, #ffffff 0 32%, #eaf9ff 64%, #c5e5f7);
+}
+.frost-spark {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 24%, #d6f5ff 52%, transparent 73%);
+  animation: frost-twinkle var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.blizzard-shade {
+  position: absolute;
+  inset: -12%;
+  background:
+    linear-gradient(111deg, #2c48665c 0%, #46698666 38%, #29456354 64%, #5e84a369 100%),
+    radial-gradient(ellipse 75% 60% at 45% 45%, #8eb4d226, #233e5e66);
+}
+.wind-streak {
+  top: 0;
+  width: var(--len);
+  height: 1.8px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ffffff00, #ffffffc7 38%, #ffffff00);
+  animation: blizzard-gust var(--dur) linear var(--delay) infinite;
+}
+.petal,
+.leaf {
+  top: -6%;
+  width: var(--size);
+  height: calc(var(--size) * .68);
+  background: var(--tone);
+  border-radius: 100% 0 100% 0;
+  animation: leaf-fall var(--dur) linear var(--delay) infinite;
+}
+.petal {
+  height: calc(var(--size) * .76);
+  border-radius: 100% 10% 100% 20%;
+}
+.firefly {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff8a5;
+  box-shadow: 0 0 5px #ffe462;
+  opacity: .22;
+  animation: firefly-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.pollen {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #fff7c7;
+  opacity: .45;
+  animation: pollen-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.mist {
+  left: -12%;
+  right: -12%;
+  bottom: 0;
+  height: 62%;
+  background:
+    radial-gradient(ellipse 55% 44% at 26% 70%, #f5eaff66 0%, transparent 71%),
+    radial-gradient(ellipse 50% 48% at 72% 59%, #ffe4e675 0%, transparent 72%);
+  animation: mist-drift 8s ease-in-out infinite alternate;
+}
+.rain-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1b34474d, #142b403d 55%, #10243857);
+}
+.rain {
+  top: -18%;
+  width: 1.15px;
+  height: var(--len);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #dff8ff00, #d8f4ffb8 38%, #f0fcffe6);
+  transform-origin: 50% 0;
+  animation: rainfall var(--dur) linear var(--delay) infinite;
+}
+.splash {
+  width: var(--size);
+  height: calc(var(--size) * .34);
+  border: 1.3px solid #cdefff99;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #a8e2ff45;
+  animation: rain-splash var(--dur) linear var(--delay) infinite;
+}
+
+/* Accumulated snow is part of the island, not a full-screen particle. */
+#snowdrifts {
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+#snowdrifts .snowdrift {
+  fill: #f5fcff;
+}
+#snowdrifts .snowdrift-crest {
+  fill: #ffffff;
+  opacity: .56;
+}
+#snowdrifts .drift-shadow {
+  fill: #8eb3cd;
+  opacity: .24;
+}
+#snowdrifts .drift-off {
+  display: none;
+}
+
+@keyframes snow-fall {
+  from { transform: translate3d(0, -9vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift), 112vh, 0) rotate(620deg); }
+}
+@keyframes snow-blast {
+  from { transform: translate3d(-18vw, -12vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift), 118vh, 0) rotate(900deg); }
+}
+@keyframes frost-twinkle {
+  from { transform: scale(.55); opacity: .22; }
+  to { transform: scale(1.35); opacity: .92; }
+}
+@keyframes blizzard-gust {
+  from { transform: translate3d(-35vw, 0, 0) rotate(4deg); }
+  to { transform: translate3d(140vw, 8vh, 0) rotate(4deg); }
+}
+@keyframes blizzard-veil {
+  from { transform: translate3d(-3%, 0, 0); opacity: .7; }
+  to { transform: translate3d(3%, 1%, 0); opacity: 1; }
+}
+@keyframes leaf-fall {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+  50% { transform: translate3d(calc(var(--drift) * .55), 57vh, 0) rotate(210deg); }
+  100% { transform: translate3d(var(--drift), 111vh, 0) rotate(480deg); }
+}
+@keyframes firefly-drift {
+  from { transform: translate3d(0, 0, 0); opacity: .13; }
+  50% { opacity: 1; }
+  to { transform: translate3d(var(--dx), var(--dy), 0); opacity: .16; }
+}
+@keyframes pollen-drift {
+  from { transform: translate3d(0, 0, 0); opacity: .16; }
+  to { transform: translate3d(var(--dx), var(--dy), 0); opacity: .7; }
+}
+@keyframes mist-drift {
+  from { transform: translate3d(-2.5%, 0, 0); opacity: .58; }
+  to { transform: translate3d(2.5%, -2%, 0); opacity: .9; }
+}
+@keyframes stars-soft {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+@keyframes rainfall {
+  from { transform: translate3d(0, -24vh, 0) rotate(9deg); }
+  to { transform: translate3d(var(--drift), 118vh, 0) rotate(9deg); }
+}
+@keyframes rain-splash {
+  0% { transform: scale(.25); opacity: 0; }
+  15% { opacity: .55; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes sea-glow {
+  from { transform: translate3d(-1.3%, .15%, 0) scale(1.025); opacity: .86; }
+  to { transform: translate3d(1.3%, -.45%, 0) scale(1.04); opacity: 1; }
+}
+@keyframes sea-glints-drift {
+  from { transform: translate3d(-9px, 1.5px, 0); }
+  to { transform: translate3d(9px, -1.5px, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.is-raining .boat-bob {
+    animation-duration: 3.9s;
+  }
+  body.is-blizzard .boat-bob {
+    animation-duration: 3.1s;
+  }
+  body.is-blizzard .tree-sway {
+    animation-duration: 2.4s;
+  }
+  body.city-paused #weather i {
+    animation-play-state: paused !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #weather { display: none; }
+  #weather * { animation: none !important; }
+  #map::before { animation: none !important; }
+  #map::after { animation: none !important; }
+  #snowdrifts .snowdrift-crest { opacity: .4; }
+}

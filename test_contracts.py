@@ -66,7 +66,7 @@ class ContractTest(unittest.TestCase):
         for key in ("people", "market", "labor", "claimed", "history", "stock", "treasury", "life", "planning",
                     "initiatives", "firms", "mastery", "governance"):
             self.assertEqual(s[key], old[key], key)
-        self.assertEqual(s["rules"]["updates"]["releases"][0]["editions"], ["23.0"])
+        self.assertEqual(s["rules"]["updates"]["releases"][0]["editions"], ["24.0", "23.0"])
         stable = deepcopy(s)
         city.migrate(s)
         self.assertEqual(stable, s)

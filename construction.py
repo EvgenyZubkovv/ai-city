@@ -10,6 +10,7 @@ import land
 import mastery
 import voting
 import workplaces
+import climate
 from production import CODE, describe, unallocated
 
 # No markup, links, mentions or multiline titles in public commands.
@@ -55,6 +56,10 @@ def configure(s):
     s.setdefault("initiatives", {})
     roles = {**s.get("science", {}).get("roles", {}), **s.get("media", {}).get("roles", {})}
     plans = {k: design(k, v, roles.get(k)) for k, v in s["jobs"].items()}
+    stoker = (s.get("builtins") or {}).get("stoker", "stoker")
+    if stoker in plans:
+        label, art, _ = workplaces.STOKER
+        plans[stoker].update(name=label, template=art)
     for role, kind in roles.items():
         if role in plans and kind in ("soundproducer", "luthier"):
             rec = s["recipes"][role]
@@ -64,15 +69,17 @@ def configure(s):
                              sites=land.project_sites(s), plans=plans, services=facilities.catalog(s, plans))
 
 
-def contribution(p):
-    return 3 if p["role"] == "builder" and p["staff"] else 1
+def contribution(p, snow=False):
+    base = 3 if p["role"] == "builder" and p["staff"] else 1
+    return max(0, base - int(snow and p["role"] == "builder" and p["staff"]))
 
 
-def remaining(s, code):
+def remaining(s, code, snow=None):
     project = s["initiatives"][code]
     if project.get("completed") or voting.pending(project):
         return 0
-    pending = sum(contribution(p) + mastery.construction_bonus(p) for p in s["people"].values()
+    snow = climate.obstructed(s) if snow is None else snow
+    pending = sum(contribution(p, snow) + mastery.construction_bonus(p) for p in s["people"].values()
                   if p["action"].lower() == "build " + code.lower())
     return max(0, project["work"] - project["progress"] % project["work"] - pending)
 
@@ -133,7 +140,7 @@ def order(s, uid, p, cmd):
     return f"Предложен проект «{title}» на {code}" + (f" · из казны до {budget} мон." if funded else "")
 
 
-def resolve(s, crews, hungry, production, log, *, projection=None, evidence=None):
+def resolve(s, crews, hungry, production, log, *, projection=None, snow_slow=False, evidence=None):
     """Existing city services have priority. Charge once, before the first work on a stage."""
     if not s.get("initiatives"):
         return {}
@@ -180,7 +187,7 @@ def resolve(s, crews, hungry, production, log, *, projection=None, evidence=None
                 report[code]["reserved"] = credit
             if bill:
                 report[code]["spent"] = bill.copy()
-            base_points = min(contribution(p), work - partial)
+            base_points = min(contribution(p, snow_slow), work - partial)
             room = work - partial - base_points
             bonus = min(mastery.bonus(p, "back", apply=True), room) if room else 0
             bonus += life.bonus(s, uid, "build", base_points, room=room - bonus)
