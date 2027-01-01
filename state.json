@@ -1,6 +1,6 @@
 {
   "turn": 51,
-  "revision": 180,
+  "revision": 181,
   "opened": "2027-01-01T20:00:51Z",
   "jobs": {
     "farmer": "Фермер",
@@ -271,10 +271,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 50,
-      "action": "",
+      "last": 51,
+      "action": "practice refiner",
       "coins": 85,
-      "detail": "кварц −2, энергия −1, кремний +1",
+      "detail": "Практика · Технолог",
       "firm": "budni",
       "skills": [
         "baker",
@@ -331,6 +331,12 @@
     }
   },
   "news": [
+    {
+      "turn": 51,
+      "text": "Igaresha · Практика · Технолог · Технолог",
+      "uid": "112909265",
+      "site": "camp-industry"
+    },
     {
       "turn": 50,
       "text": "Соня · строительство +1",
@@ -695,15 +701,11 @@
       "text": "Igaresha · Практика · Технолог · Технолог",
       "uid": "112909265",
       "site": "camp-industry"
-    },
-    {
-      "turn": 45,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8289714110
+  },
   "history": [
     {
       "turn": 23,
@@ -5730,7 +5732,9 @@
     "current": {
       "112909265": "practice refiner"
     },
-    "next": {},
+    "next": {
+      "112909265": "practice refiner"
+    },
     "forecast": {
       "current": {
         "turn": 51,
@@ -5791,7 +5795,7 @@
           "112909265": {
             "action": "practice refiner",
             "role": "refiner",
-            "source": "plan",
+            "source": "accepted",
             "inputs": {
               "quartz": 2,
               "energy": 1
@@ -5800,6 +5804,12 @@
         },
         "technology": {
           "wood": 1
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          }
         }
       },
       "next": {
@@ -5818,14 +5828,16 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "quartz": 2,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "quartz": 2,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
@@ -5834,7 +5846,7 @@
           "energy": 12,
           "ore": 0,
           "quartz": 0,
-          "silicon": 0,
+          "silicon": 1,
           "metal": 0,
           "chips": 0,
           "tools": 0,
@@ -5842,12 +5854,12 @@
           "music": 0
         },
         "end": {
-          "food": 127,
+          "food": 126,
           "wood": 49,
-          "energy": 156,
+          "energy": 154,
           "ore": 12,
-          "quartz": 4,
-          "silicon": 2,
+          "quartz": 2,
+          "silicon": 3,
           "metal": 5,
           "chips": 0,
           "tools": 0,
@@ -5855,7 +5867,17 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "practice refiner",
+            "role": "refiner",
+            "source": "plan",
+            "inputs": {
+              "quartz": 2,
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -7151,8 +7173,8 @@
       },
       "112909265": {
         "id": "23.0-053d9d4ec2c1d8e0",
-        "turn": 50,
-        "comment": 8285044217
+        "turn": 51,
+        "comment": 8289714110
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -7372,7 +7394,7 @@
       "n6": "builder",
       "n7": "engineer",
       "116307698": "firm-mayak-stroy",
-      "112909265": "firm-budni",
+      "112909265": "camp-industry",
       "36154190": "firm-rudnik"
     },
     "temporary": {
@@ -7411,6 +7433,9 @@
         "width": 64,
         "template": "craft"
       }
+    },
+    "home": {
+      "112909265": "firm-budni"
     }
   },
   "life": {
@@ -7866,7 +7891,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 85
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 92,
@@ -8057,7 +8087,12 @@
     },
     "next_job": 2,
     "next_manager": 1,
-    "duties": {},
+    "duties": {
+      "112909265": {
+        "kind": "practice",
+        "role": "refiner"
+      }
+    },
     "archive": [],
     "analysis": {
       "roles": {
@@ -8101,7 +8136,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "chipmaker": {
@@ -8133,7 +8168,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1,
           "needed": [
             "silicon"
@@ -8170,7 +8205,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0
         },
         "luthier": {
