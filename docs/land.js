@@ -81,7 +81,7 @@ function renderLand() {
     const art = T(0, 0, plot.project ? projectArt(plot.project) : CityLife.housing(code, buildingArt(building, b.level)), width / 100);
     let tag = "";
     if (plot.project) {
-      tag = projectMarker(code, width, plot.project);
+      tag = projectMarker(code, width, plot.project) + T(10, width * .23, CityContracts.marker(code));
     } else if (Object.hasOwn(colors, id)) {
       const offset = { teacher: .83, engineer: .74, builder: .74, square: .7 };
       const top = -width * (offset[id] || .61);
@@ -111,7 +111,7 @@ function renderLand() {
     markers.push(T(camp.x, camp.y, `<g ${attrs} aria-hidden="true">${T(offset[camp.template] || 0, -50, marker(0, camp.name, "#bf721e"), .81)}</g>`));
   }
   $("buildings").innerHTML = structures.join("");
-  $("markers").innerHTML = markers.join("");
+  $("markers").innerHTML = CityContracts.paths() + markers.join("");
   $("parcels").innerHTML = parcels.join("");
 }
 

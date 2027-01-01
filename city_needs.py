@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 
 import facilities
+import contracts
 import labor
 from civic_requests import matches
 from voting import pending as awaiting_vote
@@ -74,18 +75,16 @@ def outlook(s):
     for plot, site in s["initiatives"].items():
         if site.get("completed"):
             continue
-        index, partial = divmod(site["progress"], site["work"])
-        # Materials are paid in full on the first successful contribution to a stage.
-        stages = site["stages"][index + bool(partial):]
-        cost = Counter()
-        for stage in stages:
-            cost.update(stage["cost"])
+        index = site["progress"] // site["work"]
+        cost, held = contracts.split(s, plot, contracts.requirements(site))
         ballot = site.get("ballot", {})
         pending = awaiting_vote(site)
         (potential if pending else required).update(cost)
         sites[plot] = dict(pending=pending, stage=index + 1, remaining=dict(cost), last=site["last"],
                            missing={k: n - stock[k] for k, n in cost.items() if n > stock[k]},
                            deadline=ballot.get("closes") if pending else site["last"] + site["idle"])
+        if held:
+            sites[plot]["reserved"] = held
     # Consider simultaneous demand without allocating the same stock to multiple projects.
     short = {k: n - stock[k] for k, n in required.items() if n > stock[k]}
     combined = {k: n - stock[k] for k, n in (required + potential).items() if n > stock[k]}
@@ -101,6 +100,9 @@ def outlook(s):
             for row in s["history"][-1].get(category, {}).values():
                 blocked.update(row.get("missing", {}))
     roots = dict.fromkeys([*combined, *trend, *orders, *blocked])
+    for order in s.get("contracts", {}).get("orders", {}).values():
+        if not order.get("ending"):
+            roots[order["resource"]] = None
     for g in goals.values():
         if g["kind"] == "stock":
             roots[g["key"]] = None
@@ -132,7 +134,7 @@ def board(s):
     if not needs:
         return []
     lines = ["", "### Потребности города", "",
-             "Оценка всех неоплаченных этапов по текущему складу. Материалы не забронированы."]
+             "Потребности неоплаченных этапов с учётом уже отложенных для них поставок."]
     for plot, site in needs["sites"].items():
         status = "на голосовании" if site["pending"] else "в работе"
         missing = describe(s, site["missing"], "×") or "хватает на все этапы"

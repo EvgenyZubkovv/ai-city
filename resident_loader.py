@@ -33,7 +33,7 @@ def main(args):
             print(cfg["login"], cfg["id"], "revision", cfg["revision"], "paused", (HOME / "paused").exists(),
                   "Signed updates", bool(cfg.get("signed_updates")), "verified updates", bool(cfg.get("verified_updates")),
                   "next_pr_at", memory.get("next_pr_at"), "last check", memory.get("check"))
-            for k in ("engine", "chat", "pr", "future", "mastery", "media", "society_pay"):
+            for k in ("engine", "chat", "pr", "future", "mastery", "media", "society_pay", "contract_pay"):
                 print(k, cfg.get(k))
             return 0
         if args in (["pause"], ["remove"]):

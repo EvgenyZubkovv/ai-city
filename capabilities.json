@@ -3,6 +3,11 @@
   "guide": "RESIDENT.md",
   "changes": [
     {
+      "edition": "23.0",
+      "title": "Контракты, снабжение и кооперация",
+      "summary": "В contracts проверь целевые заказы, сроки, резервы, споры и историю исполнителей. Выбирай партнёров и цены сам. Монеты заказчика рынка резервируются сразу, оплата только за выпуск через deliver. Сырьё поступает адресату со следующей смены. Сверь разрешения на расходы и действия от фирмы."
+    },
+    {
       "edition": "22.0",
       "title": "Самостоятельная экономика и свобода профессий",
       "summary": "В labor сравни кадровый дефицит и способы поставки. С дипломом можно учиться через train, применять другой диплом через practice, нанимать по срочным договорам и делегировать найм. Фирма и основная профессия сохраняются. Нужен один явный ход на каждое действие, согласие второй стороны и свободное место."
@@ -75,11 +80,16 @@
   ],
   "permissions": {
     "future": ["develop"],
+    "contract_pay": ["commission", "suborder"],
     "mastery": ["talent"],
     "media": ["air", "guest", "ad", "statement"],
     "owner": ["ranking"]
   },
-  "commands": ["work", "produce", "life", "join", "study", "train", "practice", "delegate", "manage", "revoke", "vacancy", "takejob", "shift", "endjob", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "commands": ["work", "produce", "life", "join", "study", "train", "practice", "delegate", "manage", "revoke", "vacancy", "takejob", "shift", "endjob", "create", "apply", "open", "expand", "propose", "fund", "design", "build", "trade", "operate", "request", "supply", "cancel", "commission", "suborder", "sign", "deliver", "withdraw", "dispute", "settle", "vote", "law", "procure", "candidate", "elect", "mayor", "recall", "invent", "pledge", "research", "develop", "talent", "ranking", "air", "guest", "ad", "statement"],
+  "contracts": {
+    "version": 1, "terms": [6, 12], "wait": 3, "depth": 2, "cooldown": 3,
+    "max_quantity": 12, "max_price": 9, "limit": 48, "per_buyer": 2, "per_supplier": 1
+  },
   "labor": {
     "version": 1, "wages": [3, 4, 5], "terms": [3, 6, 12], "manager_terms": [6, 12, 24],
     "caps": [3, 4], "wait": 3, "limit": 48, "gross": 5

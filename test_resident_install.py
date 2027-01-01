@@ -118,6 +118,7 @@ class WizardTests(unittest.TestCase):
         cfg = r.read(self.home / "config.json")
         self.assertEqual((cfg["login"], cfg["id"], cfg["engine"]), ("Demo-42", 42, "claude"))
         self.assertTrue(all(cfg[key] is True for key in ("chat", "future", "mastery", "media", "pr")))
+        self.assertIs(cfg["contract_pay"], True)
         self.assertTrue(r.pr_enabled(cfg))
         self.assertEqual(cfg["pr_hours"], 72)
         for title in r.PERMISSIONS.values():
@@ -151,6 +152,7 @@ class WizardTests(unittest.TestCase):
         old = dict(id=42, chat=False, future=True, pr=True)
         cfg = r.configuration("Demo-42", 42, args, previous=old)
         self.assertFalse(cfg["chat"] or cfg.get("media") or cfg.get("mastery"))
+        self.assertNotIn("contract_pay", cfg)
         self.assertTrue(cfg["future"] and cfg["pr"])
         self.assertFalse(r.pr_enabled(cfg))
         with self.assertRaises(RuntimeError):

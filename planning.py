@@ -4,6 +4,7 @@ from copy import deepcopy
 import re
 
 import future
+import contracts
 import labor
 import media
 from facilities import OPERATIONS
@@ -12,7 +13,7 @@ from production import CODE, describe
 from science import RESEARCH
 
 ACTION = (rf"work|(?:join|study) {CODE}|build {PLOT_CODE}|{OPERATIONS}|{RESEARCH}"
-          rf"|{future.DEVELOP}|{media.AIR}|{labor.PLAN}")
+          rf"|{future.DEVELOP}|{media.AIR}|{labor.PLAN}|{contracts.PLAN}")
 
 
 def valid(s, plan):
@@ -26,6 +27,8 @@ def valid(s, plan):
         return s.get("media", {}).get("version") == 1
     if verb == "shift":
         return args[0] in s.get("labor", {}).get("jobs", {})
+    if verb == "deliver":
+        return args[0] in s.get("contracts", {}).get("orders", {})
     if verb in ("join", "study", "train", "practice"):
         return args[0] in s["jobs"]
     if verb == "research":
@@ -109,6 +112,9 @@ class Projection:
                                              if "points" in row})
         if s["history"][-1].get("life"):
             view["life"] = s["history"][-1]["life"]
+        if s["history"][-1].get("contracts"):
+            view["contracts"] = s["history"][-1]["contracts"]
+            view["stores"] = deepcopy(s["contracts"]["stores"])
         return view
 
 
