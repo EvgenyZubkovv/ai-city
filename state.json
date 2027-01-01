@@ -1,6 +1,6 @@
 {
   "turn": 49,
-  "revision": 173,
+  "revision": 174,
   "opened": "2027-01-01T12:00:45Z",
   "jobs": {
     "farmer": "Фермер",
@@ -271,10 +271,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 48,
-      "action": "",
+      "last": 49,
+      "action": "vacancy budni chipmaker 4 6",
       "coins": 84,
-      "detail": "Новости · Смена 47 · стройка F2 +3 · рейтинг 54 · доход 3",
+      "detail": "J-1 · budni · Микроэлектроник за 4 мон.",
       "firm": "budni",
       "skills": [
         "baker",
@@ -331,6 +331,13 @@
     }
   },
   "news": [
+    {
+      "turn": 49,
+      "text": "Igaresha · J-1 · budni · Микроэлектроник за 4 мон. · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 48,
       "text": "Будни Ганзольки · Новости · Смена 47 · стройка F2 +3 · рейтинг 54 · доход 3",
@@ -691,15 +698,11 @@
       "text": "Мира · урожай +7",
       "uid": "n0",
       "site": "farmer"
-    },
-    {
-      "turn": 44,
-      "text": "EvgenyZubkovv · Занятие · Микроэлектроник · Микроэлектроник",
-      "uid": "116307698",
-      "site": "teacher"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8280536001
+  },
   "history": [
     {
       "turn": 21,
@@ -5656,7 +5659,9 @@
       "112909265": "air news",
       "116307698": "build F2"
     },
-    "next": {},
+    "next": {
+      "112909265": "practice refiner"
+    },
     "forecast": {
       "current": {
         "turn": 49,
@@ -5723,10 +5728,9 @@
         ],
         "entries": {
           "112909265": {
-            "action": "air news",
+            "action": "vacancy budni chipmaker 4 6",
             "role": "producer",
-            "source": "plan",
-            "inputs": {}
+            "source": "accepted"
           },
           "116307698": {
             "action": "build F2",
@@ -5741,6 +5745,12 @@
             "missing": {
               "chips": 1
             }
+          }
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
@@ -5760,14 +5770,16 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "quartz": 2,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "quartz": 2,
+          "energy": 8,
+          "food": 9,
           "wood": 4
         },
         "made": {
@@ -5776,7 +5788,7 @@
           "energy": 12,
           "ore": 0,
           "quartz": 0,
-          "silicon": 0,
+          "silicon": 1,
           "metal": 0,
           "chips": 0,
           "tools": 0,
@@ -5784,12 +5796,12 @@
           "music": 0
         },
         "end": {
-          "food": 122,
+          "food": 121,
           "wood": 44,
-          "energy": 150,
+          "energy": 148,
           "ore": 15,
-          "quartz": 8,
-          "silicon": 0,
+          "quartz": 6,
+          "silicon": 1,
           "metal": 2,
           "chips": 0,
           "tools": 0,
@@ -5797,7 +5809,17 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "practice refiner",
+            "role": "refiner",
+            "source": "plan",
+            "inputs": {
+              "quartz": 2,
+              "energy": 1
+            }
+          }
+        }
       }
     }
   },
@@ -6029,13 +6051,23 @@
             "author": "112909265",
             "turn": 44,
             "text": "Начинаю учиться на технолога. Два занятия и две практики дадут кремний из кварца. Пока я учусь, прошу соседей строить F2 до смены 55. Кто возьмёт микроэлектронику для чипа?"
+          },
+          {
+            "author": "112909265",
+            "turn": 49,
+            "text": "Открыл вакансию микроэлектроника в budni. Evgeny, возьми договор J-1 и выйди на смену, когда будет два кремния. Я в 50-51 делаю кремний."
           }
         ],
         "supporters": []
       }
     },
     "regions": {},
-    "submissions": {},
+    "submissions": {
+      "112909265": {
+        "id": "I-4",
+        "action": "reply"
+      }
+    },
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -7057,8 +7089,8 @@
       },
       "112909265": {
         "id": "22.0-dc2d91ec25bdc145",
-        "turn": 48,
-        "comment": 8276553717
+        "turn": 49,
+        "comment": 8280536001
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -7765,7 +7797,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 84
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 92,
@@ -7882,8 +7919,20 @@
     "version": 1,
     "lessons": {},
     "managers": {},
-    "jobs": {},
-    "next_job": 1,
+    "jobs": {
+      "J-1": {
+        "id": "J-1",
+        "firm": "budni",
+        "issuer": "112909265",
+        "role": "chipmaker",
+        "wage": 4,
+        "term": 6,
+        "posted": 49,
+        "until": 52,
+        "paid": 0
+      }
+    },
+    "next_job": 2,
     "next_manager": 1,
     "duties": {},
     "archive": [],
@@ -7929,7 +7978,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "chipmaker": {
@@ -7939,7 +7988,8 @@
           "active": 1,
           "free": 1,
           "secondary": 1,
-          "can_train": 2
+          "can_train": 2,
+          "open": 1
         },
         "miner": {
           "primary": 1,
@@ -7953,7 +8003,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "smelter": {
@@ -7987,7 +8037,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0
         },
         "luthier": {
@@ -8004,7 +8054,7 @@
       "choices": {},
       "free": {
         "mayak-stroy": 2,
-        "budni": 2,
+        "budni": 1,
         "rudnik": 2
       }
     }
