@@ -1,6 +1,6 @@
 {
   "turn": 46,
-  "revision": 165,
+  "revision": 166,
   "opened": "2027-01-01T00:00:47Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 45,
-      "action": "",
+      "last": 46,
+      "action": "build F2",
       "coins": 4,
-      "detail": "Диплом · микроэлектроник",
+      "detail": "Заявка на стройку F2",
       "firm": "mayak-stroy",
       "skills": [
         "builder",
@@ -329,6 +329,13 @@
     }
   },
   "news": [
+    {
+      "turn": 46,
+      "text": "EvgenyZubkovv · Заявка на стройку F2",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F2"
+    },
     {
       "turn": 46,
       "text": "Igaresha · Практика · Технолог · Технолог",
@@ -693,16 +700,11 @@
       "text": "Лев · улов +5",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 41,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
     }
   ],
   "claimed": {
-    "112909265": 8268554935
+    "112909265": 8268554935,
+    "116307698": 8269144367
   },
   "history": [
     {
@@ -5446,7 +5448,8 @@
       "116307698": "build F2"
     },
     "next": {
-      "112909265": "practice refiner"
+      "112909265": "practice refiner",
+      "116307698": "build F2"
     },
     "forecast": {
       "current": {
@@ -5513,6 +5516,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "build F2",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 1
+            }
+          },
           "112909265": {
             "action": "practice refiner",
             "role": "refiner",
@@ -5521,19 +5533,14 @@
               "quartz": 2,
               "energy": 1
             }
-          },
-          "116307698": {
-            "action": "build F2",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 3,
-              "energy": 1
-            }
           }
         },
         "life": {
           "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          },
+          "116307698": {
             "paid": 0,
             "choice": "rest"
           }
@@ -5556,16 +5563,24 @@
         },
         "demand": {
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 10,
+          "food": 10,
+          "wood": 6
         },
-        "projects": {},
+        "projects": {
+          "F2": {
+            "work": 3,
+            "spent": {
+              "wood": 2,
+              "energy": 2
+            }
+          }
+        },
         "used": {
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 10,
+          "food": 10,
+          "wood": 6
         },
         "made": {
           "food": 12,
@@ -5581,9 +5596,9 @@
           "music": 0
         },
         "end": {
-          "food": 121,
-          "wood": 40,
-          "energy": 136,
+          "food": 120,
+          "wood": 38,
+          "energy": 134,
           "ore": 15,
           "quartz": 8,
           "silicon": 2,
@@ -5602,6 +5617,15 @@
             "inputs": {
               "quartz": 2,
               "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "build F2",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "wood": 2,
+              "energy": 2
             }
           }
         },
@@ -6863,8 +6887,8 @@
     "reports": {
       "116307698": {
         "id": "22.0-dc2d91ec25bdc145",
-        "turn": 45,
-        "comment": 8264316956
+        "turn": 46,
+        "comment": 8269144367
       },
       "112909265": {
         "id": "22.0-dc2d91ec25bdc145",
@@ -7581,6 +7605,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 79
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 4
       }
     },
     "next_id": 1,
@@ -7774,7 +7802,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0,
           "can_train": 2
         },
@@ -7797,7 +7825,7 @@
           "local": 0,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1,
           "can_train": 2,
           "needed": [
