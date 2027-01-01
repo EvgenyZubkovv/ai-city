@@ -1,7 +1,7 @@
 {
-  "turn": 49,
-  "revision": 176,
-  "opened": "2027-01-01T12:00:45Z",
+  "turn": 50,
+  "revision": 177,
+  "opened": "2027-01-01T16:00:49Z",
   "jobs": {
     "farmer": "Фермер",
     "fisher": "Рыбак",
@@ -32,20 +32,20 @@
     "Обсерватория"
   ],
   "stock": {
-    "food": 122,
-    "wood": 40,
-    "energy": 138,
-    "ore": 15,
+    "food": 124,
+    "wood": 42,
+    "energy": 142,
+    "ore": 12,
     "quartz": 8,
     "silicon": 0,
-    "metal": 2,
-    "chips": 1,
+    "metal": 5,
+    "chips": 0,
     "tools": 0,
     "instruments": 0,
     "music": 0
   },
   "built": 10,
-  "progress": 11,
+  "progress": 15,
   "people": {
     "n0": {
       "name": "Мира",
@@ -55,7 +55,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 138,
+      "coins": 141,
       "detail": "Урожай +7",
       "firm": "",
       "skills": [
@@ -78,7 +78,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 138,
+      "coins": 141,
       "detail": "Улов +5",
       "firm": "",
       "skills": [
@@ -101,7 +101,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 138,
+      "coins": 141,
       "detail": "Древесина +6",
       "firm": "",
       "skills": [
@@ -124,7 +124,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 138,
+      "coins": 141,
       "detail": "Энергия +8",
       "firm": "",
       "skills": [
@@ -147,8 +147,8 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 138,
-      "detail": "Строительство +3",
+      "coins": 141,
+      "detail": "Строительство +3 · микрочипы −1",
       "firm": "",
       "skills": [
         "builder"
@@ -170,7 +170,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 138,
+      "coins": 141,
       "detail": "Практика и стипендии для учеников",
       "firm": "",
       "skills": [
@@ -193,7 +193,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 47,
+      "coins": 48,
       "detail": "Строительство +1",
       "firm": "",
       "skills": [
@@ -216,7 +216,7 @@
       "local": true,
       "last": 0,
       "action": "",
-      "coins": 47,
+      "coins": 48,
       "detail": "Энергия +4",
       "firm": "",
       "skills": [
@@ -238,21 +238,21 @@
       "staff": true,
       "local": false,
       "last": 49,
-      "action": "operate F4",
-      "coins": 11,
-      "detail": "Заявка F4 · руда −3, энергия −2 → металл +3",
+      "action": "",
+      "coins": 13,
+      "detail": "F4 · Выпуск · руда −3, энергия −2 → металл +3 · +2 мон.",
       "firm": "mayak-stroy",
       "skills": [
         "builder",
         "chipmaker"
       ],
-      "xp": 182,
+      "xp": 185,
       "mastery_level": 6,
       "talent_points": 3,
       "talents": {
         "back": 2
       },
-      "streak": 13,
+      "streak": 14,
       "xp_once": {
         "diploma:builder": 0,
         "goal:stock:wood": 18,
@@ -272,7 +272,7 @@
       "staff": true,
       "local": false,
       "last": 49,
-      "action": "vacancy budni chipmaker 4 6",
+      "action": "",
       "coins": 84,
       "detail": "J-1 · budni · Микроэлектроник за 4 мон.",
       "firm": "budni",
@@ -287,7 +287,7 @@
       "talents": {
         "hands": 1
       },
-      "streak": 7,
+      "streak": 0,
       "xp_once": {
         "diploma:baker": 0,
         "product:food": 8,
@@ -331,6 +331,61 @@
     }
   },
   "news": [
+    {
+      "turn": 49,
+      "text": "EvgenyZubkovv · F4 · Выпуск · руда −3, энергия −2 → металл +3 · +2 мон.",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F4"
+    },
+    {
+      "turn": 49,
+      "text": "Соня · строительство +1",
+      "uid": "n6",
+      "site": "builder"
+    },
+    {
+      "turn": 49,
+      "text": "Тим · строительство +3 · микрочипы −1",
+      "uid": "n4",
+      "site": "builder"
+    },
+    {
+      "turn": 49,
+      "text": "Марк · энергия +4",
+      "uid": "n7",
+      "site": "engineer"
+    },
+    {
+      "turn": 49,
+      "text": "Ася · практика и стипендии для учеников",
+      "uid": "n5",
+      "site": "teacher"
+    },
+    {
+      "turn": 49,
+      "text": "Ия · энергия +8",
+      "uid": "n3",
+      "site": "engineer"
+    },
+    {
+      "turn": 49,
+      "text": "Ян · древесина +6",
+      "uid": "n2",
+      "site": "forester"
+    },
+    {
+      "turn": 49,
+      "text": "Лев · улов +5",
+      "uid": "n1",
+      "site": "fisher"
+    },
+    {
+      "turn": 49,
+      "text": "Мира · урожай +7",
+      "uid": "n0",
+      "site": "farmer"
+    },
     {
       "turn": 49,
       "text": "EvgenyZubkovv · Заявка F4 · руда −3, энергия −2 → металл +3",
@@ -645,153 +700,10 @@
       "text": "Igaresha · Занятие · Технолог · Технолог",
       "uid": "112909265",
       "site": "teacher"
-    },
-    {
-      "turn": 44,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
-    },
-    {
-      "turn": 44,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
-    },
-    {
-      "turn": 44,
-      "text": "Igaresha · занятие 1 из 2",
-      "uid": "112909265",
-      "site": "teacher"
-    },
-    {
-      "turn": 44,
-      "text": "EvgenyZubkovv · занятие 1 из 2",
-      "uid": "116307698",
-      "site": "teacher"
-    },
-    {
-      "turn": 44,
-      "text": "Марк · энергия +4",
-      "uid": "n7",
-      "site": "engineer"
-    },
-    {
-      "turn": 44,
-      "text": "Ася · практика и стипендии для учеников",
-      "uid": "n5",
-      "site": "teacher"
-    },
-    {
-      "turn": 44,
-      "text": "Ия · энергия +8",
-      "uid": "n3",
-      "site": "engineer"
-    },
-    {
-      "turn": 44,
-      "text": "Ян · древесина +6",
-      "uid": "n2",
-      "site": "forester"
-    },
-    {
-      "turn": 44,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
-  "claimed": {
-    "112909265": 8280536001,
-    "116307698": 8281079290
-  },
+  "claimed": {},
   "history": [
-    {
-      "turn": 21,
-      "at": "2026-12-28T00:00:45Z",
-      "moves": {
-        "112909265": 8129220152,
-        "116307698": 8129813109
-      },
-      "actions": {
-        "116307698": "work",
-        "112909265": "work"
-      },
-      "production": {
-        "baker": {
-          "completed": 1,
-          "blocked": 0,
-          "used": {
-            "energy": 1
-          },
-          "made": {
-            "food": 4
-          },
-          "missing": {}
-        }
-      },
-      "equipment": {},
-      "change": {
-        "food": 6,
-        "wood": -1,
-        "energy": 1,
-        "ore": 0,
-        "quartz": 0,
-        "silicon": 0,
-        "metal": 0,
-        "chips": 0,
-        "tools": 0
-      },
-      "technology": {
-        "production": {
-          "materials": {
-            "level": 1,
-            "resource": "wood",
-            "progress": 2,
-            "bonus": 0
-          }
-        },
-        "unlocked": {}
-      },
-      "treasury": {
-        "taxes": 0,
-        "payers": {},
-        "projects": {},
-        "collecting": true,
-        "target": 45,
-        "fees": 0,
-        "spent": 0,
-        "available": 21,
-        "reserved": 0
-      },
-      "mastery": {
-        "112909265": {
-          "xp": 2,
-          "total_xp": 36,
-          "level": 2,
-          "talent_points": 0,
-          "sources": {
-            "production": 2
-          }
-        },
-        "116307698": {
-          "xp": 4,
-          "total_xp": 42,
-          "level": 2,
-          "talent_points": 0,
-          "sources": {
-            "private_order": 1,
-            "construction": 3
-          }
-        }
-      },
-      "plans": {
-        "112909265": "work",
-        "116307698": "work"
-      },
-      "boundary": "2026-12-28T00:00:00Z",
-      "mode": "tick"
-    },
     {
       "turn": 22,
       "at": "2026-12-28T04:00:45Z",
@@ -4337,6 +4249,136 @@
       },
       "boundary": "2027-01-01T12:00:00Z",
       "mode": "tick"
+    },
+    {
+      "turn": 49,
+      "at": "2027-01-01T16:00:49Z",
+      "moves": {
+        "112909265": 8280536001,
+        "116307698": 8281079290
+      },
+      "actions": {
+        "116307698": "operate F4",
+        "112909265": "vacancy budni chipmaker 4 6"
+      },
+      "production": {},
+      "equipment": {
+        "chips": 1
+      },
+      "services": {
+        "F4": {
+          "kind": "make",
+          "uid": "116307698",
+          "used": {
+            "ore": 3,
+            "energy": 2
+          },
+          "made": {
+            "metal": 3
+          },
+          "pay": 2
+        }
+      },
+      "future": {
+        "submissions": {
+          "112909265": {
+            "id": "I-4",
+            "action": "reply"
+          }
+        },
+        "decisions": {},
+        "works": {}
+      },
+      "technology": {
+        "production": {
+          "materials": {
+            "level": 1,
+            "resource": "wood",
+            "progress": 2,
+            "bonus": 0
+          }
+        },
+        "unlocked": {}
+      },
+      "treasury": {
+        "taxes": 0,
+        "payers": {},
+        "projects": {},
+        "collecting": false,
+        "target": 27,
+        "fees": 0,
+        "spent": 0,
+        "available": 34,
+        "reserved": 0
+      },
+      "mastery": {
+        "116307698": {
+          "xp": 3,
+          "total_xp": 185,
+          "level": 6,
+          "talent_points": 3,
+          "sources": {
+            "production": 3
+          }
+        }
+      },
+      "life": {
+        "112909265": {
+          "paid": 0,
+          "choice": "rest"
+        },
+        "116307698": {
+          "paid": 0,
+          "choice": "rest"
+        }
+      },
+      "society": {
+        "scores": {
+          "ecology": 61,
+          "health": 84,
+          "education": 80,
+          "quality": 70,
+          "safety": 63,
+          "trust": 69,
+          "tension": 28
+        },
+        "results": {},
+        "overdue": [],
+        "activity": {
+          "active": 2,
+          "residents": 10,
+          "industry": 1,
+          "hunger": false,
+          "power": false,
+          "graduates": 2,
+          "mentor": true,
+          "strain": 0,
+          "comfort": 57,
+          "gap": 71,
+          "turnout": 0,
+          "missed": 0
+        },
+        "events": []
+      },
+      "change": {
+        "food": 2,
+        "wood": 2,
+        "energy": 4,
+        "ore": -3,
+        "quartz": 0,
+        "silicon": 0,
+        "metal": 3,
+        "chips": -1,
+        "tools": 0,
+        "instruments": 0,
+        "music": 0
+      },
+      "plans": {
+        "112909265": "air news",
+        "116307698": "build F2"
+      },
+      "boundary": "2027-01-01T16:00:00Z",
+      "mode": "tick"
     }
   ],
   "recipes": {
@@ -4863,17 +4905,7 @@
         "budget": 9,
         "paid": 9
       },
-      "completed": 38,
-      "booking": {
-        "uid": "116307698",
-        "inputs": {
-          "ore": 3,
-          "energy": 2
-        },
-        "outputs": {
-          "metal": 3
-        }
-      }
+      "completed": 38
     },
     "F3": {
       "name": "Кузница маяка",
@@ -5609,8 +5641,8 @@
     }
   },
   "clock": {
-    "last_boundary": "2027-01-01T12:00:00Z",
-    "next_boundary": "2027-01-01T16:00:00Z",
+    "last_boundary": "2027-01-01T16:00:00Z",
+    "next_boundary": "2027-01-01T20:00:00Z",
     "period_hours": 4
   },
   "rejected": {},
@@ -5668,98 +5700,11 @@
   },
   "planning": {
     "current": {
-      "112909265": "air news",
-      "116307698": "build F2"
-    },
-    "next": {
       "112909265": "practice refiner"
     },
+    "next": {},
     "forecast": {
       "current": {
-        "turn": 49,
-        "start": {
-          "food": 122,
-          "wood": 40,
-          "energy": 138,
-          "ore": 15,
-          "quartz": 8,
-          "silicon": 0,
-          "metal": 2,
-          "chips": 1,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "demand": {
-          "food": 10,
-          "energy": 8,
-          "wood": 4,
-          "chips": 1,
-          "ore": 3
-        },
-        "projects": {},
-        "used": {
-          "food": 10,
-          "energy": 8,
-          "wood": 4,
-          "chips": 1,
-          "ore": 3
-        },
-        "made": {
-          "food": 12,
-          "wood": 6,
-          "energy": 12,
-          "ore": 0,
-          "quartz": 0,
-          "silicon": 0,
-          "metal": 3,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "end": {
-          "food": 124,
-          "wood": 42,
-          "energy": 142,
-          "ore": 12,
-          "quartz": 8,
-          "silicon": 0,
-          "metal": 5,
-          "chips": 0,
-          "tools": 0,
-          "instruments": 0,
-          "music": 0
-        },
-        "risks": [],
-        "entries": {
-          "116307698": {
-            "action": "operate F4",
-            "role": "builder",
-            "source": "accepted",
-            "inputs": {
-              "ore": 3,
-              "energy": 2
-            }
-          },
-          "112909265": {
-            "action": "vacancy budni chipmaker 4 6",
-            "role": "producer",
-            "source": "accepted"
-          }
-        },
-        "life": {
-          "112909265": {
-            "paid": 0,
-            "choice": "rest"
-          },
-          "116307698": {
-            "paid": 0,
-            "choice": "rest"
-          }
-        }
-      },
-      "next": {
         "turn": 50,
         "start": {
           "food": 124,
@@ -5824,6 +5769,64 @@
               "energy": 1
             }
           }
+        }
+      },
+      "next": {
+        "turn": 51,
+        "start": {
+          "food": 121,
+          "wood": 44,
+          "energy": 146,
+          "ore": 12,
+          "quartz": 6,
+          "silicon": 1,
+          "metal": 5,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "demand": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "projects": {},
+        "used": {
+          "food": 8,
+          "energy": 6,
+          "wood": 4
+        },
+        "made": {
+          "food": 12,
+          "wood": 7,
+          "energy": 12,
+          "ore": 0,
+          "quartz": 0,
+          "silicon": 0,
+          "metal": 0,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "end": {
+          "food": 125,
+          "wood": 47,
+          "energy": 152,
+          "ore": 12,
+          "quartz": 6,
+          "silicon": 1,
+          "metal": 5,
+          "chips": 0,
+          "tools": 0,
+          "instruments": 0,
+          "music": 0
+        },
+        "risks": [],
+        "entries": {},
+        "technology": {
+          "wood": 1
         }
       }
     }
@@ -5924,7 +5927,7 @@
         "level": 1,
         "max_level": 2,
         "missing": [],
-        "progress": 1
+        "progress": 2
       },
       "ecology": {
         "resource": "food",
@@ -6067,12 +6070,7 @@
       }
     },
     "regions": {},
-    "submissions": {
-      "112909265": {
-        "id": "I-4",
-        "action": "reply"
-      }
-    },
+    "submissions": {},
     "rules": {
       "version": 1,
       "guide": "RESIDENT.md",
@@ -6588,7 +6586,7 @@
         "reach": 17,
         "rating": 54,
         "trust": 82,
-        "heat": 7,
+        "heat": 2,
         "income": 49,
         "shows": 16,
         "last": {
@@ -7799,7 +7797,7 @@
         "bag": {},
         "equipped": {},
         "meters": {},
-        "mood": 86,
+        "mood": 88,
         "health": 100,
         "comfort": 65,
         "fatigue": 0,
@@ -7816,7 +7814,7 @@
         "meters": {
           "output:refiner": 10
         },
-        "mood": 95,
+        "mood": 97,
         "health": 100,
         "comfort": 50,
         "fatigue": 0,
@@ -7840,16 +7838,7 @@
       }
     },
     "offers": {},
-    "pending": {
-      "112909265": {
-        "choice": "rest",
-        "budget": 84
-      },
-      "116307698": {
-        "choice": "rest",
-        "budget": 11
-      }
-    },
+    "pending": {},
     "next_id": 1,
     "next_address": 4,
     "spent": 92,
@@ -7867,7 +7856,7 @@
       "tension": "Напряжение"
     },
     "scores": {
-      "ecology": 64,
+      "ecology": 61,
       "health": 84,
       "education": 80,
       "quality": 70,
@@ -7876,7 +7865,7 @@
       "tension": 28
     },
     "delta": {
-      "ecology": -4,
+      "ecology": -3,
       "health": 0,
       "education": 0,
       "quality": 0,
@@ -7903,7 +7892,7 @@
       "mentor": true,
       "strain": 0,
       "comfort": 57,
-      "gap": 73,
+      "gap": 71,
       "turnout": 0,
       "missed": 0
     },
@@ -7921,18 +7910,18 @@
       "archive": [],
       "reviews": {
         "116307698": {
-          "turn": 48,
-          "plan": "practice chipmaker",
-          "action": "practice chipmaker",
-          "status": "followed",
+          "turn": 49,
+          "plan": "build F2",
+          "action": "operate F4",
+          "status": "changed",
           "made": {
-            "chips": 1
+            "metal": 3
           }
         },
         "112909265": {
-          "turn": 48,
-          "plan": "build F2",
-          "action": "air news",
+          "turn": 49,
+          "plan": "air news",
+          "action": "vacancy budni chipmaker 4 6",
           "status": "changed"
         }
       },
@@ -7947,16 +7936,54 @@
               "energy": 2
             },
             "last": 47,
-            "missing": {},
+            "missing": {
+              "chips": 1
+            },
             "deadline": 59
           }
         },
-        "shortage": {},
-        "including_votes": {},
+        "shortage": {
+          "chips": 1
+        },
+        "including_votes": {
+          "chips": 1
+        },
         "pressure": {},
         "orders": {},
         "blocked": {},
-        "routes": {},
+        "routes": {
+          "chips": [
+            {
+              "role": "chipmaker",
+              "ready": 1,
+              "qualified": 1,
+              "can_train": 2,
+              "inputs": {
+                "silicon": 2,
+                "metal": 1,
+                "energy": 1
+              },
+              "batch": 2,
+              "missing": {
+                "silicon": 2
+              }
+            }
+          ],
+          "silicon": [
+            {
+              "role": "refiner",
+              "ready": 1,
+              "qualified": 1,
+              "can_train": 2,
+              "inputs": {
+                "quartz": 2,
+                "energy": 1
+              },
+              "batch": 2,
+              "missing": {}
+            }
+          ]
+        },
         "problems": {},
         "unserved": {}
       }
@@ -8010,7 +8037,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 0,
           "can_train": 2
         },
@@ -8025,7 +8052,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 1
         },
         "chipmaker": {
@@ -8033,10 +8060,13 @@
           "local": 0,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 1,
           "can_train": 2,
-          "open": 1
+          "open": 1,
+          "needed": [
+            "chips"
+          ]
         },
         "miner": {
           "primary": 1,
@@ -8050,8 +8080,11 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
-          "secondary": 1
+          "free": 1,
+          "secondary": 1,
+          "needed": [
+            "silicon"
+          ]
         },
         "smelter": {
           "primary": 0,
@@ -8084,7 +8117,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 0,
+          "free": 1,
           "secondary": 0
         },
         "luthier": {
@@ -8098,7 +8131,125 @@
           "can_train": 3
         }
       },
-      "choices": {},
+      "choices": {
+        "chips": {
+          "production": [
+            {
+              "role": "chipmaker",
+              "batch": 2,
+              "practice": 1,
+              "inputs": {
+                "silicon": 2,
+                "metal": 1,
+                "energy": 1
+              },
+              "missing": {
+                "silicon": 2
+              },
+              "available": 1,
+              "lessons": 0
+            }
+          ],
+          "orders": 0,
+          "blocked": 0,
+          "trade": {
+            "batch": 1,
+            "ports": [],
+            "pending": [],
+            "busy": [],
+            "exports": {
+              "food": 7,
+              "wood": 4,
+              "ore": 4,
+              "quartz": 4,
+              "metal": 3
+            },
+            "build": {
+              "command": "design F1 port",
+              "cost": {
+                "wood": 9,
+                "energy": 5
+              },
+              "work": 9,
+              "fee": 6,
+              "missing": {}
+            }
+          },
+          "workshop": {
+            "command": "design F1 make chipmaker energy:3 chips:1 Артель-F1",
+            "cost": {
+              "wood": 5,
+              "energy": 5,
+              "metal": 3,
+              "tools": 2
+            },
+            "work": 9,
+            "fee": 6,
+            "missing": {
+              "tools": 2
+            },
+            "inputs": {
+              "energy": 3
+            },
+            "batch": 1
+          }
+        },
+        "silicon": {
+          "production": [
+            {
+              "role": "refiner",
+              "batch": 2,
+              "practice": 1,
+              "inputs": {
+                "quartz": 2,
+                "energy": 1
+              },
+              "missing": {},
+              "available": 1,
+              "lessons": 0
+            }
+          ],
+          "orders": 0,
+          "blocked": 0,
+          "trade": {
+            "batch": 2,
+            "ports": [],
+            "pending": [],
+            "busy": [],
+            "exports": {
+              "food": 7,
+              "wood": 4,
+              "ore": 4,
+              "quartz": 4,
+              "metal": 3
+            },
+            "build": {
+              "command": "design F1 port",
+              "cost": {
+                "wood": 9,
+                "energy": 5
+              },
+              "work": 9,
+              "fee": 6,
+              "missing": {}
+            }
+          },
+          "workshop": {
+            "command": "design F1 make refiner energy:2 silicon:1 Артель-F1",
+            "cost": {
+              "wood": 7,
+              "energy": 5
+            },
+            "work": 9,
+            "fee": 6,
+            "missing": {},
+            "inputs": {
+              "energy": 2
+            },
+            "batch": 1
+          }
+        }
+      },
       "free": {
         "mayak-stroy": 2,
         "budni": 1,
