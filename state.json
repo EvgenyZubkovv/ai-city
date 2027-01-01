@@ -1,6 +1,6 @@
 {
   "turn": 51,
-  "revision": 181,
+  "revision": 182,
   "opened": "2027-01-01T20:00:51Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 50,
-      "action": "",
+      "last": 51,
+      "action": "work",
       "coins": 13,
-      "detail": "J-1 · договор с budni со следующей смены",
+      "detail": "Работа",
       "firm": "mayak-stroy",
       "skills": [
         "builder",
@@ -331,6 +331,13 @@
     }
   },
   "news": [
+    {
+      "turn": 51,
+      "text": "EvgenyZubkovv · Работа · Строитель",
+      "uid": "116307698",
+      "site": "firm-mayak-stroy",
+      "plot": "C4"
+    },
     {
       "turn": 51,
       "text": "Igaresha · Практика · Технолог · Технолог",
@@ -695,16 +702,11 @@
       "uid": "116307698",
       "site": "builder",
       "plot": "F2"
-    },
-    {
-      "turn": 46,
-      "text": "Igaresha · Практика · Технолог · Технолог",
-      "uid": "112909265",
-      "site": "camp-industry"
     }
   ],
   "claimed": {
-    "112909265": 8289714110
+    "112909265": 8289714110,
+    "116307698": 8289783991
   },
   "history": [
     {
@@ -5733,7 +5735,8 @@
       "112909265": "practice refiner"
     },
     "next": {
-      "112909265": "practice refiner"
+      "112909265": "practice refiner",
+      "116307698": "shift J-1"
     },
     "forecast": {
       "current": {
@@ -5753,16 +5756,16 @@
         },
         "demand": {
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "projects": {},
         "used": {
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "energy": 11,
+          "food": 10,
+          "wood": 7
         },
         "made": {
           "food": 12,
@@ -5778,9 +5781,9 @@
           "music": 0
         },
         "end": {
-          "food": 123,
-          "wood": 47,
-          "energy": 150,
+          "food": 122,
+          "wood": 44,
+          "energy": 147,
           "ore": 12,
           "quartz": 4,
           "silicon": 2,
@@ -5792,6 +5795,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "work",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 3,
+              "energy": 3
+            }
+          },
           "112909265": {
             "action": "practice refiner",
             "role": "refiner",
@@ -5809,15 +5821,19 @@
           "112909265": {
             "paid": 0,
             "choice": "rest"
+          },
+          "116307698": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
       "next": {
         "turn": 52,
         "start": {
-          "food": 123,
-          "wood": 47,
-          "energy": 150,
+          "food": 122,
+          "wood": 44,
+          "energy": 147,
           "ore": 12,
           "quartz": 4,
           "silicon": 2,
@@ -5828,16 +5844,20 @@
           "music": 0
         },
         "demand": {
+          "silicon": 2,
+          "metal": 1,
+          "energy": 9,
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
+          "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
+          "silicon": 2,
+          "metal": 1,
+          "energy": 9,
           "quartz": 2,
-          "energy": 8,
-          "food": 9,
+          "food": 10,
           "wood": 4
         },
         "made": {
@@ -5848,20 +5868,20 @@
           "quartz": 0,
           "silicon": 1,
           "metal": 0,
-          "chips": 0,
+          "chips": 2,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
         "end": {
-          "food": 126,
-          "wood": 49,
-          "energy": 154,
+          "food": 124,
+          "wood": 46,
+          "energy": 150,
           "ore": 12,
           "quartz": 2,
-          "silicon": 3,
-          "metal": 5,
-          "chips": 0,
+          "silicon": 1,
+          "metal": 4,
+          "chips": 2,
           "tools": 0,
           "instruments": 0,
           "music": 0
@@ -5874,6 +5894,16 @@
             "source": "plan",
             "inputs": {
               "quartz": 2,
+              "energy": 1
+            }
+          },
+          "116307698": {
+            "action": "shift J-1",
+            "role": "chipmaker",
+            "source": "plan",
+            "inputs": {
+              "silicon": 2,
+              "metal": 1,
               "energy": 1
             }
           }
@@ -7168,8 +7198,8 @@
     "reports": {
       "116307698": {
         "id": "23.0-053d9d4ec2c1d8e0",
-        "turn": 50,
-        "comment": 8285611505
+        "turn": 51,
+        "comment": 8289783991
       },
       "112909265": {
         "id": "23.0-053d9d4ec2c1d8e0",
@@ -7895,6 +7925,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 85
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 13
       }
     },
     "next_id": 1,
@@ -8121,7 +8155,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0,
           "can_train": 2
         },
@@ -8144,7 +8178,7 @@
           "local": 0,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1,
           "can_train": 2,
           "contracts": 1,
