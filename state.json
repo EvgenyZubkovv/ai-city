@@ -1,6 +1,6 @@
 {
   "turn": 48,
-  "revision": 170,
+  "revision": 171,
   "opened": "2027-01-01T08:00:44Z",
   "jobs": {
     "farmer": "Фермер",
@@ -270,10 +270,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 47,
-      "action": "",
+      "last": 48,
+      "action": "air news",
       "coins": 81,
-      "detail": "кварц −2, энергия −1, кремний +1",
+      "detail": "Заявка на эфир · Новости",
       "firm": "budni",
       "skills": [
         "baker",
@@ -330,6 +330,13 @@
     }
   },
   "news": [
+    {
+      "turn": 48,
+      "text": "Igaresha · Заявка на эфир · Новости · Продюсер",
+      "uid": "112909265",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 47,
       "text": "EvgenyZubkovv · F2 · Каркас +3",
@@ -691,15 +698,11 @@
       "text": "Лев · улов +5",
       "uid": "n1",
       "site": "fisher"
-    },
-    {
-      "turn": 43,
-      "text": "Мира · урожай +7",
-      "uid": "n0",
-      "site": "farmer"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8276553717
+  },
   "history": [
     {
       "turn": 20,
@@ -5556,7 +5559,9 @@
       "112909265": "build F2",
       "116307698": "practice chipmaker"
     },
-    "next": {},
+    "next": {
+      "112909265": "air news"
+    },
     "forecast": {
       "current": {
         "turn": 48,
@@ -5575,18 +5580,12 @@
         },
         "demand": {
           "silicon": 2,
-          "metal": 3,
-          "energy": 10,
+          "metal": 1,
+          "energy": 8,
           "food": 10,
-          "wood": 4,
-          "chips": 1
+          "wood": 4
         },
-        "projects": {
-          "F2": {
-            "work": 0,
-            "spent": {}
-          }
-        },
+        "projects": {},
         "used": {
           "silicon": 2,
           "metal": 1,
@@ -5620,23 +5619,13 @@
           "instruments": 0,
           "music": 0
         },
-        "risks": [
-          "chips"
-        ],
+        "risks": [],
         "entries": {
           "112909265": {
-            "action": "build F2",
+            "action": "air news",
             "role": "producer",
-            "source": "plan",
-            "inputs": {
-              "metal": 2,
-              "chips": 1,
-              "energy": 2
-            },
-            "blocked": true,
-            "missing": {
-              "chips": 1
-            }
+            "source": "accepted",
+            "inputs": {}
           },
           "116307698": {
             "action": "practice chipmaker",
@@ -5647,6 +5636,12 @@
               "metal": 1,
               "energy": 1
             }
+          }
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
@@ -5666,15 +5661,15 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 5,
+          "food": 9,
+          "energy": 6,
           "wood": 4,
           "chips": 1
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 5,
+          "food": 9,
+          "energy": 6,
           "wood": 4,
           "chips": 1
         },
@@ -5692,9 +5687,9 @@
           "music": 0
         },
         "end": {
-          "food": 126,
+          "food": 125,
           "wood": 42,
-          "energy": 145,
+          "energy": 144,
           "ore": 15,
           "quartz": 8,
           "silicon": 0,
@@ -5705,7 +5700,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "air news",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {}
+          }
+        }
       }
     }
   },
@@ -6925,7 +6927,13 @@
     },
     "ads": {},
     "invitations": {},
-    "bookings": {},
+    "bookings": {
+      "budni": {
+        "uid": "112909265",
+        "kind": "news",
+        "args": []
+      }
+    },
     "approval": {}
   },
   "rules": {
@@ -6941,8 +6949,8 @@
       },
       "112909265": {
         "id": "22.0-dc2d91ec25bdc145",
-        "turn": 47,
-        "comment": 8272616782
+        "turn": 48,
+        "comment": 8276553717
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -7649,7 +7657,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 81
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 92,
@@ -7838,7 +7851,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "chipmaker": {
@@ -7865,7 +7878,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "smelter": {
@@ -7899,7 +7912,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0
         },
         "luthier": {
