@@ -1,6 +1,6 @@
 {
   "turn": 47,
-  "revision": 168,
+  "revision": 169,
   "opened": "2027-01-01T04:00:45Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 46,
-      "action": "",
+      "last": 47,
+      "action": "build F2",
       "coins": 7,
-      "detail": "F2 · Фундамент +3",
+      "detail": "Заявка на стройку F2",
       "firm": "mayak-stroy",
       "skills": [
         "builder",
@@ -330,6 +330,13 @@
     }
   },
   "news": [
+    {
+      "turn": 47,
+      "text": "EvgenyZubkovv · Заявка на стройку F2",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F2"
+    },
     {
       "turn": 47,
       "text": "Igaresha · Практика · Технолог · Технолог",
@@ -693,16 +700,11 @@
       "text": "Ян · древесина +6",
       "uid": "n2",
       "site": "forester"
-    },
-    {
-      "turn": 42,
-      "text": "Лев · улов +5",
-      "uid": "n1",
-      "site": "fisher"
     }
   ],
   "claimed": {
-    "112909265": 8272616782
+    "112909265": 8272616782,
+    "116307698": 8273066188
   },
   "history": [
     {
@@ -5502,7 +5504,8 @@
       "116307698": "build F2"
     },
     "next": {
-      "112909265": "build F2"
+      "112909265": "build F2",
+      "116307698": "practice chipmaker"
     },
     "forecast": {
       "current": {
@@ -5569,6 +5572,15 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "build F2",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {
+              "wood": 2,
+              "energy": 2
+            }
+          },
           "112909265": {
             "action": "practice refiner",
             "role": "refiner",
@@ -5577,15 +5589,6 @@
               "quartz": 2,
               "energy": 1
             }
-          },
-          "116307698": {
-            "action": "build F2",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {
-              "wood": 2,
-              "energy": 2
-            }
           }
         },
         "technology": {
@@ -5593,6 +5596,10 @@
         },
         "life": {
           "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          },
+          "116307698": {
             "paid": 0,
             "choice": "rest"
           }
@@ -5614,10 +5621,11 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 9,
+          "silicon": 2,
+          "metal": 3,
+          "energy": 10,
+          "food": 10,
           "wood": 4,
-          "metal": 2,
           "chips": 1
         },
         "projects": {
@@ -5627,8 +5635,10 @@
           }
         },
         "used": {
-          "food": 9,
-          "energy": 7,
+          "silicon": 2,
+          "metal": 1,
+          "energy": 8,
+          "food": 10,
           "wood": 4
         },
         "made": {
@@ -5639,20 +5649,20 @@
           "quartz": 0,
           "silicon": 0,
           "metal": 0,
-          "chips": 0,
+          "chips": 1,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
         "end": {
-          "food": 123,
+          "food": 122,
           "wood": 40,
-          "energy": 139,
+          "energy": 138,
           "ore": 15,
           "quartz": 8,
-          "silicon": 2,
-          "metal": 3,
-          "chips": 0,
+          "silicon": 0,
+          "metal": 2,
+          "chips": 1,
           "tools": 0,
           "instruments": 0,
           "music": 0
@@ -5673,6 +5683,16 @@
             "blocked": true,
             "missing": {
               "chips": 1
+            }
+          },
+          "116307698": {
+            "action": "practice chipmaker",
+            "role": "chipmaker",
+            "source": "plan",
+            "inputs": {
+              "silicon": 2,
+              "metal": 1,
+              "energy": 1
             }
           }
         }
@@ -6906,8 +6926,8 @@
     "reports": {
       "116307698": {
         "id": "22.0-dc2d91ec25bdc145",
-        "turn": 46,
-        "comment": 8269144367
+        "turn": 47,
+        "comment": 8273066188
       },
       "112909265": {
         "id": "22.0-dc2d91ec25bdc145",
@@ -7626,6 +7646,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 80
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 7
       }
     },
     "next_id": 1,
@@ -7823,7 +7847,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0,
           "can_train": 2
         },
@@ -7846,7 +7870,7 @@
           "local": 0,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1,
           "can_train": 2,
           "needed": [
