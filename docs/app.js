@@ -349,7 +349,7 @@ function list() {
 }
 function firmDetails(id) {
   const b = s.firms[id];
-  return `<p>Владелец · ${escapeText(nameOf(s.people[b.owner]))}<br>Профессия · ${escapeText(s.jobs[b.role])}<br>Вакансии · ${hiring(id)}/${b.size}<br>Оборот · ${b.revenue} монет<br>Выплаты владельцу · ${b.dividends}</p>${CityLabor.firm(id)}${mediaFirm(id)}${productionLink(b.role)}${workers(id).map(row).join("")}`;
+  return `<p>Владелец · ${escapeText(nameOf(s.people[b.owner]))}<br>Профессия · ${escapeText(s.jobs[b.role])}<br>Вакансии · ${hiring(id)}/${b.size}<br>Оборот · ${b.revenue} монет<br>Выплаты владельцу · ${b.dividends}</p>${CityContracts.profile(b.owner, id)}${CityLabor.firm(id)}${mediaFirm(id)}${productionLink(b.role)}${workers(id).map(row).join("")}`;
 }
 function siteDetails(id) {
   const people = Object.entries(s.people).filter(([, p]) => target(p) === id);
@@ -380,7 +380,7 @@ function detail(type, id) {
   let html = "";
   highlightPlot(type === "plot" ? id : null);
   if (type === "id" && p) {
-    html = residentProfile(id, p) + CityLabor.profile(id) + CityLife.link(id);
+    html = residentProfile(id, p) + CityContracts.profile(id) + CityLabor.profile(id) + CityLife.link(id);
   } else if (type === "site") {
     html = campDetails(id);
   } else if (type === "firm" && s.firms?.[id]) {

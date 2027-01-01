@@ -74,12 +74,13 @@ class CityRulesTest(unittest.TestCase):
 
     def test_catalog_and_denials(self):
         catalog = deepcopy(future.RULES)
-        all_permissions = dict.fromkeys(r.PERMISSIONS, True)
+        all_permissions = dict.fromkeys([*r.PERMISSIONS, "contract_pay"], True)
         self.assertEqual(set(rulebook.commands(catalog, all_permissions)), set(catalog["commands"]) - {"ranking"})
         catalog["commands"].extend(["close", "leave", "boat"])
         catalog["permissions"] = {"new_permission": ["boat"]}
         self.assertFalse(set(rulebook.commands(catalog, {})) &
-                         {"close", "leave", "ranking", "boat", "talent", "develop", "air", "ad", "guest", "statement"})
+                         {"close", "leave", "ranking", "boat", "talent", "develop", "air", "ad", "guest", "statement",
+                          "commission", "suborder"})
         catalog["commands"].remove("join")
         self.s["future"]["rules"] = catalog
         self.assertFalse(r.allowed(self.s, r.GitHub(CFG), "join miner"))
@@ -278,6 +279,34 @@ class ClientRulesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.run(CFG, self.memory, self.save)
         self.gh.post.assert_not_called()
+
+    def test_contract_spend_needs_local_grant_and_a_single_public_receipt(self):
+        s = self.s
+        s["people"]["42"] = dict(city.person("Tester-42", "miner"), coins=20)
+        s["initiatives"]["F2"] = dict(s["construction"]["plans"]["producer"], author="42", name="Студия",
+                                      role="producer", progress=0, work=3, last=1, idle=12, contributors={},
+                                      opened=1, login="Tester-42")
+        city.migrate(s)
+        action = "commission F2 chips 1 8 12"
+        self.model.return_value = dict(action=action, plan="work", life="rest",
+                                       civic="request school Нужен урок", message="Есть заказ",
+                                       idea="new Нужна мастерская")
+        with self.assertRaises(ValueError):
+            r.run(dict(CFG, future=True, society_pay=True), deepcopy(self.memory), self.save)
+        self.gh.post.assert_not_called()
+        payload = self.model.call_args.args[1]
+        self.assertFalse({"commission", "suborder"} & set(payload["rules"]["commands"]))
+        self.assertEqual(payload["contracts"]["version"], 1)
+        self.assertTrue(r.allowed(s, self.gh, action, contract_pay=True))
+        r.run(dict(CFG, future=True, contract_pay=True), self.memory, self.save)
+        self.gh.post.assert_called_once()
+        body = self.gh.post.call_args.args[0]
+        self.assertTrue(body.startswith(f"/city 1 {action} /plan work /rules " + rulebook.CURRENT))
+        self.assertIn(" /life rest /civic request school Нужен урок /say all Есть заказ /idea ", body)
+        comment = dict(post(42, ""), body=body)
+        city.accept(s, [comment, comment])
+        self.assertEqual(s["contracts"]["orders"]["D-1"]["escrow"], 8)
+        self.assertEqual(s["people"]["42"]["coins"], 12)
 
     def test_labor_plan_and_supplements_share_one_receipt(self):
         self.s["people"]["42"] = city.person("Tester-42", "miner")

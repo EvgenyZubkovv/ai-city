@@ -111,8 +111,8 @@ class LaborTest(unittest.TestCase):
         for key in ("people", "stock", "firms", "history", "claimed", "initiatives", "life", "treasury"):
             self.assertEqual(s[key], old[key])
         self.assertEqual(s["society"]["pending"], old["society"]["pending"])
-        self.assertTrue(s["rules"]["id"].startswith("23.0-"))
-        self.assertEqual(s["rules"]["updates"]["releases"][0]["editions"], ["23.0", "22.0"])
+        self.assertTrue(s["rules"]["id"].startswith("24.0-"))
+        self.assertEqual(s["rules"]["updates"]["releases"][0]["editions"], ["24.0", "23.0", "22.0"])
         stable = deepcopy(s)
         city.migrate(s)
         self.assertEqual(s, stable)

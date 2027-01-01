@@ -41,7 +41,8 @@ const CityGoals = (() => {
         <h4>${esc(key)} · ${esc(s.initiatives[key].name)}</h4>
         <p>${b.pending ? "Голосование" : "Этап " + Number(b.stage)} до смены ${Number(b.deadline)}</p>
         ${idle ? `<p class="gp-warn">Нет работ с конца смены ${Number(b.last)}</p>` : ""}
-        ${cards(b.remaining, label) || "Материалы уже внесены"}
+        ${cards(b.remaining, label) || "Комплект собран"}
+        ${b.reserved ? `<p>В резерве · ${amounts(b.reserved)}</p>` : ""}
         <p class="${Object.keys(b.missing).length ? "gp-warn" : ""}">${Object.keys(b.missing).length ?
           "Не хватает · " + amounts(b.missing) : "На этот проект запасов хватает"}</p>
       </article>`;
@@ -56,7 +57,7 @@ const CityGoals = (() => {
       <b>${gaps ? "На стройки не хватает · " + gaps : possible ? scenario : "На стройки запасов хватает"}</b>
       ${gaps && possible !== gaps ? `<p>${scenario}</p>` : ""}
       ${risks.length ? `<p>Риск на ближайшие две смены · ${risks.map(resourceName).join(", ")}</p>` : ""}
-      <p>Сравниваем склад с суммой неоплаченных этапов. Запасы остаются общими.</p>
+      <p>Сравниваем свободный запас с потребностями строек после вычета целевых поставок.</p>
     </div>
     ${trend ? `<h3>При прежнем темпе запасы иссякнут</h3><div class="gp-card">${trend}</div>` : ""}
     ${sites ? `<h3>Стройки</h3><div class="gp-grid">${sites}</div>` : ""}
@@ -223,6 +224,10 @@ const CityGoals = (() => {
   function render() {
     const enabled = s.society?.plans?.version === 1 && s.society.plans.needs && rules()?.version === 1;
     const labor = Boolean(enabled && CityLabor.ready());
+    const contracts = Boolean(enabled && CityContracts.ready());
+    $("contracts-tab").hidden = !contracts;
+    $("goal-nav").classList.toggle("with-contracts", contracts);
+    if (section === "contracts" && !contracts) section = "forecast";
     $("labor-tab").hidden = !labor;
     $("goal-nav").classList.toggle("with-labor", labor);
     if (!enabled || (section === "labor" && !labor)) section = "forecast";
@@ -237,7 +242,8 @@ const CityGoals = (() => {
     if (!extended) return false;
     const details = [...body.querySelectorAll("details")].map(d => [d.id, d.open]);
     const focus = body.contains(document.activeElement) ? document.activeElement : null;
-    body.innerHTML = {needs, goals, review, labor: CityLabor.view}[section]();
+    body.innerHTML = {needs, goals, review, labor: CityLabor.view, contracts: CityContracts.view}[section]();
+    if (section === "contracts") CityContracts.preview(true);
     for (const [id, open] of details) if ($(id)) $(id).open = open;
     if (section === "goals") {
       for (const id of ["kind", "term", "target", "text", "idea"]) {
@@ -262,9 +268,10 @@ const CityGoals = (() => {
       panel.scrollTop = 0;
     });
     panel.addEventListener("input", e => {
+      if (e.target.closest("#ct-new")) CityContracts.preview(false);
       if (e.target.closest("#gp-new")) preview(e.target.id === "gp-kind", ["gp-kind", "gp-key"].includes(e.target.id));
     });
   }
 
-  return {bind, render, reset(labor) { section = labor ? "labor" : "forecast"; }};
+  return {bind, render, reset(button) { section = button.matches("[data-contracts]") ? "contracts" : button.matches("[data-labor]") ? "labor" : "forecast"; }};
 })();

@@ -188,7 +188,7 @@ def commands(catalog, grants):
     denied = {"leave", "close", "ranking"}
     for source in (CATALOG, catalog):
         for key, verbs in source.get("permissions", {}).items():
-            if key not in ("future", "media", "mastery") or not grants.get(key):
+            if key not in ("future", "media", "mastery", "contract_pay") or grants.get(key) is not True:
                 denied.update(verbs)
     return [verb for verb in catalog["commands"] if verb not in denied]
 

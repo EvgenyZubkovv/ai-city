@@ -23,7 +23,7 @@ function balances(view) {
       <td><b>${view.end[key]}</b></td></tr>`;
   }).join("");
   return `<table class="balances" aria-label="Прогноз склада">
-    <thead><tr><th>Ресурс</th><th>Старт</th><th>Нужно</th><th>Выпуск</th><th>Расход</th><th>Итог</th></tr></thead>
+    <thead><tr><th>Ресурс</th><th>Старт</th><th>Нужно</th><th>Приход</th><th>Расход</th><th>Итог</th></tr></thead>
     <tbody>${rows}</tbody></table>`;
 }
 
@@ -38,6 +38,7 @@ function planEntry(uid, row) {
   if (verb === "warm") action = "Обогрев домов";
   if (verb === "train" || verb === "practice") action = (verb === "train" ? "Доп. обучение" : "Практика") + " · " + escapeText(s.jobs[arg]);
   if (verb === "shift") action = `Договор ${escapeText(arg)} · ${role}`;
+  if (verb === "deliver") action = `Целевая поставка ${escapeText(arg)}`;
   if (verb === "build") action = `Строительство · ${site}`;
   if (verb === "research") action = `Исследование · ${escapeText(arg.toUpperCase())}`;
   if (verb === "develop") action = "Освоение территории · " + escapeText(arg);
@@ -70,6 +71,8 @@ function planSummary(view) {
       "<p>Агенты пока не объявили действий. Прогноз учитывает только местных жителей.</p>"}
     ${missed ? "<p>Причины недоступности указаны в строках. Одно здание принимает одну заявку за смену.</p>" : ""}
     ${projects ? "<h3>Совместные стройки</h3>" + projects : ""}
+    ${view.stores ? Object.entries(view.stores).map(([id, items]) =>
+      `<p>В резерве для ${escapeText(id)} · ${batch(items)}</p>`).join("") : ""}
     ${view.science ? `<button class="plan-team" data-science><b>Наука · остаток знаний ${view.science.knowledge} →</b>
       <span>Выпуск +${view.science.gained}${Object.entries(view.science.progress)
         .map(([code, n]) => ` · ${escapeText(code)} +${n}`).join("")}</span></button>` : ""}
@@ -153,7 +156,8 @@ function bindPlans() {
     else if (e.target.closest("[data-plans]")) {
       if ($("industry").open) $("industry").close();
       const f = s.planning.forecast;
-      CityGoals.reset(e.target.closest("[data-labor]"));
+      if ($("market-dialog").open) $("market-dialog").close();
+      CityGoals.reset(e.target.closest("[data-plans]"));
       planTurn = f.current.risks.length && !f.next.risks.length ? s.turn : s.turn + 1;
       panel.showModal();
     } else return;

@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import life
 import labor
+import contracts
 import joint_plans
 import city_needs
 import society
@@ -172,10 +173,12 @@ def resolve(s, now, *, projection=None):
     clearers = [(uid, p) for uid, p in active if p["action"] == climate.COMMAND]
 
     def on_duty(p):
+        if p["action"].startswith("deliver "):
+            return "plot" not in contracts.assignment(s, p)["booking"]
         if p["action"].startswith("produce "):
             return False
         return p["action"] not in ("close", climate.COMMAND, climate.WARM) and not p["action"].startswith(
-            PROJECT_ACTIONS + labor.ADMIN + ("talent ", "air ", "ad ", "guest ", "statement "))
+            PROJECT_ACTIONS + labor.ADMIN + contracts.ADMIN + ("talent ", "air ", "ad ", "guest ", "statement "))
 
     working = [(uid, p) for uid, p in active if on_duty(p)]
     mentoring = any(p["role"] == "teacher" and p["level"] == 2 for _, p in working)
@@ -240,6 +243,8 @@ def resolve(s, now, *, projection=None):
                 r[key] += amount
                 evidence[uid] = dict(made={key: amount})
                 record_delivery(s, p, {key: amount})
+                if item := contracts.assignment(s, p):
+                    contracts.divert(s, item, {key: amount})
                 if amount:
                     gathered.add(key)
                 text = f"{title} +{amount}"
@@ -255,28 +260,31 @@ def resolve(s, now, *, projection=None):
     available = r.copy()
     production = {}
     for uid, p in makers:
-        outputs = flows(s["recipes"][p["role"]])[1]
+        inputs, outputs = flows(s["recipes"][p["role"]])
+        item = contracts.assignment(s, p)
+        cost, credit = contracts.split(s, item["id"], inputs) if item else (inputs, {})
         first = next(iter(outputs))
         units = outputs[first] if p["staff"] else max(1, outputs[first] // 2)
         effect = "ore" if first == "ore" else "output"
         extra = life.bonus(s, uid, effect, units, apply=False)
         before = {k: r[k] for k in outputs}
-        success, text = make(s, p, available, production, mastery.output_bonus(p) + extra)
+        success, text = make(s, p, available, production, mastery.output_bonus(p) + extra, credit=credit)
         evidence[uid] = dict(made={k: r[k] - before[k] for k in outputs}) if success else dict(blocked=text)
         if success:
+            if item:
+                contracts.use(s, item["id"], credit)
+                contracts.divert(s, item, evidence[uid]["made"], production[p["role"]])
             life.bonus(s, uid, effect, units)
             mastery.bonus(p, "hands", apply=True)
             pay(s, p, uid)
-            inputs, outputs = flows(s["recipes"][p["role"]])
             mastery.note_production(s, uid, 1 + len(inputs), list(outputs))
         p["detail"] = text
         worked[uid] = success
         if projection:
-            inputs = flows(s["recipes"][p["role"]])[0]
             if success:
-                projection.charge(uid, inputs, {})
+                projection.charge(uid, cost, {})
             else:
-                projection.batch(uid, inputs, available)
+                projection.batch(uid, cost, available)
         log(s, f'{p["name"]} · {text}', uid, location(s, p["role"], uid))
     required = len(active)
     heating_extra = climate.heating_need(required, weather_now)
@@ -476,6 +484,9 @@ def resolve(s, now, *, projection=None):
     purchases = life.settle(s, start, production, services, hungry, projection)
     if purchases:
         event["life"] = purchases
+    shipments = contracts.resolve(s, services, log)
+    if shipments:
+        event["contracts"] = shipments
     society.settle(s, event, hungry, mentoring, log, evidence)
     # Include the final household and shop flows after public grants and completed work.
     event["change"] = {k: r[k] - start[k] for k in r}
@@ -656,6 +667,7 @@ def board(s):
     lines += governance.board(s)
     lines += laws.board(s)
     lines += market.board(s)
+    lines += contracts.board(s)
     lines += treasury.board(s)
     lines += ["", "## Участки", "", f'Стройка · {current["plot"]} · {current["name"]}',
               f'Свободно для предприятий · {available}', "", "## Частные предприятия", ""]

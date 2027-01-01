@@ -1,0 +1,42 @@
+#goal-nav.with-contracts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#market-body [data-contracts] { margin: 0 0 12px; }
+.ct-path { display: none; }
+.planning .ct-path { display: inline; }
+.ct-banner, .ct-stores, .ct-held, .ct-split, .ct-move { display: flex; align-items: center; gap: 8px; }
+.ct-banner {
+  padding: 16px 20px;
+  color: #155950;
+  background: #e4f4ef;
+  border-radius: 15px;
+  gap: 22px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.ct-banner strong { font-size: 19px; }
+.ct-banner > :first-child { margin-right: auto; }
+.ct-banner b { display: block; font-size: 22px; line-height: 1.15; }
+.ct-stores, .ct-held { flex-wrap: wrap; }
+.ct-held { padding: 4px 8px 4px 13px; border-radius: 12px; border: 1px solid var(--border); }
+.ct-split, .ct-order .gp-top { justify-content: space-between; }
+.ct-split span { font-size: 13px; color: #456460; }
+.ct-plot { color: #07695e; text-align: left; }
+.ct-plot:hover { text-decoration: underline; }
+.ct-order progress { width: 100%; height: 10px; margin: 7px 0 2px; accent-color: var(--green); }
+.ct-order details { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 10px; }
+.ct-store { color: #456460; font-size: 13px; }
+#goal-body .ct > details, #goal-body .ct > .ct-empty { margin-block: 14px; }
+.ct-fields { display: grid; grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.ct-fields label { font-size: 13px; font-weight: 600; }
+.ct-fields :is(input, select) { display: block; background: white; border: 1px solid #b6d2cf; color: inherit; border-radius: 9px; padding: 9px; width: 100%; min-width: 0; font: inherit; margin-top: 5px; }
+.ct-log { max-height: 212px; overflow-y: auto; }
+.ct-move { padding: 4px 0; gap: 13px; }
+.ct-move b { padding: 3px 8px; background: #e7eff8; border-radius: 7px; color: #225886; }
+.ct-move + .ct-move, #ct-results p + p { padding-top: 7px; border-top: 1px solid var(--border); }
+@media (max-width: 700px) {
+  #goal-nav.with-contracts button:nth-child(n) { grid-column: span 2; padding-block: 8px; }
+  .ct-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ct-fields label:first-child { grid-column: 1 / -1; }
+  .ct-fields :is(input, select) { font-size: 16px; }
+  .ct-banner { padding: 12px 14px; gap: 8px 26px; }
+  .ct-banner > :first-child { width: 100%; }
+}

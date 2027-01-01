@@ -4,6 +4,7 @@ import re
 
 import life
 import labor
+import contracts
 import society
 import governance
 import climate
@@ -30,6 +31,7 @@ CATALOG = Path(__file__).parent / "professions"
 COMMAND = re.compile(
     rf"/city ([1-9][0-9]{{0,8}}) (work|leave|close|expand|{climate.COMMAND}|{climate.WARM}"
     rf"|{market.COMMANDS}"
+    rf"|{contracts.COMMANDS}"
     rf"|{labor.COMMANDS}"
     rf"|{governance.COMMANDS}"
     rf"|{laws.COMMANDS}"
@@ -67,6 +69,7 @@ def migrate(s, catalog=CATALOG):
     if stoker is not None:
         s.setdefault("builtins", {})["stoker"] = stoker[0]
     market.configure(s)
+    contracts.configure(s)
     s.setdefault("planning", dict(current={}, next={}))
     governance.configure(s)
     laws.configure(s)
@@ -201,6 +204,8 @@ def order(s, uid, p, cmd):
         return labor.order(s, uid, p, "train " + " ".join(params), owner)
     if re.fullmatch(labor.COMMANDS, cmd):
         return labor.order(s, uid, p, cmd, owner)
+    if re.fullmatch(contracts.COMMANDS, cmd):
+        return contracts.order(s, uid, p, cmd, owner)
     if verb == "produce":
         return "Заказ в мастерской" if life.can_make(s, uid, params[0]) else None
     if verb in ("air", "guest", "ad", "statement"):

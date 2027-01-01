@@ -3,6 +3,7 @@ from copy import deepcopy
 import re
 
 import life
+import contracts
 import facilities
 import treasury
 import land
@@ -162,7 +163,8 @@ def resolve(s, crews, hungry, production, log, *, projection=None, snow_slow=Fal
         work = project["work"]
         index, partial = divmod(project["progress"], work)
         stage = project["stages"][index]
-        cost = {} if partial else stage["cost"]
+        bill = {} if partial else stage["cost"]
+        cost, credit = contracts.split(s, code, bill)
         missing = {k: n - available[k] for k, n in cost.items() if available[k] < n}
         if projection:
             # A crew shares a single kit even when the entire stage is blocked.
@@ -180,8 +182,11 @@ def resolve(s, crews, hungry, production, log, *, projection=None, snow_slow=Fal
             for k, n in cost.items():
                 stock[k] -= n
                 available[k] -= n
-            if cost:
-                report[code]["spent"] = cost.copy()
+            if credit:
+                contracts.use(s, code, credit)
+                report[code]["reserved"] = credit
+            if bill:
+                report[code]["spent"] = bill.copy()
             base_points = min(contribution(p, snow_slow), work - partial)
             room = work - partial - base_points
             bonus = min(mastery.bonus(p, "back", apply=True), room) if room else 0

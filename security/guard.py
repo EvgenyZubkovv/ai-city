@@ -40,6 +40,35 @@ def natural(*numbers):
     require(all(type(n) is int and n >= 0 for n in numbers), "Expected nonnegative integers")
 
 
+def contracts(s):
+    data = s.get("contracts")
+    if data is None:  # Prior to rules 23.0.
+        return
+    orders = data["orders"]
+    require(data["version"] == 1 and len(orders) <= 48 and len(data["archive"]) <= 48,
+            "Invalid contract register")
+    for code, row in orders.items():
+        natural(row["quantity"], row["price"], row["remaining"], row["escrow"], row["closes"])
+        require(code == row["id"] and 0 < row["remaining"] <= row["quantity"] <= 12
+                and 0 < row["price"] <= 9 and row["escrow"] == row["remaining"] * row["price"]
+                and row["buyer"] != row.get("supplier") and row["closes"] >= s["turn"]
+                and row["resource"] in s["resources"] and row["resource"] not in ("food", "energy")
+                and row["site"] in s["initiatives"] and (row["dest"] == row["site"] or row["dest"] in orders),
+                "Invalid contract escrow or destination")
+        if "booking" in row:
+            owner = row["supplier"]
+            require(owner in s["claimed"] and s["people"][owner]["action"] == "deliver " + code,
+                    "Unconfirmed delivery")
+    for dest, goods in data["stores"].items():
+        natural(*goods.values())
+        require((dest in orders or dest in s["initiatives"]) and goods and min(goods.values()) > 0
+                and goods.keys() <= s["resources"].keys() - {"food", "energy"}, "Invalid private stock")
+    for row in data["archive"]:
+        natural(row["paid"], row["refund"], row.get("forfeit", 0), row["quantity"], row["price"])
+        require(row["paid"] + row["refund"] + row.get("forfeit", 0) == row["quantity"] * row["price"],
+                "Contract payments do not reconcile")
+
+
 def validate(s):
     natural(s["turn"], s["revision"], s["progress"], s["built"], *s["stock"].values())
     turn = s["turn"]
@@ -67,6 +96,7 @@ def validate(s):
     for pending in (s["life"]["pending"], s.get("society", {}).get("pending", {})):
         require(pending.keys() <= s["claimed"].keys(), "Orphan pending action")
     t, laws, orders = s["treasury"], s["laws"], s["market"]["orders"]
+    contracts(s)
     for row in orders.values():
         natural(row["remaining"], row["price"], row["quantity"], row["opens"], row["closes"])
         require(0 < row["remaining"] <= row["quantity"] and row["price"]

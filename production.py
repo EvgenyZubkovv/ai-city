@@ -129,16 +129,17 @@ def unallocated(stock, production):
     available = stock.copy()
     for stats in production.values():
         for key, n in stats["made"].items():
-            available[key] = max(0, available[key] - n)
+            available[key] = max(0, available[key] - (n - stats.get("reserved", {}).get(key, 0)))
     return available
 
 
-def make(s, worker, available, report, bonus=0):
+def make(s, worker, available, report, bonus=0, *, credit=None):
     """Reserve every input before charging. Goods go to stock, never to available."""
     role = worker["role"]
     inputs, outputs = flows(s["recipes"][role])
     stats = report.setdefault(role, dict(completed=0, blocked=0, used={}, made={}, missing={}))
-    missing = {k: n - available[k] for k, n in inputs.items() if available[k] < n}
+    cost = {k: n - (credit or {}).get(k, 0) for k, n in inputs.items()}
+    missing = {k: n - available[k] for k, n in cost.items() if available[k] < n}
     if missing:
         stats["blocked"] += 1
         for k, n in missing.items():
@@ -152,8 +153,8 @@ def make(s, worker, available, report, bonus=0):
         first = next(iter(outputs))
         outputs[first] += bonus
     for k, n in inputs.items():
-        available[k] -= n
-        s["stock"][k] -= n
+        available[k] -= cost[k]
+        s["stock"][k] -= cost[k]
         stats["used"][k] = stats["used"].get(k, 0) + n
     for k, n in outputs.items():
         s["stock"][k] += n

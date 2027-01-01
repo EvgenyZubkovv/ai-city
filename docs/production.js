@@ -96,11 +96,11 @@ function upstream(recipes, key) {
   return [...stages].sort(([a], [b]) => a - b);
 }
 
-function goods(items, input) {
+function goods(items, input, held = {}) {
   return Object.entries(items).map(([k, n]) => {
-    const short = input && s.stock[k] < n;
+    const short = input && s.stock[k] + (held[k] || 0) < n;
     return `<button class="good${short ? " short" : ""}" data-material="${escapeText(k)}"
-      title="${resourceName(k)} · в наличии ${s.stock[k]}">${resourceIcon(k)}${resourceName(k)} ×${n}</button>`;
+      title="${resourceName(k)} · в наличии ${s.stock[k]}${held[k] ? ` · в резерве ${Number(held[k])}` : ""}">${resourceIcon(k)}${resourceName(k)} ×${n}</button>`;
   }).join('<span>+</span>');
 }
 

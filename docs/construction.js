@@ -22,7 +22,8 @@ function renderProjects() {
   // A trip to a site for the current action takes priority over a home workplace.
   for (const worker of Object.values(s.people)) {
     const [verb, first, second] = worker.action.replace(/^fund /, "").split(" ");
-    const code = ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
+    const code = verb === "deliver" ? s.contracts?.orders[first]?.booking?.plot :
+      ["build", "design", "operate", "trade"].includes(verb) ? first : verb === "propose" ? second : null;
     const plot = lots[code?.toUpperCase()];
     if (plot?.project) projectTargets.set(worker, plot.id);
   }
@@ -159,6 +160,9 @@ function projectList() {
     `<button class="project-card example" data-plot="${shore}">${previewArt(port)}
       <div><b>${escapeText(port.name)}</b><span class="sub">Предложить на берегу · ${shore} →</span></div></button>` : "";
   return `<div class="initiative-list">${cards}
+    ${CityContracts.ready() && (Object.keys(s.contracts.orders).length || Object.keys(s.contracts.stores).length) ?
+      `<p class="sub">Синий пунктир ведёт к получателю. Зелёная линия отмечает последнюю поставку.</p>
+        ${CityContracts.link()}` : ""}
     <div class="eyebrow">Свободные площадки · ${free.length}</div>
     <div class="open-sites">${free.map(k => `<button data-plot="${k}"><b>${k}</b> ${district(k)}</button>`).join("")}</div>
     ${suggestion}
@@ -189,6 +193,7 @@ function siteDetailsForProject(code) {
 function initiativeDetails(plot) {
   const { project: p, code } = plot;
   const previous = s.history.at(-1);
+  const held = s.contracts?.stores?.[code];
   const last = previous?.turn >= p.opened && previous.construction?.[code];
   const steps = p.stages.map((stage, i) => {
     const points = Math.max(0, Math.min(p.work, p.progress - i * p.work));
@@ -196,7 +201,7 @@ function initiativeDetails(plot) {
     const status = points === p.work ? "Готово" : points ? points + " / " + p.work : active ? "Следующий" : "";
     return `<li class="${active ? "current" : ""}">
       <div><b>${i + 1}. ${escapeText(stage.name)}</b><span>${status}</span></div>
-      <div class="formula">${goods(stage.cost, active && !points)}</div>
+      <div class="formula">${goods(stage.cost, active && !points, held)}</div>
       ${active && points ? "<small>Материалы уже списаны</small>" : ""}</li>`;
   }).join("");
   if (awaitingDecision(p)) {
@@ -211,6 +216,8 @@ function initiativeDetails(plot) {
   return `<div class="plan">${previewArt(p)}<div><b>Автор · @${escapeText(p.login)}</b>
       <p>Смена ${p.opened} · Строителей ${team}<br>Работа · ${p.progress} / ${totalWork(p)}</p></div></div>
     ${fundingDetails(p)}
+    ${held ? `<p>Отложено для ${escapeText(code)} · ${batch(held)}</p>` : ""}
+    ${p.completed ? "" : CityContracts.link()}
     ${p.completed ? workersAt(plot.id).map(row).join("") : ""}
     ${s.governance?.mayor?.priority === code ? '<button class="secondary" data-hall>Приоритет мэрии →</button>' : ""}
     ${serviceDetails(code, p)}
