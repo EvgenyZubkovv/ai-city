@@ -1,6 +1,6 @@
 {
   "turn": 52,
-  "revision": 183,
+  "revision": 184,
   "opened": "2027-01-02T00:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -271,10 +271,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 51,
-      "action": "",
+      "last": 52,
+      "action": "train chipmaker",
       "coins": 86,
-      "detail": "кварц −2, энергия −1, кремний +1",
+      "detail": "Занятие · Микроэлектроник",
       "firm": "budni",
       "skills": [
         "baker",
@@ -331,6 +331,12 @@
     }
   },
   "news": [
+    {
+      "turn": 52,
+      "text": "Igaresha · Занятие · Микроэлектроник · Микроэлектроник",
+      "uid": "112909265",
+      "site": "teacher"
+    },
     {
       "turn": 51,
       "text": "Объект расширен · Зимний сад",
@@ -695,16 +701,11 @@
       "text": "Igaresha · Практика · Технолог · Технолог",
       "uid": "112909265",
       "site": "camp-industry"
-    },
-    {
-      "turn": 46,
-      "text": "Объект расширен · Новая пристань",
-      "uid": "",
-      "site": "builder",
-      "plot": "E3"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8294198096
+  },
   "history": [
     {
       "turn": 24,
@@ -5777,7 +5778,9 @@
       "112909265": "practice refiner",
       "116307698": "shift J-1"
     },
-    "next": {},
+    "next": {
+      "112909265": "train chipmaker"
+    },
     "forecast": {
       "current": {
         "turn": 52,
@@ -5797,8 +5800,7 @@
         "demand": {
           "silicon": 2,
           "metal": 1,
-          "energy": 9,
-          "quartz": 2,
+          "energy": 8,
           "food": 10,
           "wood": 4
         },
@@ -5806,8 +5808,7 @@
         "used": {
           "silicon": 2,
           "metal": 1,
-          "energy": 9,
-          "quartz": 2,
+          "energy": 8,
           "food": 10,
           "wood": 4
         },
@@ -5817,7 +5818,7 @@
           "energy": 12,
           "ore": 0,
           "quartz": 0,
-          "silicon": 1,
+          "silicon": 0,
           "metal": 0,
           "chips": 2,
           "tools": 0,
@@ -5827,10 +5828,10 @@
         "end": {
           "food": 124,
           "wood": 46,
-          "energy": 150,
+          "energy": 151,
           "ore": 12,
-          "quartz": 2,
-          "silicon": 1,
+          "quartz": 4,
+          "silicon": 0,
           "metal": 4,
           "chips": 2,
           "tools": 0,
@@ -5840,13 +5841,10 @@
         "risks": [],
         "entries": {
           "112909265": {
-            "action": "practice refiner",
-            "role": "refiner",
-            "source": "plan",
-            "inputs": {
-              "quartz": 2,
-              "energy": 1
-            }
+            "action": "train chipmaker",
+            "role": "chipmaker",
+            "source": "accepted",
+            "student": true
           },
           "116307698": {
             "action": "shift J-1",
@@ -5858,6 +5856,12 @@
               "energy": 1
             }
           }
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          }
         }
       },
       "next": {
@@ -5865,10 +5869,10 @@
         "start": {
           "food": 124,
           "wood": 46,
-          "energy": 150,
+          "energy": 151,
           "ore": 12,
-          "quartz": 2,
-          "silicon": 1,
+          "quartz": 4,
+          "silicon": 0,
           "metal": 4,
           "chips": 2,
           "tools": 0,
@@ -5876,15 +5880,15 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 5,
+          "food": 9,
+          "energy": 6,
           "wood": 4,
           "chips": 1
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 5,
+          "food": 9,
+          "energy": 6,
           "wood": 4,
           "chips": 1
         },
@@ -5902,12 +5906,12 @@
           "music": 0
         },
         "end": {
-          "food": 128,
+          "food": 127,
           "wood": 48,
           "energy": 157,
           "ore": 12,
-          "quartz": 2,
-          "silicon": 1,
+          "quartz": 4,
+          "silicon": 0,
           "metal": 4,
           "chips": 1,
           "tools": 0,
@@ -5915,7 +5919,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {}
+        "entries": {
+          "112909265": {
+            "action": "train chipmaker",
+            "role": "chipmaker",
+            "source": "plan",
+            "student": true
+          }
+        }
       }
     }
   },
@@ -7211,8 +7222,8 @@
       },
       "112909265": {
         "id": "23.0-053d9d4ec2c1d8e0",
-        "turn": 51,
-        "comment": 8289714110
+        "turn": 52,
+        "comment": 8294198096
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -7432,7 +7443,7 @@
       "n6": "builder",
       "n7": "engineer",
       "116307698": "firm-mayak-stroy",
-      "112909265": "firm-budni",
+      "112909265": "teacher",
       "36154190": "firm-rudnik"
     },
     "temporary": {
@@ -7471,6 +7482,9 @@
         "width": 64,
         "template": "craft"
       }
+    },
+    "home": {
+      "112909265": "firm-budni"
     }
   },
   "life": {
@@ -7928,7 +7942,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 86
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 92,
@@ -8103,7 +8122,12 @@
     },
     "next_job": 2,
     "next_manager": 1,
-    "duties": {},
+    "duties": {
+      "112909265": {
+        "kind": "train",
+        "role": "chipmaker"
+      }
+    },
     "archive": [],
     "analysis": {
       "roles": {
@@ -8147,7 +8171,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "chipmaker": {
@@ -8179,7 +8203,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "smelter": {
@@ -8213,7 +8237,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0
         },
         "luthier": {
