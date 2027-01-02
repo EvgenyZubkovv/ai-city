@@ -1,6 +1,6 @@
 {
   "turn": 54,
-  "revision": 189,
+  "revision": 190,
   "opened": "2027-01-02T08:01:03Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 53,
-      "action": "",
+      "last": 54,
+      "action": "build F2",
       "coins": 22,
-      "detail": "кремний −2, металл −1, энергия −1, микрочипы +2",
+      "detail": "Заявка на стройку F2",
       "firm": "mayak-stroy",
       "skills": [
         "builder",
@@ -333,6 +333,13 @@
     }
   },
   "news": [
+    {
+      "turn": 54,
+      "text": "EvgenyZubkovv · Заявка на стройку F2",
+      "uid": "116307698",
+      "site": "builder",
+      "plot": "F2"
+    },
     {
       "turn": 54,
       "text": "Igaresha · Заявка на стройку F2",
@@ -697,16 +704,11 @@
       "uid": "112909265",
       "site": "square",
       "plot": "A3"
-    },
-    {
-      "turn": 48,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
   "claimed": {
-    "112909265": 8302315768
+    "112909265": 8302315768,
+    "116307698": 8302804435
   },
   "history": [
     {
@@ -5878,6 +5880,12 @@
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "build F2",
+            "role": "builder",
+            "source": "accepted",
+            "inputs": {}
+          },
           "112909265": {
             "action": "build F2",
             "role": "producer",
@@ -5887,16 +5895,14 @@
               "chips": 1,
               "energy": 2
             }
-          },
-          "116307698": {
-            "action": "build F2",
-            "role": "builder",
-            "source": "plan",
-            "inputs": {}
           }
         },
         "life": {
           "112909265": {
+            "paid": 0,
+            "choice": "rest"
+          },
+          "116307698": {
             "paid": 0,
             "choice": "rest"
           }
@@ -7212,8 +7218,8 @@
     "reports": {
       "116307698": {
         "id": "23.0-053d9d4ec2c1d8e0",
-        "turn": 53,
-        "comment": 8298908763
+        "turn": 54,
+        "comment": 8302804435
       },
       "112909265": {
         "id": "23.0-053d9d4ec2c1d8e0",
@@ -7939,6 +7945,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 89
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 22
       }
     },
     "next_id": 1,
@@ -8143,7 +8153,7 @@
           "local": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0,
           "can_train": 2
         },
@@ -8166,7 +8176,7 @@
           "local": 0,
           "qualified": 2,
           "active": 2,
-          "free": 1,
+          "free": 0,
           "secondary": 2,
           "can_train": 1,
           "contracts": 1
