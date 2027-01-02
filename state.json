@@ -1,6 +1,6 @@
 {
   "turn": 53,
-  "revision": 186,
+  "revision": 187,
   "opened": "2027-01-02T04:00:46Z",
   "jobs": {
     "farmer": "Фермер",
@@ -237,10 +237,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 51,
-      "action": "",
+      "last": 53,
+      "action": "shift J-1",
       "coins": 18,
-      "detail": "Смена пропущена",
+      "detail": "J-1 · работа в budni",
       "firm": "mayak-stroy",
       "skills": [
         "builder",
@@ -331,6 +331,13 @@
     }
   },
   "news": [
+    {
+      "turn": 53,
+      "text": "EvgenyZubkovv · J-1 · работа в budni · Микроэлектроник",
+      "uid": "116307698",
+      "site": "firm-budni",
+      "plot": "A3"
+    },
     {
       "turn": 53,
       "text": "Igaresha · Занятие · Микроэлектроник · Микроэлектроник",
@@ -694,16 +701,11 @@
       "uid": "116307698",
       "site": "builder",
       "plot": "F2"
-    },
-    {
-      "turn": 47,
-      "text": "Соня · строительство +1",
-      "uid": "n6",
-      "site": "builder"
     }
   ],
   "claimed": {
-    "112909265": 8298384665
+    "112909265": 8298384665,
+    "116307698": 8298908763
   },
   "history": [
     {
@@ -5755,7 +5757,8 @@
       "112909265": "train chipmaker"
     },
     "next": {
-      "112909265": "practice chipmaker"
+      "112909265": "practice chipmaker",
+      "116307698": "build F2"
     },
     "forecast": {
       "current": {
@@ -5774,14 +5777,18 @@
           "music": 0
         },
         "demand": {
-          "food": 9,
-          "energy": 7,
+          "silicon": 2,
+          "metal": 1,
+          "energy": 8,
+          "food": 10,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 9,
-          "energy": 7,
+          "silicon": 2,
+          "metal": 1,
+          "energy": 8,
+          "food": 10,
           "wood": 4
         },
         "made": {
@@ -5792,26 +5799,36 @@
           "quartz": 0,
           "silicon": 0,
           "metal": 0,
-          "chips": 0,
+          "chips": 2,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
         "end": {
-          "food": 128,
+          "food": 127,
           "wood": 48,
-          "energy": 157,
+          "energy": 156,
           "ore": 12,
           "quartz": 4,
-          "silicon": 2,
-          "metal": 5,
-          "chips": 0,
+          "silicon": 0,
+          "metal": 4,
+          "chips": 2,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
         "risks": [],
         "entries": {
+          "116307698": {
+            "action": "shift J-1",
+            "role": "chipmaker",
+            "source": "accepted",
+            "inputs": {
+              "silicon": 2,
+              "metal": 1,
+              "energy": 1
+            }
+          },
           "112909265": {
             "action": "train chipmaker",
             "role": "chipmaker",
@@ -5823,38 +5840,52 @@
           "112909265": {
             "paid": 0,
             "choice": "rest"
+          },
+          "116307698": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
       "next": {
         "turn": 54,
         "start": {
-          "food": 128,
+          "food": 127,
           "wood": 48,
-          "energy": 157,
+          "energy": 156,
           "ore": 12,
           "quartz": 4,
-          "silicon": 2,
-          "metal": 5,
-          "chips": 0,
+          "silicon": 0,
+          "metal": 4,
+          "chips": 2,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
         "demand": {
           "silicon": 2,
-          "metal": 1,
-          "energy": 8,
-          "food": 9,
-          "wood": 4
+          "metal": 3,
+          "energy": 9,
+          "food": 10,
+          "wood": 4,
+          "chips": 2
         },
-        "projects": {},
+        "projects": {
+          "F2": {
+            "work": 3,
+            "spent": {
+              "metal": 2,
+              "chips": 1,
+              "energy": 2
+            }
+          }
+        },
         "used": {
-          "silicon": 2,
-          "metal": 1,
+          "food": 10,
           "energy": 8,
-          "food": 9,
-          "wood": 4
+          "wood": 4,
+          "chips": 2,
+          "metal": 2
         },
         "made": {
           "food": 12,
@@ -5864,25 +5895,27 @@
           "quartz": 0,
           "silicon": 0,
           "metal": 0,
-          "chips": 1,
+          "chips": 0,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
         "end": {
-          "food": 131,
+          "food": 129,
           "wood": 50,
-          "energy": 161,
+          "energy": 160,
           "ore": 12,
           "quartz": 4,
           "silicon": 0,
-          "metal": 4,
-          "chips": 1,
+          "metal": 2,
+          "chips": 0,
           "tools": 0,
           "instruments": 0,
           "music": 0
         },
-        "risks": [],
+        "risks": [
+          "silicon"
+        ],
         "entries": {
           "112909265": {
             "action": "practice chipmaker",
@@ -5892,6 +5925,20 @@
               "silicon": 2,
               "metal": 1,
               "energy": 1
+            },
+            "blocked": true,
+            "missing": {
+              "silicon": 2
+            }
+          },
+          "116307698": {
+            "action": "build F2",
+            "role": "builder",
+            "source": "plan",
+            "inputs": {
+              "metal": 2,
+              "chips": 1,
+              "energy": 2
             }
           }
         }
@@ -7141,8 +7188,8 @@
     "reports": {
       "116307698": {
         "id": "23.0-053d9d4ec2c1d8e0",
-        "turn": 51,
-        "comment": 8289783991
+        "turn": 53,
+        "comment": 8298908763
       },
       "112909265": {
         "id": "23.0-053d9d4ec2c1d8e0",
@@ -7366,7 +7413,7 @@
       "n5": "teacher",
       "n6": "builder",
       "n7": "engineer",
-      "116307698": "firm-mayak-stroy",
+      "116307698": "firm-budni",
       "112909265": "teacher",
       "36154190": "firm-rudnik"
     },
@@ -7408,7 +7455,8 @@
       }
     },
     "home": {
-      "112909265": "firm-budni"
+      "112909265": "firm-budni",
+      "116307698": "firm-mayak-stroy"
     }
   },
   "life": {
@@ -7870,6 +7918,10 @@
       "112909265": {
         "choice": "rest",
         "budget": 87
+      },
+      "116307698": {
+        "choice": "rest",
+        "budget": 18
       }
     },
     "next_id": 1,
@@ -7991,7 +8043,7 @@
           "chips": [
             {
               "role": "chipmaker",
-              "ready": 0,
+              "ready": 1,
               "qualified": 1,
               "can_train": 2,
               "inputs": {
@@ -8051,6 +8103,12 @@
       "112909265": {
         "kind": "train",
         "role": "chipmaker"
+      },
+      "116307698": {
+        "kind": "shift",
+        "role": "chipmaker",
+        "job": "J-1",
+        "firm": "budni"
       }
     },
     "archive": [],
@@ -8080,6 +8138,9 @@
           "primary": 3,
           "local": 2,
           "qualified": 1,
+          "active": 1,
+          "free": 0,
+          "secondary": 0,
           "can_train": 2
         },
         "teacher": {
@@ -8100,13 +8161,15 @@
           "primary": 0,
           "local": 0,
           "qualified": 1,
+          "active": 1,
+          "free": 0,
+          "secondary": 1,
           "can_train": 2,
           "learning": 1,
           "contracts": 1,
           "needed": [
             "chips"
-          ],
-          "shortage": true
+          ]
         },
         "miner": {
           "primary": 1,
@@ -8185,8 +8248,8 @@
                 "energy": 1
               },
               "missing": {},
-              "available": 0,
-              "lessons": 1
+              "available": 1,
+              "lessons": 0
             }
           ],
           "orders": 0,
