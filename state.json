@@ -1,6 +1,6 @@
 {
   "turn": 54,
-  "revision": 188,
+  "revision": 189,
   "opened": "2027-01-02T08:01:03Z",
   "jobs": {
     "farmer": "Фермер",
@@ -271,10 +271,10 @@
       "level": 2,
       "staff": true,
       "local": false,
-      "last": 53,
-      "action": "",
+      "last": 54,
+      "action": "build F2",
       "coins": 89,
-      "detail": "Диплом · микроэлектроник",
+      "detail": "Заявка на стройку F2",
       "firm": "budni",
       "skills": [
         "baker",
@@ -333,6 +333,13 @@
     }
   },
   "news": [
+    {
+      "turn": 54,
+      "text": "Igaresha · Заявка на стройку F2",
+      "uid": "112909265",
+      "site": "builder",
+      "plot": "F2"
+    },
     {
       "turn": 53,
       "text": "Соня · строительство +1",
@@ -696,15 +703,11 @@
       "text": "Соня · строительство +1",
       "uid": "n6",
       "site": "builder"
-    },
-    {
-      "turn": 48,
-      "text": "Тим · строительство +3",
-      "uid": "n4",
-      "site": "builder"
     }
   ],
-  "claimed": {},
+  "claimed": {
+    "112909265": 8302315768
+  },
   "history": [
     {
       "turn": 26,
@@ -5804,7 +5807,9 @@
       "112909265": "practice chipmaker",
       "116307698": "build F2"
     },
-    "next": {},
+    "next": {
+      "112909265": "air news"
+    },
     "forecast": {
       "current": {
         "turn": 54,
@@ -5822,12 +5827,11 @@
           "music": 0
         },
         "demand": {
-          "silicon": 2,
-          "metal": 3,
-          "energy": 9,
           "food": 10,
+          "energy": 8,
           "wood": 4,
-          "chips": 2
+          "chips": 2,
+          "metal": 2
         },
         "projects": {
           "F2": {
@@ -5872,33 +5876,29 @@
           "instruments": 0,
           "music": 0
         },
-        "risks": [
-          "silicon"
-        ],
+        "risks": [],
         "entries": {
           "112909265": {
-            "action": "practice chipmaker",
-            "role": "chipmaker",
-            "source": "plan",
+            "action": "build F2",
+            "role": "producer",
+            "source": "accepted",
             "inputs": {
-              "silicon": 2,
-              "metal": 1,
-              "energy": 1
-            },
-            "blocked": true,
-            "missing": {
-              "silicon": 2
+              "metal": 2,
+              "chips": 1,
+              "energy": 2
             }
           },
           "116307698": {
             "action": "build F2",
             "role": "builder",
             "source": "plan",
-            "inputs": {
-              "metal": 2,
-              "chips": 1,
-              "energy": 2
-            }
+            "inputs": {}
+          }
+        },
+        "life": {
+          "112909265": {
+            "paid": 0,
+            "choice": "rest"
           }
         }
       },
@@ -5918,14 +5918,14 @@
           "music": 0
         },
         "demand": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "projects": {},
         "used": {
-          "food": 8,
-          "energy": 6,
+          "food": 9,
+          "energy": 7,
           "wood": 4
         },
         "made": {
@@ -5942,9 +5942,9 @@
           "music": 0
         },
         "end": {
-          "food": 127,
+          "food": 126,
           "wood": 53,
-          "energy": 166,
+          "energy": 165,
           "ore": 12,
           "quartz": 4,
           "silicon": 0,
@@ -5955,7 +5955,14 @@
           "music": 0
         },
         "risks": [],
-        "entries": {},
+        "entries": {
+          "112909265": {
+            "action": "air news",
+            "role": "producer",
+            "source": "plan",
+            "inputs": {}
+          }
+        },
         "technology": {
           "wood": 1
         }
@@ -7210,8 +7217,8 @@
       },
       "112909265": {
         "id": "23.0-053d9d4ec2c1d8e0",
-        "turn": 53,
-        "comment": 8298384665
+        "turn": 54,
+        "comment": 8302315768
       },
       "36154190": {
         "id": "18.0-8c1458f91efd3beb",
@@ -7928,7 +7935,12 @@
       }
     },
     "offers": {},
-    "pending": {},
+    "pending": {
+      "112909265": {
+        "choice": "rest",
+        "budget": 89
+      }
+    },
     "next_id": 1,
     "next_address": 4,
     "spent": 92,
@@ -8146,7 +8158,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1
         },
         "chipmaker": {
@@ -8154,7 +8166,7 @@
           "local": 0,
           "qualified": 2,
           "active": 2,
-          "free": 2,
+          "free": 1,
           "secondary": 2,
           "can_train": 1,
           "contracts": 1
@@ -8175,7 +8187,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 1,
           "needed": [
             "silicon"
@@ -8212,7 +8224,7 @@
           "can_train": 2,
           "qualified": 1,
           "active": 1,
-          "free": 1,
+          "free": 0,
           "secondary": 0
         },
         "luthier": {
